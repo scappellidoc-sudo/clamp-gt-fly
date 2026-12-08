@@ -1,4 +1,9 @@
-"""Named sets of neurons, read from ids/*.csv (one row per root id, column `role`)."""
+"""Named sets of neurons, read from ids/fafb783_*.csv (one row per root id, column `role`).
+
+fafb783_core_high.csv   hand-curated inventory of the protocol (MN9, GF, IPC, sensors ...)
+fafb783_gustatory.csv   sugar, bitter and water GRNs from the FlyWire annotations
+                        (Schlegel et al. 2024, cell_sub_class), both sides
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,7 +16,7 @@ IDS_DIR = Path(__file__).resolve().parent.parent / "ids"
 def table(dataset: str = "fafb_v783") -> pd.DataFrame:
     if dataset != "fafb_v783":
         raise ValueError("only FAFB v783 ids are inventoried so far; BANC ids must not be mixed in")
-    return pd.read_csv(IDS_DIR / "fafb783_core_high.csv")
+    return pd.concat([pd.read_csv(f) for f in sorted(IDS_DIR.glob("fafb783_*.csv"))], ignore_index=True)
 
 
 def ids(role: str, dataset: str = "fafb_v783", side: str | None = None) -> list[int]:

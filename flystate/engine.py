@@ -116,42 +116,28 @@ class Network:
         np.add.at(self._indptr, con.pre.astype(np.int64) + 1, 1)
         self._indptr = np.cumsum(self._indptr)
 
-    def run(
-        self,
-        n_trials: int,
-        t_run: float,
-        stimuli: list[Stimulus] = (),
-        state: StateArrays | None = None,
-        seed: int = 0,
-        silence: np.ndarray | None = None,
-    ) -> Result:
-        p, n, B = self.p, self.con.n, n_trials
+    def _setup(self, B, t_run, stimuli, state, silence, sparse=True):
+        p, n = self.p, self.con.n
         dt = p["dt"]
-        n_steps = int(round(t_run / dt))
-        d_steps = int(round(p["t_dly"] / dt))
+        st = dict(
+            n_steps=int(round(t_run / dt)),
+            d_steps=int(round(p["t_dly"] / dt)),
+            a=np.float32(np.exp(-dt / p["t_mbr"])),
+            b=np.float32(np.exp(-dt / p["tau"])),
+            c=np.float32(p["tau"] / (p["tau"] - p["t_mbr"]) * (np.exp(-dt / p["tau"]) - np.exp(-dt / p["t_mbr"]))),
+            w_poi=np.float32(p["w_syn"] * p["f_poi"]),
+        )
         # Brian2 integrates again once (t - lastspike) >= t_rfc, i.e. after t_rfc/dt - 1 frozen steps
         rfc_steps = int(round(p["t_rfc"] / dt)) - 1
-        rng = np.random.default_rng(seed)
         state = state or StateArrays()
-
-        a = np.float32(np.exp(-dt / p["t_mbr"]))
-        b_ = np.float32(np.exp(-dt / p["tau"]))
-        c = np.float32(p["tau"] / (p["tau"] - p["t_mbr"]) * (np.exp(-dt / p["tau"]) - np.exp(-dt / p["t_mbr"])))
-        w_poi = np.float32(p["w_syn"] * p["f_poi"])
-
-        v = np.full((B, n), p["v_0"], dtype=np.float32)
-        g = np.zeros((B, n), dtype=np.float32)
-        refr = np.zeros((B, n), dtype=np.int32)  # steps of refractoriness left
-        ring = np.zeros((d_steps, B, n), dtype=np.float32)
-
-        v_th = np.broadcast_to(np.float32(p["v_th"]) + _as_bn(state.dv_th, B, n, 0.0), (B, n))
-        gain = None if state.out_gain is None else np.broadcast_to(_as_bn(state.out_gain, B, n, 1.0), (B, n))
+        st["v_th"] = np.ascontiguousarray(np.broadcast_to(np.float32(p["v_th"]) + _as_bn(state.dv_th, B, n, 0.0), (B, n)))
+        st["gain"] = None if state.out_gain is None else np.ascontiguousarray(np.broadcast_to(_as_bn(state.out_gain, B, n, 1.0), (B, n)))
         w = self._w
         if silence is not None and len(silence):
             mask = np.isin(self._pre_sorted, silence) | np.isin(self._post, silence)
             w = np.where(mask, 0, w).astype(np.float32)
-
-        # Poisson sources: a list of (trial idx, neuron idx, prob per step, step_on, step_off)
+        st["w"] = w
+        # Poisson sources: (trial idx, neuron idx, prob per step, step_on, step_off)
         sources = []
         neuron_rfc = np.full(n, rfc_steps, dtype=np.int32)
         for s in stimuli:
@@ -161,58 +147,157 @@ class Network:
             sources.append((bb.ravel(), ii.ravel(), prob.ravel(), int(round(s.t_on / dt)), _step(s.t_off, dt)))
             neuron_rfc[np.asarray(s.idx)] = -1
         if state.drive_hz is not None:
-            drive = _as_bn(state.drive_hz, B, n, 0.0)
-            drive = np.broadcast_to(drive, (B, n))
+            drive = np.broadcast_to(_as_bn(state.drive_hz, B, n, 0.0), (B, n))
             bb, ii = np.nonzero(drive > 0)
-            sources.append((bb, ii, drive[bb, ii] * dt / 1000.0, 0, n_steps))
+            sources.append((bb, ii, drive[bb, ii] * dt / 1000.0, 0, st["n_steps"]))
             neuron_rfc[np.unique(ii)] = -1
+        st["sources"], st["neuron_rfc"] = sources, neuron_rfc
+        if sparse and (st["v_th"] <= p["v_0"]).any():
+            raise ValueError("a threshold at or below rest makes neurons fire without input; use run_dense")
+        return st
+
+    def _targets(self, bs, is_, w, gain, n):
+        """Flat targets and weights of the synapses leaving spikes (bs, is_)."""
+        starts, stops = self._indptr[is_], self._indptr[is_ + 1]
+        cnt = stops - starts
+        tot = int(cnt.sum())
+        if not tot:
+            return None
+        e = np.repeat(starts - np.cumsum(cnt) + cnt, cnt) + np.arange(tot)
+        ww = w[e] if gain is None else w[e] * np.repeat(gain[bs, is_], cnt)
+        return np.repeat(bs.astype(np.int64), cnt) * n + self._post[e], ww
+
+    def run(self, n_trials: int, t_run: float, stimuli: list[Stimulus] = (), state: StateArrays | None = None,
+            seed: int = 0, silence: np.ndarray | None = None, eps: float = 1e-6) -> Result:
+        """Event-sparse simulation: only neurons away from rest are updated.
+
+        A neuron at rest (v = v_0, g = 0, not refractory) stays there until input arrives, so
+        each step touches only the 'live' neurons. A neuron is put back to exact rest once
+        |v - v_0| and |g| both fall under `eps` mV (default 1e-6, against a 7 mV gap to threshold).
+        Gives the same spikes as `run_dense` (tested) at a fraction of the cost.
+        """
+        p, n, B = self.p, self.con.n, n_trials
+        st = self._setup(B, t_run, stimuli, state, silence)
+        a, b_, c, w_poi, d = st["a"], st["b"], st["c"], st["w_poi"], st["d_steps"]
+        v0, dt = np.float32(p["v_0"]), p["dt"]
+        rng = np.random.default_rng(seed)
+        NB = B * n
+        v = np.full(NB, v0, dtype=np.float32)
+        g = np.zeros(NB, dtype=np.float32)
+        refr = np.zeros(NB, dtype=np.int32)
+        vth = st["v_th"].ravel()
+        nrfc = np.tile(st["neuron_rfc"], B)
+        blocked = np.zeros(NB, dtype=bool)
+        inlive = np.zeros(NB, dtype=bool)
+        live = np.zeros(0, dtype=np.int64)
+        ring = [None] * d
+        srcs = [(bb.astype(np.int64) * n + ii, prob, on, off) for bb, ii, prob, on, off in st["sources"]]
+
+        sp_t, sp_f = [], []
+        for step in range(st["n_steps"]):
+            L = live
+            # 1. integrate
+            rL = refr[L]
+            act = rL <= 0
+            vL, gL = v[L], g[L]
+            vL = np.where(act, v0 + (vL - v0) * a + gL * c, vL)
+            gL = np.where(act, gL * b_, gL)
+            v[L], g[L] = vL, gL
+            refr[L] = rL - 1
+            # 2. threshold
+            spk = act & (vL > vth[L])
+            S = L[spk]
+            # 3. synapses (input to refractory or just-spiked neurons is dropped, as in Brian2)
+            closed = L[~act | spk]
+            blocked[closed] = True
+            slot = step % d
+            new = []
+            if ring[slot] is not None:
+                T, W = ring[slot]
+                ok = ~blocked[T]
+                T, W = T[ok], W[ok]
+                np.add.at(g, T, W)
+                new.append(T)
+                ring[slot] = None
+            if len(S):
+                tw = self._targets(S // n, S % n, st["w"], st["gain"], n)
+                ring[slot] = tw
+            for F, prob, on, off in srcs:
+                if on <= step < off:
+                    hit = (rng.random(len(prob)) < prob)
+                    if hit.any():
+                        H = F[hit]
+                        H = H[~blocked[H]]
+                        v[H] += w_poi
+                        new.append(H)
+            blocked[closed] = False
+            # 4. reset
+            if len(S):
+                v[S] = p["v_rst"]
+                g[S] = 0.0
+                refr[S] = nrfc[S]
+                sp_t.append(np.full(len(S), (step + 1) * dt, dtype=np.float32))
+                sp_f.append(S)
+            # 5. update the live set
+            keep = (np.abs(v[L] - v0) > eps) | (np.abs(g[L]) > eps) | (refr[L] > 0)
+            drop = L[~keep]
+            v[drop], g[drop] = v0, 0.0
+            inlive[drop] = False
+            L = L[keep]
+            if new:
+                cand = np.unique(np.concatenate(new))
+                cand = cand[~inlive[cand]]
+                inlive[cand] = True
+                L = np.concatenate([L, cand])
+            live = L
+
+        F = np.concatenate(sp_f) if sp_f else np.zeros(0, dtype=np.int64)
+        tt = np.concatenate(sp_t) if sp_t else np.zeros(0, dtype=np.float32)
+        return Result(tt, (F // n).astype(np.int32), (F % n).astype(np.int32), B, t_run)
+
+    def run_dense(self, n_trials: int, t_run: float, stimuli: list[Stimulus] = (), state: StateArrays | None = None,
+                  seed: int = 0, silence: np.ndarray | None = None) -> Result:
+        """Reference implementation: every neuron updated every step. Slow; kept for tests."""
+        p, n, B = self.p, self.con.n, n_trials
+        st = self._setup(B, t_run, stimuli, state, silence, sparse=False)
+        a, b_, c, w_poi, d = st["a"], st["b"], st["c"], st["w_poi"], st["d_steps"]
+        rng = np.random.default_rng(seed)
+        v = np.full((B, n), p["v_0"], dtype=np.float32)
+        g = np.zeros((B, n), dtype=np.float32)
+        refr = np.zeros((B, n), dtype=np.int32)
+        ring = np.zeros((d, B, n), dtype=np.float32)
+        v_th, gain, w, neuron_rfc = st["v_th"], st["gain"], st["w"], st["neuron_rfc"]
 
         sp_t, sp_b, sp_i = [], [], []
-        for step in range(n_steps):
-            # 1. integrate neurons that are not refractory
+        for step in range(st["n_steps"]):
             active = refr <= 0
-            u = v - p["v_0"]
-            v_new = p["v_0"] + u * a + g * c
+            v_new = p["v_0"] + (v - p["v_0"]) * a + g * c
             np.copyto(v, v_new, where=active)
             np.copyto(g, g * b_, where=active)
             refr -= 1
-
-            # 2. threshold
             spk = (v > v_th) & active
             bs, is_ = np.nonzero(spk)
-
-            # 3. synapses: deliver what was sent t_dly ago, queue what spiked now
-            # Brian2 drops input to an `(unless refractory)` variable while the target is
-            # refractory, and a neuron that spiked in this step already counts as refractory.
             open_ = active & ~spk
-            slot = step % d_steps
+            slot = step % d
             g += np.where(open_, ring[slot], np.float32(0))
             ring[slot].fill(0)
             if len(is_):
-                starts, stops = self._indptr[is_], self._indptr[is_ + 1]
-                cnt = stops - starts
-                tot = int(cnt.sum())
-                if tot:
-                    e = np.repeat(starts - np.cumsum(cnt) + cnt, cnt) + np.arange(tot)
-                    tb = np.repeat(bs, cnt)
-                    ww = w[e] if gain is None else w[e] * np.repeat(gain[bs, is_], cnt)
-                    ring[slot] += np.bincount(tb * n + self._post[e], weights=ww, minlength=B * n).reshape(B, n).astype(np.float32)
-            for bb, ii, prob, on, off in sources:
+                tw = self._targets(bs, is_, w, gain, n)
+                if tw is not None:
+                    ring[slot] += np.bincount(tw[0], weights=tw[1], minlength=B * n).reshape(B, n).astype(np.float32)
+            for bb, ii, prob, on, off in st["sources"]:
                 if on <= step < off:
                     hit = (rng.random(len(prob)) < prob) & open_[bb, ii]
                     if hit.any():
                         v[bb[hit], ii[hit]] += w_poi
-
-            # 4. reset
             if len(is_):
                 v[bs, is_] = p["v_rst"]
                 g[bs, is_] = 0.0
                 refr[bs, is_] = neuron_rfc[is_]
-                sp_t.append(np.full(len(is_), (step + 1) * dt, dtype=np.float32))
+                sp_t.append(np.full(len(is_), (step + 1) * p["dt"], dtype=np.float32))
                 sp_b.append(bs.astype(np.int32))
                 sp_i.append(is_.astype(np.int32))
-
-        cat = lambda xs, dt_: np.concatenate(xs) if xs else np.zeros(0, dtype=dt_)
+        cat = lambda xs, t: np.concatenate(xs) if xs else np.zeros(0, dtype=t)
         return Result(cat(sp_t, np.float32), cat(sp_b, np.int32), cat(sp_i, np.int32), B, t_run)
 
 

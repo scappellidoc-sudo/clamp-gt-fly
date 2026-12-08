@@ -26,11 +26,21 @@ python experiments/b0_per.py --seeds 10       # benchmark B0, PER senza stato
 pytest                                         # test, incluso il confronto spike-per-spike con Brian2
 ```
 
+### Sweep su GitHub Actions
+
+`configs/*.yaml` descrive una sweep (varianti x intensità di ingresso x semi). Il workflow `sweep` la divide in un job per variante e intensità, più i job di riferimento Brian2, e alla fine scrive il rapporto nel riepilogo del run e nell'artifact `report`. Parte da solo quando un file in `configs/` cambia su un branch di lavoro, o a mano da Actions > sweep > Run workflow. Il repo è pubblico, quindi i minuti di Actions non si pagano.
+
+```bash
+python experiments/sweep.py matrix configs/t0_hardening.yaml            # elenco dei job
+python experiments/sweep.py run configs/t0_hardening.yaml base 100      # un job in locale
+```
+
 ## Il motore
 
 `flystate/engine.py` riscrive il LIF di Shiu in numpy, con le stesse equazioni e costanti. Rispetto a Brian2:
 
 - gira molti trial insieme (condizioni x semi in un solo batch);
+- aggiorna solo i neuroni lontani dal riposo (`run`): stessi spike della versione completa (`run_dense`, verificato nei test), circa 3 volte più veloce, 6 s per trial di 1 s su CPU;
 - gli stimoli hanno onset e offset, per i 200 ms di stato prima dello stimolo;
 - lo stato entra per neurone in tre modi: drive tonico in Hz, spostamento di soglia in mV, guadagno sulle sinapsi in uscita.
 

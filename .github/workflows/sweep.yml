@@ -1,0 +1,97 @@
+# Sweep lanciabile a mano (Actions > sweep > Run workflow, quando il file e' su main)
+# oppure in automatico quando cambia un file in configs/ su un branch di lavoro.
+# Ogni variante x intensita' di ingresso e' un job separato; alla fine un job raccoglie i
+# risultati e scrive il rapporto (nel riepilogo del run e come artifact "report").
+name: sweep
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["configs/*.yaml"]
+  workflow_dispatch:
+    inputs:
+      config:
+        description: "file di configurazione"
+        default: configs/t0_hardening.yaml
+      seeds:
+        description: "trial per condizione (vuoto = quelli del file)"
+        default: ""
+env:
+  CONFIG: ${{ inputs.config || 'configs/t0_hardening.yaml' }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e .
+      - id: m
+        run: echo "matrix=$(python experiments/sweep.py matrix '${{ env.CONFIG }}')" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.job.kind }} ${{ matrix.job.variant }} ${{ matrix.job.rate }} Hz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: fafb-v783-shiu
+      - run: pip install -e .
+      - run: python -m flystate.data
+      - name: flystate
+        if: matrix.job.kind == 'flystate'
+        run: |
+          SEEDS="${{ inputs.seeds }}"
+          python experiments/sweep.py run '${{ env.CONFIG }}' ${{ matrix.job.variant }} ${{ matrix.job.rate }} --out out ${SEEDS:+--seeds $SEEDS}
+      - name: brian2
+        if: matrix.job.kind == 'brian2'
+        run: |
+          pip install brian2 joblib
+          git clone --depth 1 https://github.com/philshiu/Drosophila_brain_model shiu
+          SEEDS="${{ inputs.seeds }}"
+          TRIALS=$(python -c "import yaml;print(yaml.safe_load(open('${{ env.CONFIG }}'))['brian2']['trials'])")
+          python experiments/brian2_ref.py --shiu shiu --rate ${{ matrix.job.rate }} --trials ${SEEDS:-$TRIALS} --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.job.kind }}-${{ matrix.job.variant }}-${{ matrix.job.rate }}
+          path: out/*.csv
+
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e . scipy
+      - uses: actions/download-artifact@v4
+        with: {path: results, pattern: out-*}
+      - run: |
+          SEEDS="${{ inputs.seeds }}"
+          python - <<PY
+          import sys, yaml; sys.path.insert(0, "experiments"); sys.path.insert(0, ".")
+          from sweep import load_cfg; from report_t0 import report; from pathlib import Path
+          cfg = load_cfg("${{ env.CONFIG }}")
+          if "$SEEDS": cfg["seeds"] = int("$SEEDS")
+          report(cfg, Path("results"), Path("report"))
+          PY
+          cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: |
+            report/
+            results/

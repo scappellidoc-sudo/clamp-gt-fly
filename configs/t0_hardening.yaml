@@ -1,0 +1,25 @@
+# Traguardo 0: blindare B0 (PER senza stato) prima di aggiungere qualunque stato.
+# Ogni variante x intensita' di ingresso diventa un job di GitHub Actions.
+name: t0_hardening
+t_run: 1000          # ms
+seeds: 30            # trial per condizione, come Shiu et al. 2024
+batch: 10            # trial simulati insieme (memoria/cache)
+rates: [0, 10, 25, 50, 100, 200]
+readout:
+  roles: [PER_output_MN9]
+  p_thresh_hz: 20
+defaults:
+  stim: [{role: GRN_sugar_Shiu_example}]
+  t_pre: 0           # onset dello stimolo, ms
+  w_scale: 1.0       # moltiplica w_syn = 0.275 mV, il parametro libero di Shiu
+variants:
+  base: {}                                           # B0 come nel paper
+  w080: {w_scale: 0.8}                               # sensibilita' al peso sinaptico
+  w120: {w_scale: 1.2}
+  tpre200: {t_pre: 200}                              # disegno v0.3 con stato spento: deve dare la stessa curva
+  annot_left: {stim: [{role: GRN_sugar_annot, side: left}]}     # GRN zucchero dalle annotazioni attuali
+  annot_right: {stim: [{role: GRN_sugar_annot, side: right}]}
+  annot_both: {stim: [{role: GRN_sugar_annot}]}
+brian2:                                              # riferimento: il codice originale di Shiu
+  variant: base
+  trials: 30

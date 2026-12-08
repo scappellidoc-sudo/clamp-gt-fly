@@ -74,3 +74,23 @@ def test_matches_brian2_spike_for_spike():
     mon = SpikeMonitor(neu)
     Network(neu, gen, syn, mon).run(300 * ms)
     assert np.allclose(np.asarray(mon.t / ms), ours, atol=0.05)
+
+
+def test_sparse_and_dense_give_the_same_spikes():
+    rng = np.random.default_rng(0)
+    N, E = 300, 6000
+    pre, post = rng.integers(0, N, E), rng.integers(0, N, E)
+    m = pre != post
+    pairs = np.unique(np.c_[pre[m], post[m]], axis=0)
+    w = rng.integers(5, 40, len(pairs)) * np.where(rng.random(len(pairs)) < 0.7, 1, -1)
+    con = Connectome(np.arange(N), pairs[:, 0].astype(np.int32), pairs[:, 1].astype(np.int32), w.astype(np.float32))
+    net = engine.Network(con)
+    stim = [engine.Stimulus(np.arange(20), np.array([50.0, 150.0]), t_on=20.0)]
+    sa = engine.StateArrays(drive_hz=np.r_[np.zeros(290), np.full(10, 30.0)], dv_th=-rng.random(N) * 2,
+                            out_gain=1 + rng.random(N) * 0.5)
+    a = net.run(2, 300.0, stim, sa, seed=5)
+    b = net.run_dense(2, 300.0, stim, sa, seed=5)
+    ka = np.lexsort((a.idx, a.trial, a.t)); kb = np.lexsort((b.idx, b.trial, b.t))
+    assert len(a.t) > 500
+    assert np.array_equal(a.idx[ka], b.idx[kb]) and np.array_equal(a.trial[ka], b.trial[kb])
+    assert np.allclose(a.t[ka], b.t[kb])
