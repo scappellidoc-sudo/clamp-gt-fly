@@ -42,11 +42,24 @@ Un dettaglio che conta: Brian2 scarta l'input sinaptico che arriva a un neurone 
 
 | # | Cosa | Stato |
 | --- | --- | --- |
-| B0 | PER a zucchero senza stato, sweep 0-200 Hz | vedi `benchmarks/b0_per_summary.csv` |
+| B0 | PER a zucchero senza stato, sweep 0-200 Hz | passato, vedi sotto |
 | B1 | il digiuno aumenta il PER a zucchero | da fare (traguardo 1) |
 | B2 | il digiuno riduce il veto dell'amaro | da fare |
 | B3 | Giant Fiber insensibile allo stato (controllo negativo) | da fare |
 | B4 | il glucosio eccita CN e DH44 | da fare |
+
+### B0, 8 dicembre 2026
+
+GRN zucchero (20 neuroni) con stimolo da t = 0, 10 semi per intensità, lettura su 1 s. Rate di MN9 in Hz, media ± deviazione standard.
+
+| Ingresso (Hz) | MN9 sinistra | MN9 destra | P(risposta ≥ 20 Hz) | Latenza mediana (ms) |
+| --- | --- | --- | --- | --- |
+| 0, 10, 25 | 0 | 0 | 0 | nessuno spike |
+| 50 | 11,3 ± 3,0 | 14,0 ± 5,1 | 0 / 0,1 | 150-154 |
+| 100 | 48,3 ± 4,7 | 60,6 ± 4,2 | 1 | 44-45 |
+| 200 | 64,9 ± 2,8 | 89,4 ± 7,3 | 1 | 28-31 |
+
+A 100 Hz il notebook legacy dava 44,7 ± 4,5 e 60,7 ± 2,5 Hz (3 trial), Brian2 qui 49,9 e 61,1 Hz (8 trial). La soglia dell'arco sta fra 25 e 50 Hz: è la zona in cui una modulazione di stato ha più margine per vedersi. File: `benchmarks/b0_per_summary.csv`. Tempo: circa 20 minuti per 60 trial su 4 CPU.
 
 ## Cartelle
 
