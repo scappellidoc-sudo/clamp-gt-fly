@@ -89,6 +89,8 @@ jobs:
           report(cfg, Path("results"), Path("report"))
           PY
           cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+          cat report/report.md
+          echo "=== summary.csv ==="; cat report/summary.csv
       - uses: actions/upload-artifact@v4
         with:
           name: report

@@ -57,8 +57,9 @@ def report(cfg, inp: Path, out: Path):
             x = nr[(nr.variant == "base") & (nr.input_hz == r)].set_index("root_id").rate_hz
             y = nr[(nr.variant == "brian2") & (nr.input_hz == r)].set_index("root_id").rate_hz
             u = x.index.union(y.index)
-            xr, yr = x.reindex(u, fill_value=0), y.reindex(u, fill_value=0)
-            rr = np.corrcoef(xr, yr)[0, 1] if len(u) > 2 else np.nan
+            xr = x.reindex(u, fill_value=0).to_numpy(dtype=float)
+            yr = y.reindex(u, fill_value=0).to_numpy(dtype=float)
+            rr = np.corrcoef(xr, yr)[0, 1] if len(u) > 2 and xr.std() > 0 and yr.std() > 0 else np.nan
             row += [_fmt(rr, 4), f"{len(x)} / {len(y)}"]
             md.append("| " + " | ".join(row) + " |")
         md += ["", "p alto = nessuna differenza rilevabile fra i due simulatori con questi trial.", ""]

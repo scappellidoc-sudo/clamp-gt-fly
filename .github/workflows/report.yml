@@ -1,0 +1,41 @@
+# Rifà solo il rapporto di una sweep gia' girata, senza rilanciare le simulazioni.
+# Parte quando cambia il codice del rapporto su un branch di lavoro, o a mano con un run id.
+name: report
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["experiments/report_t0.py", ".github/workflows/report.yml"]
+  workflow_dispatch:
+    inputs:
+      run_id: {description: "id del run della sweep", required: true}
+      config: {description: "file di configurazione", default: configs/t0_hardening.yaml}
+env:
+  RUN_ID: ${{ inputs.run_id || '48122317598' }}
+  CONFIG: ${{ inputs.config || 'configs/t0_hardening.yaml' }}
+permissions:
+  actions: read
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e . scipy
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          pattern: out-*
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+      - run: |
+          python - <<PY
+          import sys; sys.path.insert(0, "experiments"); sys.path.insert(0, ".")
+          from sweep import load_cfg; from report_t0 import report; from pathlib import Path
+          report(load_cfg("${{ env.CONFIG }}"), Path("results"), Path("report"))
+          PY
+          cat report/report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "=== summary.csv ==="; cat report/summary.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: report, path: report/}
