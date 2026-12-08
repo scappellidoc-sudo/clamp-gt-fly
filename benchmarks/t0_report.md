@@ -15,11 +15,28 @@ Sweep del 8 dicembre 2026 su GitHub Actions ([run 48122317598](https://github.co
     - **I 24 GRN zucchero annotati a destra quasi non attivano MN9**, nemmeno a 200 Hz (4,6 / 2,4 Hz). Nel grafo hanno in media 125 sinapsi in uscita per neurone contro 265 a sinistra: probabile ricostruzione meno completa del lato destro, da verificare.
     - Stimolando i due lati insieme la curva non è monotona (a 100 Hz MN9 è più basso che col solo lato sinistro), quindi il lato destro recluta inibizione.
 
+## Verifica del lato destro su FAFB
+
+Sinapsi in uscita per neurone (mediana), sinistra / destra, dalle annotazioni FlyWire e dal grafo v783:
+
+| Classe | Neuroni sx / dx | Sinapsi in uscita sx / dx |
+| --- | --- | --- |
+| GRN zucchero | 20 / 12 | 250 / 169 |
+| GRN zucchero / sale basso | 13 / 12 | 170 / 60 |
+| GRN amaro | 21 / 21 | 158 / 86 |
+| GRN acqua | 15 / 15 | 204 / 48 |
+| taste peg | 37 / 36 | 149 / 74 |
+| olfattivi (tutti) | 1.118 / 1.134 | 122 / 121 |
+| meccanosensoriali (tutti) | 1.367 / 1.300 | 51 / 54 |
+| igrosensoriali (tutti) | 39 / 35 | 333 / 299 |
+
+Il deficit riguarda tutte le classi gustative del nervo labiale a destra, e nessun'altra modalità sensoriale. Le vie a tre sinapsi verso MN9 esistono da entrambi i lati con peso confrontabile; il lato destro non porta i primi interneuroni a soglia. Interpretazione più probabile: ricostruzione incompleta degli assoni gustativi destri in FAFB, non asimmetria biologica. Il confronto con BANC v888 è ancora da fare.
+
 ## Conseguenze per i prossimi passi
 
 - Il riferimento resta la lista di Shiu, per confrontarsi col paper. Per gli esperimenti di stato conviene usare i GRN annotati del lato sinistro, che sono quelli più completi, e dichiararlo.
 - Le curve di stato vanno fatte a 50 e 100 Hz, con 30 trial, riportando la differenza dal controllo e non il valore assoluto.
-- Prima del traguardo 1 va capito il lato destro: confronto con BANC v888 e con le annotazioni di completezza.
+- Gli esperimenti di stato usano i GRN del lato sinistro, dichiarandolo. Il confronto con BANC v888 dirà se il lato destro è recuperabile.
 
 ## Tabelle complete
 
