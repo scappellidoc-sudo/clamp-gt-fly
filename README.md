@@ -52,7 +52,7 @@ Un dettaglio che conta: Brian2 scarta l'input sinaptico che arriva a un neurone 
 
 | # | Cosa | Stato |
 | --- | --- | --- |
-| B0 | PER a zucchero senza stato, sweep 0-200 Hz | passato, vedi sotto |
+| B0 | PER a zucchero senza stato, sweep 0-200 Hz | passato e blindato: `benchmarks/t0_report.md` |
 | B1 | il digiuno aumenta il PER a zucchero | da fare (traguardo 1) |
 | B2 | il digiuno riduce il veto dell'amaro | da fare |
 | B3 | Giant Fiber insensibile allo stato (controllo negativo) | da fare |
