@@ -30,13 +30,27 @@ Sinapsi in uscita per neurone (mediana), sinistra / destra, dalle annotazioni Fl
 | meccanosensoriali (tutti) | 1.367 / 1.300 | 51 / 54 |
 | igrosensoriali (tutti) | 39 / 35 | 333 / 299 |
 
-Il deficit riguarda tutte le classi gustative del nervo labiale a destra, e nessun'altra modalità sensoriale. Le vie a tre sinapsi verso MN9 esistono da entrambi i lati con peso confrontabile; il lato destro non porta i primi interneuroni a soglia. Interpretazione più probabile: ricostruzione incompleta degli assoni gustativi destri in FAFB, non asimmetria biologica. Il confronto con BANC v888 è ancora da fare.
+Il deficit riguarda tutte le classi gustative del nervo labiale a destra, e nessun'altra modalità sensoriale. Le vie a tre sinapsi verso MN9 esistono da entrambi i lati con peso confrontabile; il lato destro non porta i primi interneuroni a soglia. Interpretazione più probabile: ricostruzione incompleta degli assoni gustativi destri in FAFB, non asimmetria biologica.
+
+## Verifica su BANC v888
+
+Metadati ed edgelist dal deposito Dataverse (doi:10.7910/DVN/7WTH1N), analizzati in GitHub Actions con `experiments/banc_side_check.py`. Mediane per neurone, sinistra / destra:
+
+| Neuroni del labello (BANC) | n sx / dx | proofread sx / dx | cavo (µm) sx / dx | sinapsi in uscita sx / dx |
+| --- | --- | --- | --- | --- |
+| GRN delle setole gustative | 111 / 121 | 86% / 99% | 155 / 293 | 24 / 129 |
+| GRN dei taste peg | 31 / 30 | 100% / 97% | 160 / 220 | 37 / 74 |
+| neuroni tattili dei taste peg | 40 / 37 | 90% / 100% | 197 / 334 | 35 / 131 |
+
+Nel tipo LB3b, simile allo zucchero in FAFB, i neuroni in BANC sono 20 / 40 con 17 / 123 sinapsi in uscita. I GRN delle zampe sono invece simmetrici (zampa anteriore 105 / 88, mediana 128 / 128, posteriore 83 / 89), e così le altre modalità.
+
+**Conclusione.** In entrambi i cervelli i neuroni del labello di un solo lato sono ricostruiti in modo incompleto. In BANC la parte troncata è a sinistra, con cavo dimezzato e sia i gustativi sia i tattili colpiti; in FAFB è a destra. Un deficit che cambia lato da un animale all'altro e colpisce solo il nervo labiale è un limite della ricostruzione di quella regione, non biologia. Il lato buono è il sinistro in FAFB e il destro in BANC.
 
 ## Conseguenze per i prossimi passi
 
 - Il riferimento resta la lista di Shiu, per confrontarsi col paper. Per gli esperimenti di stato conviene usare i GRN annotati del lato sinistro, che sono quelli più completi, e dichiararlo.
 - Le curve di stato vanno fatte a 50 e 100 Hz, con 30 trial, riportando la differenza dal controllo e non il valore assoluto.
-- Gli esperimenti di stato usano i GRN del lato sinistro, dichiarandolo. Il confronto con BANC v888 dirà se il lato destro è recuperabile.
+- Gli esperimenti di stato su FAFB usano i GRN del lato sinistro; su BANC quelli del lato destro. Va dichiarato nei metodi come limite dei dati.
 
 ## Tabelle complete
 
