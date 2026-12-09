@@ -81,7 +81,11 @@ def main():
     if nerve:
         print(gus.groupby([nerve, side]).size().to_string())
 
-    lab = meta[meta[sub].astype(str).str.startswith("labellum_taste")]
+    lab = meta[meta[sub].astype(str).str.startswith("labellum_taste")].copy()
+    print("proofread values:", lab["proofread"].value_counts(dropna=False).to_dict())
+    lab["proofread"] = lab["proofread"].astype(str).str.lower().isin(["true", "t", "1", "yes"])
+    for c in ["l2_cable_length_um", "output_connections"]:
+        lab[c] = pd.to_numeric(lab[c], errors="coerce")
     print("\n=== labellar GRNs: completeness by side ===")
     agg = dict(n=(cid, "size"), proofread=("proofread", "mean"), cable_um=("l2_cable_length_um", "median"),
                out_syn=("out_syn", "median"), out_conn=("output_connections", "median"))
