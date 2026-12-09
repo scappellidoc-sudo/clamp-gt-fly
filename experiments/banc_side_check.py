@@ -81,6 +81,17 @@ def main():
     if nerve:
         print(gus.groupby([nerve, side]).size().to_string())
 
+    lab = meta[meta[sub].astype(str).str.startswith("labellum_taste")]
+    print("\n=== labellar GRNs: completeness by side ===")
+    agg = dict(n=(cid, "size"), proofread=("proofread", "mean"), cable_um=("l2_cable_length_um", "median"),
+               out_syn=("out_syn", "median"), out_conn=("output_connections", "median"))
+    print(lab.groupby([sub, side]).agg(**agg).round(2).to_string())
+    print("\n=== labellar GRNs by FAFB cell type (LB3* = sugar-like in FAFB) ===")
+    lab = lab.assign(ft=lab["fafb_cell_type"].astype(str).str.extract(r"^(LB\d[a-z]?)", expand=False))
+    print(lab.groupby(["ft", side]).agg(n=(cid, "size"), out_syn=("out_syn", "median")).unstack().to_string())
+    print("\n=== cell_function of labellar GRNs ===")
+    print(lab.groupby(["cell_function", side]).agg(n=(cid, "size"), out_syn=("out_syn", "median")).unstack().to_string())
+
 
 if __name__ == "__main__":
     sys.exit(main())
