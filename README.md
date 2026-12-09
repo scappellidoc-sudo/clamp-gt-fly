@@ -4,6 +4,8 @@ Stato metabolico (glucosio, trealosio, fruttosio, DILP) sul connettoma di *Droso
 
 Il piano completo è nel documento "Piano: dal connettoma allo stato metabolico al comportamento" (8 dicembre 2026). Il protocollo v0.3 resta il riferimento biologico.
 
+Il registro di metodi, esperimenti e risultati è in [docs/QUADERNO.md](docs/QUADERNO.md).
+
 ## Architettura
 
 Quattro moduli, ognuno con una sola interfaccia:
