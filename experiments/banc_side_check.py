@@ -15,7 +15,9 @@ API = "https://dataverse.harvard.edu/api"
 
 
 def list_files():
-    with urllib.request.urlopen(f"{API}/datasets/:persistentId/?persistentId={DOI}") as r:
+    req = urllib.request.Request(f"{API}/datasets/:persistentId/?persistentId={DOI}",
+                                 headers={"User-Agent": "Mozilla/5.0 (compatible; flystate-research)", "Accept": "application/json"})
+    with urllib.request.urlopen(req) as r:
         d = json.load(r)
     files = d["data"]["latestVersion"]["files"]
     for f in files:
