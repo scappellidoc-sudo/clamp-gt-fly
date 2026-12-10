@@ -23,17 +23,25 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from flystate import data, engine, neurons, readout  # noqa: E402
+from flystate import data, engine, neurons, readout, state  # noqa: E402
 
 
 def load_cfg(path):
     cfg = yaml.safe_load(Path(path).read_text())
-    cfg["_variants"] = {k: {**cfg["defaults"], **(v or {})} for k, v in cfg["variants"].items()}
+    variants = {k: {**cfg["defaults"], **(v or {})} for k, v in (cfg.get("variants") or {}).items()}
+    # arms x grid: one variant per arm and combination of hunger level and bitter rate
+    for arm, a in (cfg.get("arms") or {}).items():
+        a = {**cfg["defaults"], **(a or {})}
+        for h in a.get("hunger_levels", [None]):
+            for bh in a.get("bitter_levels", [0]):
+                name = arm + ("" if h is None else f"_h{h:g}") + (f"_b{bh:g}" if bh else "")
+                variants[name] = {**a, "arm": arm, "hunger": h, "bitter_hz": bh}
+    cfg["_variants"] = variants
     return cfg
 
 
 def matrix(cfg):
-    jobs = [{"kind": "flystate", "variant": v, "rate": r} for v in cfg["_variants"] for r in cfg["rates"]]
+    jobs = [{"kind": "flystate", "variant": v, "rate": r} for v, d in cfg["_variants"].items() for r in d.get("rates", cfg["rates"])]
     if "brian2" in cfg:
         jobs += [{"kind": "brian2", "variant": cfg["brian2"]["variant"], "rate": r} for r in cfg["rates"]]
     return jobs
@@ -58,19 +66,37 @@ def readout_ids(cfg):
     return labs, ids
 
 
+def state_arrays(v, con):
+    """Clamped hunger state of a variant as per-neuron arrays (shared by all trials), or None."""
+    if v.get("hunger") is None or not v.get("layers"):
+        return None
+    rules = state.load_rules(layers=set(v["layers"]))
+    if v.get("rules"):
+        rules = [r for r in rules if r["name"] in set(v["rules"])]
+    h = float(v["hunger"])
+    sa = state.apply([state.MetabolicState(levels={"hunger": h, "satiety": 1.0 - h})], con, rules)
+    first = lambda x: None if x is None else x[0]
+    return engine.StateArrays(drive_hz=first(sa.drive_hz), dv_th=first(sa.dv_th), out_gain=first(sa.out_gain))
+
+
 def run_job(cfg, variant, rate, out: Path, seed=0):
     v = cfg["_variants"][variant]
     con = data.load()
     net = engine.make_network(con, backend=v.get("backend", "numpy"), dtype=v.get("dtype", "float32"),
                               w_syn=engine.DEFAULTS["w_syn"] * v["w_scale"])
     stim = con.index_of(stim_ids(v["stim"]), strict=True)
+    stimuli = [engine.Stimulus(stim, float(rate), t_on=v["t_pre"])]
+    if v.get("bitter_hz"):
+        bit = con.index_of(stim_ids(v["bitter"]), strict=True)
+        stimuli.append(engine.Stimulus(bit, float(v["bitter_hz"]), t_on=v["t_pre"], name="bitter"))
+    sa = state_arrays(v, con)
     labs, rid = readout_ids(cfg)
     ridx = con.index_of(rid, strict=True)
     n, bsz, t0 = cfg["seeds"], cfg["batch"], time.time()
     tables, counts = [], np.zeros(con.n)
     for k in range(0, n, bsz):
         m = min(bsz, n - k)
-        res = net.run(m, cfg["t_run"], [engine.Stimulus(stim, float(rate), t_on=v["t_pre"])],
+        res = net.run(m, cfg["t_run"], stimuli, sa,
                       seed=zlib.crc32(f"{variant}|{rate:g}|{k}|{seed}".encode()))
         df = readout.effector_table(res, ridx, labs, t_on=v["t_pre"], p_thresh_hz=cfg["readout"]["p_thresh_hz"])
         df["trial"] += k
@@ -81,6 +107,9 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     df = pd.concat(tables, ignore_index=True)
     df.insert(0, "variant", variant)
     df.insert(1, "input_hz", rate)
+    df.insert(2, "arm", v.get("arm", variant))
+    df.insert(3, "hunger", v.get("hunger"))
+    df.insert(4, "bitter_hz", v.get("bitter_hz", 0))
     df.to_csv(out / f"trials_{variant}_{rate:g}.csv", index=False)
     win_s = (cfg["t_run"] - v["t_pre"]) / 1000.0
     nz = np.nonzero(counts)[0]
@@ -110,8 +139,8 @@ def main(argv=None):
             cfg["seeds"] = a.seeds
         run_job(cfg, a.variant, a.rate, a.out)
     else:
-        from report_t0 import report  # noqa: E402
-        report(cfg, a.inp, a.out)
+        import importlib
+        importlib.import_module(cfg.get("report", "report_t0")).report(cfg, a.inp, a.out)
 
 
 if __name__ == "__main__":

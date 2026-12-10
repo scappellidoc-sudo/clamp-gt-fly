@@ -45,7 +45,7 @@ Stimoli:
 1. zucchero sui GRN annotati del lato sinistro a 50 e 100 Hz;
 2. miscela zucchero 100 Hz + amaro sui GRN amaro sinistri a 0, 50 e 100 Hz.
 
-Lettura: rate di MN9, probabilità di risposta (≥ 20 Hz), latenza; neuroni del cervello che cambiano di più con h.
+Lettura primaria: per ogni trial la media di MN9 sinistro e destro, sui 1000 ms di stimolo. Secondarie: probabilità di risposta (≥ 20 Hz) e neuroni del cervello che cambiano di più con h.
 
 ## Previsioni, scritte prima dei dati
 

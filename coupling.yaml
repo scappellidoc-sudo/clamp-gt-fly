@@ -50,3 +50,34 @@ rules:
     inputs:
       - {var: G, K: 7.5, n: 2, w: 1.0}
     evidence: "Adult IPC glucose sensing via KATP (reviews by Nassel). K = adult glucose band 5-10 mM (assumption)."
+
+  # ---- Esperimento 1 (X1): fame come variabile controllata, h = levels["hunger"] in [0, 1],
+  # satiety = 1 - h. Nessun parametro qui e' un fit: le soglie e i guadagni sono ipotesi
+  # da variare, la direzione e l'ordine degli effetti vengono dalla letteratura.
+
+  - name: X1_sweet_GRN_gain
+    layer: H
+    roles: [GRN_sugar_annot, GRN_sugar_Shiu_example]
+    mode: gain
+    gmax: 0.5
+    inputs:
+      - {var: hunger, K: 0.3, n: 4, w: 1.0}
+    evidence: "Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): il digiuno aumenta la sensibilita' dei GRN zucchero, gia' a fame bassa (sNPF); Marella et al. 2012 (doi:10.1016/j.neuron.2011.12.032): la dopamina aumenta il PER allo zucchero. gmax e K: assumption."
+
+  - name: X1_bitter_GRN_gain
+    layer: H
+    roles: [GRN_bitter_annot]
+    mode: gain
+    gmax: -0.5
+    inputs:
+      - {var: hunger, K: 0.7, n: 4, w: 1.0}
+    evidence: "Inagaki et al. 2014: il digiuno riduce la sensibilita' dei GRN amaro (tachichinina), solo a fame piu' alta della modulazione dello zucchero. gmax e K: assumption."
+
+  - name: X1_satiety_sensors
+    layer: B_h
+    roles: [sensor_Hugin_RG, sensor_DH44_PI, endocrine_CRZ_pars_lateralis, endocrine_IPC]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: satiety, K: 0.5, n: 2, w: 1.0}
+    evidence: "Sensori di nutrienti attivi con la sazieta': Hugin (glucosio, Oh et al. 2019), DH44 (Dus et al. 2015), CN (Oh et al. 2019), IPC (rilascio di DILP col cibo). Agiscono qui solo con le loro sinapsi chimiche. rmax e K: assumption."

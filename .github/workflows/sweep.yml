@@ -100,10 +100,10 @@ jobs:
           SEEDS="${{ inputs.seeds }}"
           python - <<PY
           import sys, yaml; sys.path.insert(0, "experiments"); sys.path.insert(0, ".")
-          from sweep import load_cfg; from report_t0 import report; from pathlib import Path
+          from sweep import load_cfg; from pathlib import Path; import importlib
           cfg = load_cfg("${{ env.CONFIG }}")
           if "$SEEDS": cfg["seeds"] = int("$SEEDS")
-          report(cfg, Path("results"), Path("report"))
+          importlib.import_module(cfg.get("report", "report_t0")).report(cfg, Path("results"), Path("report"))
           PY
           cat report/report.md >> "$GITHUB_STEP_SUMMARY"
           cat report/report.md
