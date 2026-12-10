@@ -103,6 +103,16 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - **Conclusione.** Il motore PyTorch è lo stesso modello, verificato per costruzione su rete piccola e statisticamente sul cervello intero. Basta la singola precisione. Manca la misura dei tempi su GPU.
 - **Prova.** commit 8b55ee9; run [48578270049](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48578270049); test in CI run 48578287797. Per la GPU: `notebooks/gpu_e6.ipynb` (Colab o Kaggle), che esegue `experiments/gpu_check.py`.
 
+### E7 · 2026-12-10 · Il motore PyTorch su una GPU vera (Tesla T4, Colab)
+- **Domanda.** Su GPU il motore resta lo stesso modello? Quanto è veloce?
+- **Metodo.** `notebooks/gpu_e6.ipynb` su Colab, lanciato da Simone (Tesla T4, torch 2.14.1). Rete piccola con generatore NumPy; cervello intero B0, 30 trial per intensità, float32, generatore torch, confronto con la base NumPy di T0; tempi a 100 Hz con batch di 10, 30, 100 trial.
+- **Risultato.**
+  - Rete piccola: 9.433 spike su 9.433 identici al motore NumPy, anche su GPU.
+  - Cervello intero, MN9: nessuna differenza dalla base (p da 0,12 a 0,94). A 100 Hz 46,8 / 61,6 Hz contro 48,8 / 60,6.
+  - Tempi per trial di 1 s: 1,97 s (batch 10), 1,28 s (batch 30), 1,04 s (batch 100). Il motore NumPy sparso su un runner di Actions impiega 1,07 s.
+- **Conclusione.** Correttezza confermata anche su GPU. Velocità: così com'è, una T4 vale quanto un singolo job di Actions, e Actions ne fa girare 20 in parallelo gratis. Oggi la GPU non conviene per gli sweep. Il collo di bottiglia è l'aggiornamento denso di tutti i 138.639 neuroni per ogni trial a ogni passo (circa 10 ms per passo con 100 trial) più il costo fisso per passo (circa 2 ms con 10 trial).
+- **Prova.** `benchmarks/e6_gpu/` (report, tempi, trial).
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -110,7 +120,7 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 2. Il baseline del PER senza stato è caratterizzato con 30 trial: curva, soglia, rumore, potenza statistica.
 3. Il protocollo con 200 ms di pre-stimolo è neutro.
 4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
-5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero (E6).
+5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
 
 **Non dimostrato.**
 1. Nessun effetto dello stato metabolico: l'accoppiamento esiste nel codice ma non è stato ancora attivato in un esperimento.
@@ -133,8 +143,9 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 | 2026-12-09 | BANC solo come controllo, non come secondo modello | Un solo connettoma finché non serve una replica |
 | 2026-12-09 | Effetti riportati come differenza dal controllo, a 50 e 100 Hz, 30 trial | E3 |
 | 2026-12-10 | Motore GPU in PyTorch accanto a quello NumPy, stessa interfaccia | Scelta di Simone; E6 |
+| 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
 
 ## 7. Prossimi passi
 1. Traguardo 1: fame contro sazietà sul PER (attivare l'accoppiamento, misurare lo spostamento della curva a 50 e 100 Hz), quando deciso.
-2. Misurare i tempi del motore PyTorch su GPU (notebook `notebooks/gpu_e6.ipynb`).
+2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
 3. Scelta fra mappatura per percentili e modello fisiologico per tradurre i dati umani (domanda aperta nel documento di piano).
