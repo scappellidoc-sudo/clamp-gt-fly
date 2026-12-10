@@ -113,6 +113,13 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - **Conclusione.** Correttezza confermata anche su GPU. Velocità: così com'è, una T4 vale quanto un singolo job di Actions, e Actions ne fa girare 20 in parallelo gratis. Oggi la GPU non conviene per gli sweep. Il collo di bottiglia è l'aggiornamento denso di tutti i 138.639 neuroni per ogni trial a ogni passo (circa 10 ms per passo con 100 trial) più il costo fisso per passo (circa 2 ms con 10 trial).
 - **Prova.** `benchmarks/e6_gpu/` (report, tempi, trial).
 
+### E8 · 2026-12-10 · Pre-analisi: quanto sono collegati al PER i neuroni che sentono lo stato?
+- **Domanda.** I neuroni sensori dello stato metabolico (Hugin, DH44, CN, IPC) possono influenzare MN9 attraverso le sinapsi del connettoma?
+- **Metodo.** Distanza minima (in passi sinaptici) da ciascun neurone a MN9 e sinapsi chimiche in uscita, su FAFB v783.
+- **Risultato.** Distanza 2-3 passi, come i GRN. Ma le sinapsi in uscita sono pochissime (mediana: Hugin 3, IPC 8, DH44 10, CN 44, contro 172 dei GRN zucchero). Le sinapsi verso i neuroni a 1-2 passi da MN9 hanno segno netto eccitatorio, anche per Hugin.
+- **Conclusione.** Questi neuroni agiscono soprattutto con peptidi e ormoni, che il connettoma non rappresenta. La sola via sinaptica dovrebbe dare effetti piccoli o di segno sbagliato. Questo orienta il disegno di X1 (`docs/esperimento_1.md`): confrontare la via sinaptica con quella neuromodulatoria.
+- **Prova.** Analisi in sessione sul grafo v783; tabella in `docs/esperimento_1.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
