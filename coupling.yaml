@@ -1,0 +1,52 @@
+# Which neurons see the metabolic state, and how. Read by flystate/state.py.
+#
+# Every rule names: the neurons (roles from ids/*.csv or root ids), the layer of the
+# protocol it belongs to, the mode (drive | threshold | gain), the inputs with their Hill
+# parameters, and the evidence behind it. Parameters without a published fit are marked
+# `assumption` and must be swept, not trusted.
+#
+# Layers (protocol v0.3): B sensors, C IPC hypothesis, D trehalose energy via glia.
+# Layer H (hunger modulation of taste, Traguardo 1) is not written yet.
+
+rules:
+  - name: DH44_glucose_sensor
+    layer: B
+    roles: [sensor_DH44_PI]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: G, K: 7.0, n: 2, w: 1.0}
+      - {var: T, K: 20.0, n: 2, w: 0.5}
+    evidence: "Dus et al. 2015: DH44 PI neurons excited by glucose. K = midpoint of the known curve, not a fit (assumption)."
+    origin: legacy/02_per_overlay_sensori_v783.ipynb
+
+  - name: CN_glucose_sensor
+    layer: B
+    roles: [endocrine_CRZ_pars_lateralis]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: G, K: 4.0, n: 2, w: 1.0}
+      - {var: T, K: 20.0, n: 2, w: 0.3}
+    evidence: "Oh et al. 2019: CN respond to glucose 1-20 mM via Glut1, Hex-C, KATP. CN pair identity in FAFB still to verify (confidence: check)."
+    origin: legacy/02_per_overlay_sensori_v783.ipynb
+
+  - name: Hugin_glucose
+    layer: B
+    roles: [sensor_Hugin_RG]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: G, K: 7.0, n: 2, w: 1.0}
+    evidence: "Carried over from the v0.3 notebooks; no dose-response curve cited (assumption)."
+    origin: legacy/02_per_overlay_sensori_v783.ipynb
+
+  - name: IPC_beta_cell_like
+    layer: C
+    enabled: false   # hypothesis B of the protocol; hypothesis A = this rule off
+    roles: [endocrine_IPC]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: G, K: 7.5, n: 2, w: 1.0}
+    evidence: "Adult IPC glucose sensing via KATP (reviews by Nassel). K = adult glucose band 5-10 mM (assumption)."

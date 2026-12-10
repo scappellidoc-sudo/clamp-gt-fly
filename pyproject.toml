@@ -1,0 +1,17 @@
+[project]
+name = "flystate"
+version = "0.1.0"
+description = "Metabolic state on the Drosophila connectome: LIF network (Shiu et al. 2024) with a state-to-neuron coupling layer"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pyarrow", "pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest", "brian2"]
+gpu = ["torch"]
+
+[tool.setuptools]
+packages = ["flystate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

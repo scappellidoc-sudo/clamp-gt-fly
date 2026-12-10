@@ -1,0 +1,151 @@
+# Quaderno di laboratorio
+
+Registro unico di metodi, esperimenti, risultati e decisioni del progetto. Si aggiorna a ogni esperimento, in ordine cronologico, senza riscrivere le voci passate: le correzioni si aggiungono come nuove voci che rimandano a quella corretta.
+
+Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (commit, run di Actions, file).
+
+## 1. Obiettivo e ipotesi
+
+**Obiettivo a lungo termine.** Un modello in silico che leghi lo stato metabolico (glucosio G, trealosio T, fruttosio F, insulina/DILP) al comportamento della drosophila, costruito sul connettoma, su cui far girare in futuro dati di pazienti (CGM, clamp, pompa, pasti misti).
+
+**Ipotesi di lavoro.** Lo stato metabolico agisce sul cervello attraverso pochi gruppi di neuroni sensori di nutrienti (DH44, CN/CRZ, Hugin, IPC). Se si modula la loro attività su un modello LIF dell'intero cervello, i circuiti comportamentali a valle (per primo il riflesso di estensione della proboscide, PER) cambiano nella direzione nota dalla letteratura: fame aumenta la risposta allo zucchero, sazietà la riduce.
+
+**Piano.** Quattro moduli: M1 fisiologia lenta, M2 accoppiamento stato-neuroni, M3 rete LIF, M4 lettura comportamentale. Benchmark B0-B4 e traguardi 0-4 nel [documento di piano](https://claude.ai/artifact/YVYEvnsj6mpXC4PmtFh7ae).
+
+## 2. Metodi (stato attuale)
+
+### 2.1 Connettoma
+- FlyWire FAFB v783: 138.639 neuroni, 15.091.983 connessioni pesate per numero di sinapsi con segno del neurotrasmettitore (file di Shiu et al. 2024).
+- BANC v888 (Harvard Dataverse, doi:10.7910/DVN/7WTH1N) usato finora solo per un controllo anatomico, non per simulare.
+
+### 2.2 Modello di rete (M3)
+- LIF di Shiu et al. 2024, Nature (PMID 39358519), stessi parametri: v_0 = v_rst = −52 mV, v_th = −45 mV, τ_m = 20 ms, τ_syn = 5 ms, refrattario 2,2 ms, ritardo 1,8 ms, dt = 0,1 ms, w_syn = 0,275 mV per sinapsi, ingresso di Poisson con peso 250 × w_syn.
+- Implementazione propria (`flystate/engine.py`): integrazione lineare esatta, ingresso scartato nei neuroni refrattari come fa Brian2, trial vettorizzati in batch, versione event-sparse (`run`) e densa di riferimento (`run_dense`).
+
+### 2.3 Accoppiamento stato-neuroni (M2)
+- `coupling.yaml`: per ogni gruppo una funzione di Hill h = xⁿ/(Kⁿ + xⁿ) della variabile metabolica, che agisce come corrente di Poisson (drive, Hz), spostamento di soglia (mV) o guadagno delle sinapsi in uscita. Ogni regola porta la sua fonte bibliografica e un livello di confidenza.
+- Regole v0.3: DH44, CN (CRZ, "da verificare"), Hugin (drive fino a 50 Hz), IPC (disattivata).
+- **Non ancora usato in nessun esperimento.**
+
+### 2.4 Protocollo sperimentale (v0.3)
+- Clamp: lo stato è tenuto costante durante il trial.
+- 200 ms di solo stato prima dello stimolo, poi stimolo sensoriale per 1000 ms.
+- Stimolo: Poisson sui neuroni gustativi a 0, 10, 25, 50, 100, 200 Hz.
+- Lettura: rate di MN9 (motoneurone della proboscide, sinistro e destro), latenza, probabilità di risposta (≥ 20 Hz).
+- 30 trial per condizione, semi derivati dal nome della condizione (zlib.crc32), quindi riproducibili.
+
+### 2.5 Statistica
+- Confronti tra condizioni: t di Welch su rate di MN9 per trial.
+- Accordo su tutto il cervello: correlazione di Pearson dei rate per neurone, sui neuroni attivi.
+- Potenza: differenza minima rilevabile MDD = 2,8 × sd × √(2/n) (α 0,05, potenza 80%).
+
+### 2.6 Infrastruttura e riproducibilità
+- Codice nel pacchetto `flystate`, configurazioni in `configs/*.yaml`, test in `tests/` (10 test, girano a ogni push).
+- Sweep su GitHub Actions (`.github/workflows/sweep.yml`): matrice di job da 4 vCPU, rapporto finale generato dal codice.
+- Ogni risultato è legato a un commit e a un run.
+- Due motori con la stessa interfaccia (`engine.make_network`): `numpy`, sparso, per CPU e Actions; `torch`, denso, per GPU (Colab o Kaggle). Nei config si sceglie con `backend:`.
+
+## 3. Registro degli esperimenti
+
+### E1 · 2026-12-08 · Il motore riproduce Brian2 su reti piccole?
+- **Domanda.** La nostra implementazione dà gli stessi spike del codice Brian2 di Shiu?
+- **Metodo.** Reti di prova con ingresso deterministico, confronto spike per spike (`tests/test_engine.py`).
+- **Risultato.** Prima versione circa 20% più attiva di Brian2. Causa: Brian2 ignora l'ingresso ai neuroni refrattari e il periodo refrattario dura 21 passi. Dopo la correzione gli spike coincidono uno per uno; la versione sparsa coincide con quella densa.
+- **Conclusione.** Implementazione corretta a livello di singolo spike.
+- **Prova.** commit 7eca343; test `test_engine.py`.
+
+### E2 · 2026-12-08 · B0: PER senza stato (10 semi)
+- **Domanda.** Stimolando i 20 GRN zucchero della lista di Shiu, MN9 risponde con una curva dose-risposta, come nel paper?
+- **Metodo.** Sweep 0-200 Hz, 10 trial per intensità.
+- **Risultato.** Curva monotona con soglia fra 25 e 50 Hz.
+- **Conclusione.** B0 superato in forma preliminare.
+- **Prova.** commit 9cd8497; `benchmarks/b0_per_summary.csv`.
+
+### E3 · 2026-12-08 · T0: blindatura del traguardo 0
+- **Domanda.** (a) Il motore è equivalente a Brian2 sul cervello intero? (b) Quanti trial servono? (c) Il pre-stimolo di 200 ms crea artefatti? (d) Quanto conta il peso sinaptico? (e) Lista di Shiu e GRN annotati sono equivalenti?
+- **Metodo.** 7 varianti (base, w_syn ±20%, pre-stimolo 200 ms, GRN annotati sinistri/destri/entrambi) × 6 intensità × 30 trial, più 6 × 30 trial col codice Brian2 originale. 1.440 trial.
+- **Risultato.**
+  - (a) MN9: nessuna differenza significativa su 12 confronti (p minimo 0,05, atteso per caso). Cervello intero: r = 0,9995-0,9998 fra 50 e 200 Hz, stessi neuroni attivi (395 su 395 a 100 Hz).
+  - Curva base (MN9 sx / dx, Hz): 0-25 Hz ≈ 0; 50 Hz 10,4 / 12,7; 100 Hz 48,8 / 60,6; 200 Hz 63,1 / 88,8.
+  - (b) Con 30 trial si rileva una differenza di circa 4 Hz; per 5 Hz ne bastano 18-23.
+  - (c) Nessun artefatto (p da 0,26 a 0,87).
+  - (d) Molto sensibile: −20% porta MN9 a 100 Hz da 49 a 16 Hz e lo spegne a 50 Hz; +20% porta 50 Hz da 10 a 34 Hz.
+  - (e) Solo 11 dei 20 GRN di Shiu sono annotati zucchero oggi. I 33 GRN zucchero annotati a sinistra danno più risposta; i 24 a destra quasi nessuna (4,6 / 2,4 Hz a 200 Hz).
+- **Conclusione.** Piattaforma equivalente a quella pubblicata; si possono leggere solo effetti relativi (stato contro controllo); zona utile 50-100 Hz.
+- **Prova.** run [48122317598](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48122317598); commit 37d3ad1, df3f0f4; `benchmarks/t0_report.md`, `benchmarks/t0_summary.csv`.
+
+### E4 · 2026-12-09 · Il lato destro in FAFB è biologia o ricostruzione?
+- **Domanda.** Perché i GRN zucchero destri non attivano MN9?
+- **Metodo.** Sinapsi in uscita per neurone, per classe sensoriale e per lato, da annotazioni FlyWire e grafo v783.
+- **Risultato.** Tutte le classi gustative del nervo labiale a destra hanno 40-75% di sinapsi in meno (zucchero 250 / 169, acqua 204 / 48, amaro 158 / 86). Olfattivi, meccanosensoriali e igrosensoriali sono simmetrici.
+- **Conclusione.** Deficit confinato al nervo labiale destro: sospetta ricostruzione incompleta, da verificare su un secondo cervello.
+- **Prova.** commit bd775f3; `benchmarks/t0_report.md`.
+
+### E5 · 2026-12-09 · Controllo su un secondo cervello (BANC)
+- **Domanda.** In BANC si vede la stessa asimmetria?
+- **Metodo.** Metadati ed edgelist BANC v888 scaricati in Actions; confronto sinistra/destra di cavo, proofreading e sinapsi in uscita dei neuroni del labello e delle zampe (`experiments/banc_side_check.py`).
+- **Risultato.** In BANC è troncato il lato sinistro: GRN delle setole cavo 155 / 293 µm, sinapsi in uscita 24 / 129; colpiti anche i tattili; LB3b 17 / 123 sinapsi. GRN delle zampe simmetrici.
+- **Conclusione.** Il deficit cambia lato da un animale all'altro e riguarda solo il labello: è un limite della ricostruzione, non biologia. Lato buono: sinistro in FAFB, destro in BANC.
+- **Prova.** commit a1ef512 → 921459f; workflow `explore.yml`; `benchmarks/t0_report.md`.
+
+### E6 · 2026-12-10 · Il motore PyTorch (per GPU) è lo stesso modello?
+- **Domanda.** Il nuovo motore in PyTorch (`flystate/engine_torch.py`), pensato per girare su GPU, dà gli stessi risultati del motore NumPy e di Brian2? La singola precisione basta?
+- **Metodo.**
+  - Rete casuale di 300 neuroni con stimolo, spinta tonica, soglie e guadagni diversi per neurone, ingresso di Poisson estratto con lo stesso generatore NumPy: confronto spike per spike con `run_dense` (`tests/test_engine_torch.py`, in CI a ogni push).
+  - Cervello intero, protocollo B0 (20 GRN di Shiu, 1000 ms), 0/25/50/100/200 Hz, 30 trial per condizione: NumPy, PyTorch float32, PyTorch float64 (generatore casuale di torch, quindi trial diversi) e Brian2 originale. Config `configs/e6_torch.yaml`, PyTorch su CPU in GitHub Actions.
+- **Risultato.**
+  - Rete piccola: spike identici uno per uno, anche con neuroni silenziati e stimolo ritardato.
+  - Cervello intero, MN9: nessuna differenza significativa fra PyTorch e NumPy (float32: p da 0,16 a 0,56; float64: p da 0,06 a 0,87). PyTorch float32 a 100 Hz: 47,6 / 62,2 Hz contro NumPy 48,8 / 60,6 e Brian2 47,5 / 61,9.
+  - Tutto il cervello: r da 0,9994 a 0,9998 fra 50 e 200 Hz, con un numero di neuroni attivi simile (100 Hz: 388 contro 395).
+  - A 25 Hz r = 0,998 ma meno neuroni attivi (67 contro 89 di NumPy e 90 di Brian2): sono neuroni con rate quasi nulli, quindi eventi rari. Da ricontrollare con più trial sulla GPU.
+  - float32 e float64 non si distinguono.
+  - Tempi su CPU: PyTorch è circa 12 volte più lento del motore NumPy sparso (12,5 contro 1,1 s per trial), come atteso. Aggiorna ogni neurone a ogni passo, cosa che conviene solo su GPU.
+- **Conclusione.** Il motore PyTorch è lo stesso modello, verificato per costruzione su rete piccola e statisticamente sul cervello intero. Basta la singola precisione. Manca la misura dei tempi su GPU.
+- **Prova.** commit 8b55ee9; run [48578270049](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48578270049); test in CI run 48578287797. Per la GPU: `notebooks/gpu_e6.ipynb` (Colab o Kaggle), che esegue `experiments/gpu_check.py`.
+
+### E7 · 2026-12-10 · Il motore PyTorch su una GPU vera (Tesla T4, Colab)
+- **Domanda.** Su GPU il motore resta lo stesso modello? Quanto è veloce?
+- **Metodo.** `notebooks/gpu_e6.ipynb` su Colab, lanciato da Simone (Tesla T4, torch 2.14.1). Rete piccola con generatore NumPy; cervello intero B0, 30 trial per intensità, float32, generatore torch, confronto con la base NumPy di T0; tempi a 100 Hz con batch di 10, 30, 100 trial.
+- **Risultato.**
+  - Rete piccola: 9.433 spike su 9.433 identici al motore NumPy, anche su GPU.
+  - Cervello intero, MN9: nessuna differenza dalla base (p da 0,12 a 0,94). A 100 Hz 46,8 / 61,6 Hz contro 48,8 / 60,6.
+  - Tempi per trial di 1 s: 1,97 s (batch 10), 1,28 s (batch 30), 1,04 s (batch 100). Il motore NumPy sparso su un runner di Actions impiega 1,07 s.
+- **Conclusione.** Correttezza confermata anche su GPU. Velocità: così com'è, una T4 vale quanto un singolo job di Actions, e Actions ne fa girare 20 in parallelo gratis. Oggi la GPU non conviene per gli sweep. Il collo di bottiglia è l'aggiornamento denso di tutti i 138.639 neuroni per ogni trial a ogni passo (circa 10 ms per passo con 100 trial) più il costo fisso per passo (circa 2 ms con 10 trial).
+- **Prova.** `benchmarks/e6_gpu/` (report, tempi, trial).
+
+## 4. Cosa è dimostrato e cosa no
+
+**Dimostrato.**
+1. Il nostro motore riproduce il modello pubblicato di Shiu (spike per spike su reti piccole, r ≥ 0,9995 sul cervello intero).
+2. Il baseline del PER senza stato è caratterizzato con 30 trial: curva, soglia, rumore, potenza statistica.
+3. Il protocollo con 200 ms di pre-stimolo è neutro.
+4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
+5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
+
+**Non dimostrato.**
+1. Nessun effetto dello stato metabolico: l'accoppiamento esiste nel codice ma non è stato ancora attivato in un esperimento.
+2. Nessuna validazione biologica propria: la corrispondenza fra attività di MN9 nel modello e PER nell'animale si basa sul lavoro di Shiu, non su un nostro confronto con dati comportamentali.
+3. I valori assoluti dei rate non hanno significato fisiologico (dipendono fortemente da w_syn).
+
+## 5. Limiti noti
+- Il modello LIF non ha neuromodulazione, plasticità, giunzioni elettriche né dinamiche lente: gli effetti metabolici possono entrare solo come corrente, soglia o guadagno.
+- Segni sinaptici dedotti dal neurotrasmettitore predetto.
+- Sensibilità forte a w_syn: un effetto di stato pari a un cambio di guadagno del 20% è indistinguibile da un errore di calibrazione.
+- Lato gustativo destro di FAFB incompleto.
+
+## 6. Decisioni
+| Data | Decisione | Motivo |
+| --- | --- | --- |
+| 2026-12-08 | Ripartire nello stesso repo, su un branch nuovo | Scelta di Simone |
+| 2026-12-08 | PER come primo comportamento; condizionamento appetitivo nei corpi fungini rimandato al traguardo 1 | Prima blindare la piattaforma |
+| 2026-12-08 | Sweep su GitHub Actions, GPU in seguito | Repo pubblico, minuti gratuiti |
+| 2026-12-09 | Esperimenti di stato su FAFB con GRN annotati del lato sinistro; lista di Shiu come riferimento | E3, E4, E5 |
+| 2026-12-09 | BANC solo come controllo, non come secondo modello | Un solo connettoma finché non serve una replica |
+| 2026-12-09 | Effetti riportati come differenza dal controllo, a 50 e 100 Hz, 30 trial | E3 |
+| 2026-12-10 | Motore GPU in PyTorch accanto a quello NumPy, stessa interfaccia | Scelta di Simone; E6 |
+| 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
+
+## 7. Prossimi passi
+1. Traguardo 1: fame contro sazietà sul PER (attivare l'accoppiamento, misurare lo spostamento della curva a 50 e 100 Hz), quando deciso.
+2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
+3. Scelta fra mappatura per percentili e modello fisiologico per tradurre i dati umani (domanda aperta nel documento di piano).

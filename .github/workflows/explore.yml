@@ -1,0 +1,19 @@
+# Analisi su dati che questo ambiente di sviluppo non raggiunge (BANC su Harvard Dataverse).
+name: explore
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["experiments/banc_side_check.py", ".github/workflows/explore.yml"]
+  workflow_dispatch:
+jobs:
+  banc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e . scipy
+      - run: python experiments/banc_side_check.py | tee banc.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: banc, path: banc.txt}
