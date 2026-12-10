@@ -120,11 +120,22 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - **Conclusione.** Questi neuroni agiscono soprattutto con peptidi e ormoni, che il connettoma non rappresenta. La sola via sinaptica dovrebbe dare effetti piccoli o di segno sbagliato. Questo orienta il disegno di X1 (`docs/esperimento_1.md`): confrontare la via sinaptica con quella neuromodulatoria.
 - **Prova.** Analisi in sessione sul grafo v783; tabella in `docs/esperimento_1.md`.
 
-### X1 · 2026-12-10 · Esperimento 1: la fame cambia il PER? Per quale via? (in corso)
+### X1 · 2026-12-10 · Esperimento 1: la fame cambia il PER? Per quale via?
 - **Disegno.** `docs/esperimento_1.md`, approvato da Simone con tutti i bracci (A controllo, B via rete, C via neuromodulazione, D dissociazioni e calibrazione). Previsioni P1-P4 scritte prima dei dati.
-- **Metodo.** Config `configs/x1_hunger.yaml`: 45 condizioni, 90 job, 2.700 trial; regole degli strati H e B_h in `coupling.yaml`.
+- **Metodo.** Config `configs/x1_hunger.yaml`: 45 condizioni, 90 job, 2.700 trial; regole degli strati H e B_h in `coupling.yaml`. Lettura primaria: media di MN9 sinistro e destro per trial.
 - **Nota di trasparenza.** Prima del lancio ho fatto una prova del codice con 4 trial su 5 condizioni. Ha solo confermato che il braccio C agisce come costruito; non è un risultato.
-- **Risultato.** In attesa dello sweep.
+- **Risultato** (MN9 in Hz, media; Δ fra h = 1 e h = 0; 30 trial).
+  - **B, via rete.** Zucchero 50 Hz: da 32,0 a 29,6 (Δ −2,4, p 0,046). Zucchero 100 Hz: Δ +0,1 (p 0,89). Miscele: Δ fra −1,6 e +1,2. Tutti gli effetti sono sotto la soglia di rilevabilità (4 Hz) e, dove appena significativi, di segno opposto all'atteso: la sazietà aumenta di poco il PER. Lo stato cambia l'attività di 109 neuroni (più di 1 Hz), soprattutto i sensori stessi, ma non arriva a MN9.
+  - **C, neuromodulazione.** Zucchero 50 Hz: 30,4 → 40,8 → 49,3 → 51,1 → 52,0 lungo h = 0 … 1 (Δ +21,6, p < 0,001), con saturazione da h = 0,5. Zucchero 100 Hz: Δ +9,6. Miscela zucchero 100 + amaro 100 Hz: da 8,0 a 49,9 (Δ +41,8). Cambiano 296 neuroni.
+  - **D, dissociazione.** Con solo zucchero la componente zucchero spiega l'effetto (+17,9 a 50 Hz); la componente amaro non agisce senza amaro (+0,3). Nella miscela 100 + 100 Hz le due componenti contribuiscono quasi in parti uguali e si sommano (+23,4 e +22,6 contro +41,8 insieme).
+  - **D, calibrazione.** L'effetto della fame a zucchero 50 Hz è +7,6 con w_syn −20%, +21,6 col valore nominale, +11,0 con +20%. La direzione è sempre la stessa, l'ampiezza cambia di quasi tre volte.
+- **Previsioni.**
+  - P1 (C monotono, almeno 4 Hz a h = 1): **confermata**, ma è per costruzione.
+  - P2 (l'amaro perde efficacia solo ad h ≥ 0,75): **non confermata**. Il rapporto miscela/zucchero (100 + 50 Hz) cresce gradualmente: 0,59; 0,70; 0,78; 0,83; 0,87. L'aumento del guadagno dello zucchero basta da solo a vincere parte dell'amaro, quindi i due tempi imposti ai neuroni gustativi non si leggono su MN9.
+  - P3 (B sotto soglia o di segno sbagliato): **confermata**, entrambe le cose.
+  - P4 (effetto confrontabile con l'incertezza di w_syn): **confermata per l'ampiezza**. Gli effetti di stato vanno riportati come direzione e ordine, non come valori in Hz.
+- **Conclusione.** Nel modello la sola rete sinaptica del connettoma non porta la fame al PER: i sensori di nutrienti cambiano stato ma le loro poche sinapsi non raggiungono il circuito motore. La fame funziona solo se entra come neuromodulazione sui neuroni gustativi, cioè fuori dal connettoma. Per il progetto vuol dire che lo strato M2 deve essere neuromodulatorio, e che parametri come gmax e K vanno calibrati su dati comportamentali (curve di PER di mosche sazie e digiune), non scelti.
+- **Prova.** commit 1e36d18 e seguenti; run [48600848130](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48600848130); `benchmarks/x1_report.md`.
 
 ## 4. Cosa è dimostrato e cosa no
 
@@ -134,9 +145,10 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 3. Il protocollo con 200 ms di pre-stimolo è neutro.
 4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
 5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
+6. Nel modello la sola rete sinaptica non trasmette la fame al PER; la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1).
 
 **Non dimostrato.**
-1. Nessun effetto dello stato metabolico: l'accoppiamento esiste nel codice ma non è stato ancora attivato in un esperimento.
+1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
 2. Nessuna validazione biologica propria: la corrispondenza fra attività di MN9 nel modello e PER nell'animale si basa sul lavoro di Shiu, non su un nostro confronto con dati comportamentali.
 3. I valori assoluti dei rate non hanno significato fisiologico (dipendono fortemente da w_syn).
 
@@ -159,6 +171,7 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 | 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
 
 ## 7. Prossimi passi
-1. Traguardo 1: fame contro sazietà sul PER (attivare l'accoppiamento, misurare lo spostamento della curva a 50 e 100 Hz), quando deciso.
+1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
+1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
 2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
 3. Scelta fra mappatura per percentili e modello fisiologico per tradurre i dati umani (domanda aperta nel documento di piano).
