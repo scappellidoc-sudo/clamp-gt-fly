@@ -43,6 +43,7 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - Codice nel pacchetto `flystate`, configurazioni in `configs/*.yaml`, test in `tests/` (10 test, girano a ogni push).
 - Sweep su GitHub Actions (`.github/workflows/sweep.yml`): matrice di job da 4 vCPU, rapporto finale generato dal codice.
 - Ogni risultato è legato a un commit e a un run.
+- Due motori con la stessa interfaccia (`engine.make_network`): `numpy`, sparso, per CPU e Actions; `torch`, denso, per GPU (Colab o Kaggle). Nei config si sceglie con `backend:`.
 
 ## 3. Registro degli esperimenti
 
@@ -87,6 +88,21 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - **Conclusione.** Il deficit cambia lato da un animale all'altro e riguarda solo il labello: è un limite della ricostruzione, non biologia. Lato buono: sinistro in FAFB, destro in BANC.
 - **Prova.** commit a1ef512 → 921459f; workflow `explore.yml`; `benchmarks/t0_report.md`.
 
+### E6 · 2026-12-10 · Il motore PyTorch (per GPU) è lo stesso modello?
+- **Domanda.** Il nuovo motore in PyTorch (`flystate/engine_torch.py`), pensato per girare su GPU, dà gli stessi risultati del motore NumPy e di Brian2? La singola precisione basta?
+- **Metodo.**
+  - Rete casuale di 300 neuroni con stimolo, spinta tonica, soglie e guadagni diversi per neurone, ingresso di Poisson estratto con lo stesso generatore NumPy: confronto spike per spike con `run_dense` (`tests/test_engine_torch.py`, in CI a ogni push).
+  - Cervello intero, protocollo B0 (20 GRN di Shiu, 1000 ms), 0/25/50/100/200 Hz, 30 trial per condizione: NumPy, PyTorch float32, PyTorch float64 (generatore casuale di torch, quindi trial diversi) e Brian2 originale. Config `configs/e6_torch.yaml`, PyTorch su CPU in GitHub Actions.
+- **Risultato.**
+  - Rete piccola: spike identici uno per uno, anche con neuroni silenziati e stimolo ritardato.
+  - Cervello intero, MN9: nessuna differenza significativa fra PyTorch e NumPy (float32: p da 0,16 a 0,56; float64: p da 0,06 a 0,87). PyTorch float32 a 100 Hz: 47,6 / 62,2 Hz contro NumPy 48,8 / 60,6 e Brian2 47,5 / 61,9.
+  - Tutto il cervello: r da 0,9994 a 0,9998 fra 50 e 200 Hz, con un numero di neuroni attivi simile (100 Hz: 388 contro 395).
+  - A 25 Hz r = 0,998 ma meno neuroni attivi (67 contro 89 di NumPy e 90 di Brian2): sono neuroni con rate quasi nulli, quindi eventi rari. Da ricontrollare con più trial sulla GPU.
+  - float32 e float64 non si distinguono.
+  - Tempi su CPU: PyTorch è circa 12 volte più lento del motore NumPy sparso (12,5 contro 1,1 s per trial), come atteso. Aggiorna ogni neurone a ogni passo, cosa che conviene solo su GPU.
+- **Conclusione.** Il motore PyTorch è lo stesso modello, verificato per costruzione su rete piccola e statisticamente sul cervello intero. Basta la singola precisione. Manca la misura dei tempi su GPU.
+- **Prova.** commit 8b55ee9; run [48578270049](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48578270049); test in CI run 48578287797. Per la GPU: `notebooks/gpu_e6.ipynb` (Colab o Kaggle), che esegue `experiments/gpu_check.py`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -94,6 +110,7 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 2. Il baseline del PER senza stato è caratterizzato con 30 trial: curva, soglia, rumore, potenza statistica.
 3. Il protocollo con 200 ms di pre-stimolo è neutro.
 4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
+5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero (E6).
 
 **Non dimostrato.**
 1. Nessun effetto dello stato metabolico: l'accoppiamento esiste nel codice ma non è stato ancora attivato in un esperimento.
@@ -115,8 +132,9 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 | 2026-12-09 | Esperimenti di stato su FAFB con GRN annotati del lato sinistro; lista di Shiu come riferimento | E3, E4, E5 |
 | 2026-12-09 | BANC solo come controllo, non come secondo modello | Un solo connettoma finché non serve una replica |
 | 2026-12-09 | Effetti riportati come differenza dal controllo, a 50 e 100 Hz, 30 trial | E3 |
+| 2026-12-10 | Motore GPU in PyTorch accanto a quello NumPy, stessa interfaccia | Scelta di Simone; E6 |
 
 ## 7. Prossimi passi
 1. Traguardo 1: fame contro sazietà sul PER (attivare l'accoppiamento, misurare lo spostamento della curva a 50 e 100 Hz), quando deciso.
-2. Porting del motore su GPU per Colab.
+2. Misurare i tempi del motore PyTorch su GPU (notebook `notebooks/gpu_e6.ipynb`).
 3. Scelta fra mappatura per percentili e modello fisiologico per tradurre i dati umani (domanda aperta nel documento di piano).
