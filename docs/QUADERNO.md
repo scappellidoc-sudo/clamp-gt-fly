@@ -120,6 +120,12 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - **Conclusione.** Questi neuroni agiscono soprattutto con peptidi e ormoni, che il connettoma non rappresenta. La sola via sinaptica dovrebbe dare effetti piccoli o di segno sbagliato. Questo orienta il disegno di X1 (`docs/esperimento_1.md`): confrontare la via sinaptica con quella neuromodulatoria.
 - **Prova.** Analisi in sessione sul grafo v783; tabella in `docs/esperimento_1.md`.
 
+### X1 · 2026-12-10 · Esperimento 1: la fame cambia il PER? Per quale via? (in corso)
+- **Disegno.** `docs/esperimento_1.md`, approvato da Simone con tutti i bracci (A controllo, B via rete, C via neuromodulazione, D dissociazioni e calibrazione). Previsioni P1-P4 scritte prima dei dati.
+- **Metodo.** Config `configs/x1_hunger.yaml`: 45 condizioni, 90 job, 2.700 trial; regole degli strati H e B_h in `coupling.yaml`.
+- **Nota di trasparenza.** Prima del lancio ho fatto una prova del codice con 4 trial su 5 condizioni. Ha solo confermato che il braccio C agisce come costruito; non è un risultato.
+- **Risultato.** In attesa dello sweep.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**

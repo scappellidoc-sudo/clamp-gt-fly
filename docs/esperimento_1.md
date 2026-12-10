@@ -1,6 +1,6 @@
 # Esperimento 1 (X1): la fame cambia il PER nel modello? Per quale via?
 
-Bozza del 10 dicembre 2026, da approvare prima di lanciare qualsiasi simulazione. Le previsioni e i criteri di successo sono scritti qui prima di vedere i dati.
+Disegno approvato da Simone il 10 dicembre 2026 (tutti i bracci). Le previsioni e i criteri di successo sono scritti qui prima di vedere i dati.
 
 ## Domanda
 
@@ -26,9 +26,13 @@ Distanza dei neuroni che sentono lo stato da MN9 e sinapsi chimiche in uscita (m
 
 I sensori dello stato sono vicini al circuito del PER ma hanno pochissime sinapsi chimiche: agiscono soprattutto con peptidi e ormoni, che il connettoma non contiene. Le poche sinapsi che portano verso MN9 hanno segno netto eccitatorio, anche per Hugin, che negli animali riduce l'alimentazione. Quindi la sola via sinaptica dovrebbe dare un effetto piccolo o di segno sbagliato.
 
-## Variabile di stato
+## Variabile di stato e clamp
 
-Livello di fame h da 0 (sazio) a 1 (digiuno di circa 24 ore), tenuto fisso per tutto il trial (clamp). In questo esperimento h è la variabile controllata. Il passaggio da glucosio e trealosio a h è il modulo M1 e viene dopo.
+Livello di fame h da 0 (sazio) a 1 (digiuno di circa 24 ore), tenuto fisso per tutto il trial: 200 ms di solo stato e 1000 ms di stimolo. È un clamp nel senso che lo stato non cambia mentre si misura. È lecito perché il metabolismo cambia in minuti o ore e i neuroni in millisecondi.
+
+**Questo non è ancora il clamp biochimico.** In X1 si blocca una variabile riassuntiva, "fame", non le grandezze misurabili (glucosio, trealosio, fruttosio, insulina/DILP). X1 chiede solo se il modello risponde allo stato e per quale via.
+
+Il clamp biochimico vero è il passo successivo. Richiede il modulo M1, che traduce G, T, F e insulina negli effetti sui neuroni. Con M1 si potrà fare come in clinica: tenere fisso il glucosio e variare l'insulina, oppure dissociare glucosio e trealosio, per capire quale variabile causa l'effetto.
 
 ## Bracci
 
@@ -58,7 +62,7 @@ Lettura primaria: per ogni trial la media di MN9 sinistro e destro, sui 1000 ms 
 
 Il braccio C produce l'effetto per costruzione: dice quanto guadagno serve, non che il modello "scopre" la fame. Il risultato scientifico nuovo è il confronto fra B e C. Il confronto con il comportamento resta qualitativo (direzione e ordine degli effetti), perché la letteratura misura probabilità di PER, non frequenze di MN9.
 
-## Lavoro necessario
+## Lavoro necessario (fatto il 10 dicembre)
 
 1. Strato H in `coupling.yaml`: regole di guadagno su GRN zucchero e amaro in funzione di h, con le fonti.
 2. Stato h nel protocollo e negli sweep, e stimoli multipli (miscela).
