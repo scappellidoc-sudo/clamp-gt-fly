@@ -61,7 +61,8 @@ def readout_ids(cfg):
 def run_job(cfg, variant, rate, out: Path, seed=0):
     v = cfg["_variants"][variant]
     con = data.load()
-    net = engine.Network(con, w_syn=engine.DEFAULTS["w_syn"] * v["w_scale"])
+    net = engine.make_network(con, backend=v.get("backend", "numpy"), dtype=v.get("dtype", "float32"),
+                              w_syn=engine.DEFAULTS["w_syn"] * v["w_scale"])
     stim = con.index_of(stim_ids(v["stim"]), strict=True)
     labs, rid = readout_ids(cfg)
     ridx = con.index_of(rid, strict=True)
@@ -85,7 +86,11 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     nz = np.nonzero(counts)[0]
     pd.DataFrame({"variant": variant, "input_hz": rate, "root_id": con.root_ids[nz],
                   "rate_hz": counts[nz] / n / win_s}).to_csv(out / f"neurons_{variant}_{rate:g}.csv", index=False)
-    print(f"{variant} {rate:g} Hz: {n} trials, {len(stim)} stimulated, {time.time() - t0:.0f} s", flush=True)
+    dt_run = time.time() - t0
+    pd.DataFrame([{"variant": variant, "input_hz": rate, "backend": v.get("backend", "numpy"),
+                   "dtype": v.get("dtype", "float32"), "device": str(getattr(net, "device", "cpu")),
+                   "trials": n, "batch": bsz, "seconds": round(dt_run, 1)}]).to_csv(out / f"timing_{variant}_{rate:g}.csv", index=False)
+    print(f"{variant} {rate:g} Hz: {n} trials, {len(stim)} stimulated, {dt_run:.0f} s", flush=True)
 
 
 def main(argv=None):

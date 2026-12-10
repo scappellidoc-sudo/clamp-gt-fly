@@ -301,6 +301,17 @@ class Network:
         return Result(cat(sp_t, np.float32), cat(sp_b, np.int32), cat(sp_i, np.int32), B, t_run)
 
 
+def make_network(con: Connectome, backend: str = "numpy", device: str | None = None, dtype: str = "float32", **params):
+    """Engine by name: 'numpy' (event-sparse CPU engine, this file) or 'torch' (engine_torch, GPU when available)."""
+    if backend == "numpy":
+        return Network(con, **params)
+    if backend == "torch":
+        import torch
+        from .engine_torch import TorchNetwork
+        return TorchNetwork(con, device=device, dtype=getattr(torch, dtype), **params)
+    raise ValueError(f"unknown backend {backend!r}")
+
+
 def _as_bn(x, B, n, default):
     if x is None:
         return np.float32(default)

@@ -15,24 +15,35 @@ on:
       seeds:
         description: "trial per condizione (vuoto = quelli del file)"
         default: ""
-env:
-  CONFIG: ${{ inputs.config || 'configs/t0_hardening.yaml' }}
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
+      config: ${{ steps.c.outputs.config }}
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - id: c
+        name: config da usare (a mano quella indicata, su push l'ultima modificata)
+        run: |
+          CFG="${{ inputs.config }}"
+          if [ -z "$CFG" ]; then
+            CFG=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }} -- 'configs/*.yaml' | tail -1)
+          fi
+          echo "config=${CFG:-configs/t0_hardening.yaml}" >> "$GITHUB_OUTPUT"
+          echo "config: ${CFG:-configs/t0_hardening.yaml}"
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -e .
       - id: m
-        run: echo "matrix=$(python experiments/sweep.py matrix '${{ env.CONFIG }}')" >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(python experiments/sweep.py matrix '${{ steps.c.outputs.config }}')" >> "$GITHUB_OUTPUT"
 
   run:
     needs: plan
     runs-on: ubuntu-latest
+    env:
+      CONFIG: ${{ needs.plan.outputs.config }}
     timeout-minutes: 300
     strategy:
       fail-fast: false
@@ -49,6 +60,10 @@ jobs:
           path: data
           key: fafb-v783-shiu
       - run: pip install -e .
+      - run: |
+          if grep -q 'backend: torch' '${{ env.CONFIG }}'; then
+            pip install torch --index-url https://download.pytorch.org/whl/cpu
+          fi
       - run: python -m flystate.data
       - name: flystate
         if: matrix.job.kind == 'flystate'
@@ -69,9 +84,11 @@ jobs:
           path: out/*.csv
 
   report:
-    needs: run
+    needs: [plan, run]
     if: always()
     runs-on: ubuntu-latest
+    env:
+      CONFIG: ${{ needs.plan.outputs.config }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

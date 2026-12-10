@@ -100,5 +100,36 @@ def report(cfg, inp: Path, out: Path):
     for v, t in [("annot_left", "GRN zucchero annotati, lato sinistro"), ("annot_right", "GRN zucchero annotati, lato destro"),
                  ("annot_both", "GRN zucchero annotati, entrambi i lati")]:
         md += versus(v, t, "Stimolo dai GRN `sugar` e `sugar/low_salt` delle annotazioni FlyWire invece della lista di Shiu.")
+    # 5. any other variant: agreement with base on MN9 and on the whole brain (e.g. another engine)
+    known = {"base", "w080", "w120", "tpre200", "annot_left", "annot_right", "annot_both"}
+    for v in [v for v in cfg["variants"] if v not in known and v in set(tr.variant)]:
+        md += [f"## Accordo con base: {v}", "", cfg.get("notes", {}).get(v, ""), "",
+               "| Ingresso | MN9_L base | MN9_L " + v + " | p | MN9_R base | MN9_R " + v + " | p | r sui neuroni attivi | neuroni attivi base / " + v + " |",
+               "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for r in rates:
+            row = [f"{r:g} Hz"]
+            for side in "LR":
+                a, b = mn9("base", r, side), mn9(v, r, side)
+                p = stats.ttest_ind(a, b, equal_var=False).pvalue if len(a) > 1 and len(b) > 1 and (a.std() + b.std()) > 0 else np.nan
+                row += [f"{_fmt(a.mean())} ± {_fmt(a.std(ddof=1))}", f"{_fmt(b.mean())} ± {_fmt(b.std(ddof=1))}", _fmt(p, 2)]
+            x = nr[(nr.variant == "base") & (nr.input_hz == r)].set_index("root_id").rate_hz
+            y = nr[(nr.variant == v) & (nr.input_hz == r)].set_index("root_id").rate_hz
+            u = x.index.union(y.index)
+            xr = x.reindex(u, fill_value=0).to_numpy(dtype=float)
+            yr = y.reindex(u, fill_value=0).to_numpy(dtype=float)
+            rr = np.corrcoef(xr, yr)[0, 1] if len(u) > 2 and xr.std() > 0 and yr.std() > 0 else np.nan
+            row += [_fmt(rr, 4), f"{len(x)} / {len(y)}"]
+            md.append("| " + " | ".join(row) + " |")
+        md.append("")
+
+    # 6. run times
+    tm = _load(inp, "timing")
+    if len(tm):
+        tm.to_csv(out / "timing.csv", index=False)
+        md += ["## Tempi di calcolo", "", "| Variante | Motore | Precisione | Dispositivo | Secondi per trial (mediana fra intensità) |",
+               "| --- | --- | --- | --- | --- |"]
+        for (v, b, d, dev), t in tm.groupby(["variant", "backend", "dtype", "device"]):
+            md.append(f"| {v} | {b} | {d} | {dev} | {_fmt((t.seconds / t.trials).median(), 2)} |")
+        md.append("")
     (out / "report.md").write_text("\n".join(md))
     print("\n".join(md))
