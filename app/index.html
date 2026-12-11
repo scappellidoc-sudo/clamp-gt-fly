@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neuroni del gusto in diretta</title>
+<meta name="claude:search" content="Simulazione interattiva del cervello di Drosophila: 620 neuroni del circuito del gusto, presi dal connettoma FlyWire, sparano in tempo reale mentre si regolano zucchero, amaro e fame. Ogni neurone si illumina quando emette uno spike, con un raster scorrevole e il motoneurone della proboscide che decide se la mosca beve. Stile notturno, simile a un visualizzatore di attività cerebrale o a un oscilloscopio neurale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060a12;--panel:#0d1422;--line:#1c2638;--ink:#e8edf5;--dim:#8d9ab0;--sugar:#ffc53d;--bitter:#ff4f6e;--inter:#5fd0ff;--out:#9d8cff;--sens:#7f93ab;--mn9:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:18px max(16px,3vw) 10px}
+h1{font:600 clamp(26px,3.4vw,40px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0}
+header p{margin:0;color:var(--dim);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:0 max(16px,3vw) 18px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;align-self:start;background:radial-gradient(ellipse at 50% 45%,#0f1a2e 0%,var(--bg) 70%);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#brain{display:block;width:100%;height:clamp(320px,58vh,640px);touch-action:none;cursor:grab}
+#brain:active{cursor:grabbing}
+#raster{display:block;width:100%;height:150px}
+.zoom{position:absolute;right:10px;top:10px;display:flex;gap:6px}.zoom button{width:44px;font-size:20px;padding:0;background:#16203acc}
+.hint{position:absolute;left:12px;top:10px;right:120px;font-size:13px;color:var(--dim);pointer-events:none}
+.rlab{font-size:13px;color:var(--dim);padding:6px 12px 2px;border-top:1px solid var(--line)}
+#tip{position:absolute;pointer-events:none;background:#0b1220ee;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;display:none;max-width:240px}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.per{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.big{font:600 46px/1 "Space Grotesk",Inter,sans-serif}
+.big small{font-size:18px;color:var(--dim);font-weight:500}
+#verdict{font-weight:600;font-size:17px}
+.meter{grid-column:1/-1;position:relative;height:12px;border-radius:6px;background:#18223a;overflow:hidden;margin-top:6px}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6dff,#fff);width:0;border-radius:6px}
+.meter b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--sugar);left:20%}
+.mcap{grid-column:1/-1;font-size:13px;color:var(--dim)}
+label{display:flex;justify-content:space-between;font-weight:500;font-size:15px;margin-top:6px}
+label span{color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:var(--inter);margin:0}
+#sugar{accent-color:var(--sugar)}#bitter{accent-color:var(--bitter)}#hunger{accent-color:#ff9a3d}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 14px Inter,sans-serif;color:var(--ink);background:#16203a;border:1px solid #26334f;border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer}
+button:hover{background:#1d2a4a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--inter);outline-offset:2px}
+button.on{border-color:var(--sugar)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row button{flex:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim)}
+.key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+footer{padding:4px max(16px,3vw) 28px;color:var(--dim);font-size:14px;max-width:1100px}
+footer p{margin:6px 0}
+footer a{color:var(--inter)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Neuroni del gusto in diretta</h1>
+  <p>620 neuroni del cervello della mosca, collegati come nel connettoma FlyWire, sparano mentre assaggiano.</p>
+</header>
+<main>
+  <div class="stage">
+    <canvas id="brain" aria-label="Cervello della mosca visto di fronte, con i neuroni attivi che si accendono quando sparano"></canvas>
+    <div class="hint">Trascina per ruotare, rotella per lo zoom, passa sopra un neurone per il nome</div>
+    <div class="zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Riduci">−</button></div>
+    <div class="rlab">Raster, ultimo mezzo secondo: una riga per neurone, dall'alto GRN zucchero, amaro, sensoriali, interneuroni, discendenti, MN9</div>
+    <canvas id="raster" aria-label="Raster degli spike"></canvas>
+    <div id="tip"></div>
+    <div id="load">Carico il connettoma…</div>
+  </div>
+  <aside>
+    <div class="card per">
+      <div class="big" id="rate">0<small> Hz</small></div>
+      <div><div id="verdict">Proboscide a riposo</div><div class="mcap">MN9, il motoneurone che estende la proboscide</div></div>
+      <div class="meter"><i id="bar"></i><b title="soglia 20 Hz"></b></div>
+      <div class="mcap">La linea gialla è la soglia di risposta del progetto, 20 Hz.</div>
+    </div>
+    <div class="card">
+      <label for="sugar">Zucchero sui GRN <span id="sugarV">50 Hz</span></label>
+      <input type="range" id="sugar" min="0" max="200" step="5" value="50">
+      <label for="bitter">Amaro sui GRN <span id="bitterV">0 Hz</span></label>
+      <input type="range" id="bitter" min="0" max="200" step="5" value="0">
+      <label for="hunger">Fame <span id="hungerV">0</span></label>
+      <input type="range" id="hunger" min="0" max="1" step="0.05" value="0">
+      <label for="speed">Velocità <span id="speedV">0.25×</span></label>
+      <input type="range" id="speed" min="0" max="4" step="1" value="2">
+      <div class="row"><button id="play">Pausa</button><button id="reset">Azzera</button></div>
+    </div>
+    <div class="card">
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="card key">
+      <span><i style="background:var(--sugar)"></i>GRN zucchero</span>
+      <span><i style="background:var(--bitter)"></i>GRN amaro</span>
+      <span><i style="background:var(--inter)"></i>interneuroni</span>
+      <span><i style="background:var(--out)"></i>discendenti e motori</span>
+      <span><i style="background:var(--sens)"></i>altri sensoriali</span>
+      <span><i style="background:#fff"></i>MN9</span>
+    </div>
+  </aside>
+</main>
+<footer>
+  <p><b>Cosa sta girando.</b> Il modello LIF di Shiu et al. 2024 (stesse equazioni e costanti di <code>flystate/engine.py</code>), simulato nel browser a passi di 0,1 ms. I neuroni sono quelli che hanno emesso almeno uno spike in 92 prove del cervello intero (139.255 neuroni) con zucchero 0–200 Hz, amaro 0–200 Hz e fame 0 o 1 sui GRN di sinistra; le 33.742 sinapsi sono quelle fra loro. La fame entra come guadagno sulle uscite dei GRN (strato H di <code>coupling.yaml</code>, esperimento X1).</p>
+  <p><b>Quanto è fedele.</b> Sulle 46 condizioni della griglia, il rate di MN9 del sottocircuito correla 0,998 con il cervello intero (differenza media 1,4 Hz). Fuori da quegli intervalli, o con altri stimoli, mancherebbero i neuroni che lì si accenderebbero. Le posizioni sono i somi delle annotazioni FlyWire (Schlegel et al. 2024), i punti grigi un campione di 9.000 somi di tutto il cervello.</p>
+  <p>Repo: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>. Ispirato a hae.satoru.net.</p>
+</footer>
+<script src="sim.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const COL = { sugar:'#ffc53d', bitter:'#ff4f6e', inter:'#5fd0ff', out:'#9d8cff', sens:'#7f93ab', mn9:'#ffffff' };
+const ORDER = ['sugar','bitter','sens','inter','out','mn9'];
+const SPEEDS = [0.02, 0.05, 0.25, 0.5, 1];
+const PRESETS = [
+  ['Sazia, zucchero 50 Hz', 50, 0, 0],
+  ['Digiuna, zucchero 50 Hz', 50, 0, 1],
+  ['Sazia, zucchero e amaro', 100, 100, 0],
+  ['Digiuna, zucchero e amaro', 100, 100, 1],
+  ['Solo amaro', 0, 100, 0],
+  ['Niente', 0, 0, 0],
+];
+let D, sim, N, run = !matchMedia("(prefers-reduced-motion: reduce)").matches, yaw = 0, pitch = 0, dirty = true;
+const cv = $('brain'), cx = cv.getContext('2d'), rv = $('raster'), rx = rv.getContext('2d');
+const bgc = document.createElement('canvas'), bx = bgc.getContext('2d');
+let W = 0, H = 0, RW = 0, RH = 0, dpr = 1, proj, flash, bolts = [], spikes = [], rowOf, mn9, mnT = [], hover = -1;
+
+async function load() {
+  const res = await fetch('data.json');
+  const rd = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('load').textContent = `Carico il connettoma… ${(got/1e6).toFixed(2)} MB`; }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+function setup() {
+  N = D.neurons.length;
+  C = [0, 0, 0]; D.neurons.forEach(u => { C[0] += u.x / N; C[1] += u.y / N; C[2] += u.z / N; }); C[1] -= 25;
+  sim = FlySim.make(D, Date.now() & 0xffff);
+  flash = new Float32Array(N); proj = new Float32Array(N * 3);
+  mn9 = D.neurons.map((u, i) => u.g === 'mn9' ? i : -1).filter(i => i >= 0);
+  const idx = [...Array(N).keys()].sort((a, b) => ORDER.indexOf(D.neurons[a].g) - ORDER.indexOf(D.neurons[b].g) || D.neurons[a].y - D.neurons[b].y);
+  rowOf = new Int32Array(N); idx.forEach((i, r) => rowOf[i] = r);
+  // strongest three targets of each neuron, for the bolts drawn at each spike
+  D.top = Array.from({ length: N }, (_, i) => {
+    const o = []; for (let k = sim.ptr[i]; k < sim.ptr[i + 1]; k++) o.push([sim.tgt[k], sim.w[k]]);
+    return o.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+  });
+  PRESETS.forEach((p, k) => { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => apply(p[1], p[2], p[3]); $('presets').appendChild(b); });
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('flytaste') || '{}'); } catch (e) {}
+  if (saved.s !== undefined) apply(saved.s, saved.b, saved.h); else apply(50, 0, 0);
+  if (saved.v !== undefined) $('speed').value = saved.v;
+  ['sugar','bitter','hunger','speed'].forEach(id => $(id).oninput = read);
+  read();
+  $('load').remove();
+}
+
+function apply(s, b, h) { $('sugar').value = s; $('bitter').value = b; $('hunger').value = h; read(); }
+function read() {
+  sim.sugarHz = +$('sugar').value; sim.bitterHz = +$('bitter').value; sim.setHunger(+$('hunger').value);
+  $('sugarV').textContent = sim.sugarHz + ' Hz'; $('bitterV').textContent = sim.bitterHz + ' Hz';
+  $('hungerV').textContent = (+$('hunger').value).toFixed(2); $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
+  try { localStorage.setItem('flytaste', JSON.stringify({ s: sim.sugarHz, b: sim.bitterHz, h: +$('hunger').value, v: +$('speed').value })); } catch (e) {}
+}
+
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = cv.clientHeight; RW = rv.clientWidth; RH = rv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; rv.width = RW * dpr; rv.height = RH * dpr;
+  bgc.width = cv.width; bgc.height = cv.height; dirty = true;
+}
+
+// world (µm, FAFB: x right-to-left of the fly, y down, z front-to-back) to screen
+let C = [490, 255, 140], zoom = 1;
+function projector() {
+  const s = Math.min(W / 470, H / 340) * zoom, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return (x, y, z) => {
+    x -= C[0]; y -= C[1]; z -= C[2];
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    const y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    return [W / 2 + x1 * s, H / 2 + y1 * s, z2];
+  };
+}
+
+function drawBg() {
+  const pr = projector(), b = D.bg;
+  bx.setTransform(dpr, 0, 0, dpr, 0, 0); bx.clearRect(0, 0, W, H);
+  bx.fillStyle = 'rgba(150,170,205,0.16)';
+  for (let k = 0; k < b.length; k += 3) { const p = pr(b[k], b[k + 1], b[k + 2]); bx.fillRect(p[0], p[1], 1.4, 1.4); }
+  for (let i = 0; i < N; i++) { const u = D.neurons[i], p = pr(u.x, u.y, u.z); proj[i * 3] = p[0]; proj[i * 3 + 1] = p[1]; proj[i * 3 + 2] = p[2]; }
+  // labels in place
+  bx.font = '500 13px Inter,sans-serif'; bx.textAlign = 'center';
+  for (const [g, name] of [['sugar', 'GRN zucchero'], ['bitter', 'GRN amaro']]) {
+    let sx = 0, sy2 = 0, c = 0, my = -1e9;
+    D.neurons.forEach((u, i) => { if (u.g === g && u.st) { sx += proj[i * 3]; sy2 += proj[i * 3 + 1]; c++; my = Math.max(my, proj[i * 3 + 1]); } });
+    if (c) { bx.fillStyle = COL[g]; bx.fillText(name, sx / c + (g === 'sugar' ? -48 : 48), my + 22); }
+  }
+  dirty = false;
+}
+
+function onSpike(i, t) {
+  flash[i] = 1;
+  spikes.push(t, i);
+  if (mn9.includes(i)) mnT.push(t);
+  if (bolts.length < 900 && Math.random() < 0.5) for (const [j, w] of D.top[i]) bolts.push(i, j, w > 0 ? 1 : -1, 1);
+}
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dtw = Math.min(50, now - last); last = now;
+  if (run) {
+    acc += dtw * SPEEDS[+$('speed').value];
+    let steps = Math.floor(acc / FlySim.P.dt); acc -= steps * FlySim.P.dt;
+    steps = Math.min(steps, 4000);
+    for (let k = 0; k < steps; k++) sim.tick(onSpike);
+  }
+  const t = sim.t;
+  // keep 500 ms of spikes for the raster, 300 ms of MN9 for the rate
+  let cut = 0; while (cut < spikes.length && spikes[cut] < t - 500) cut += 2; if (cut) spikes.splice(0, cut);
+  while (mnT.length && mnT[0] < t - 300) mnT.shift();
+  if (dirty) drawBg();
+  draw(dtw); drawRaster(t); readout();
+  requestAnimationFrame(frame);
+}
+
+function draw(dtw) {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  cx.drawImage(bgc, 0, 0, W, H);
+  const fade = Math.exp(-dtw / 180);
+  // bolts: spike travelling to its strongest targets
+  cx.lineWidth = 1;
+  for (let k = 0; k < bolts.length; k += 4) {
+    const i = bolts[k], j = bolts[k + 1], a = bolts[k + 3];
+    cx.strokeStyle = bolts[k + 2] > 0 ? `rgba(255,214,140,${a * 0.35})` : `rgba(120,170,255,${a * 0.35})`;
+    cx.beginPath(); cx.moveTo(proj[i * 3], proj[i * 3 + 1]); cx.lineTo(proj[j * 3], proj[j * 3 + 1]); cx.stroke();
+    bolts[k + 3] = a * fade * fade;
+  }
+  let o = 0; for (let k = 0; k < bolts.length; k += 4) if (bolts[k + 3] > 0.03) { for (let q = 0; q < 4; q++) bolts[o + q] = bolts[k + q]; o += 4; } bolts.length = o;
+  // neurons, back to front
+  for (let i = 0; i < N; i++) {
+    const u = D.neurons[i], f = flash[i], x = proj[i * 3], y = proj[i * 3 + 1], big = u.g === 'mn9';
+    const r = (big ? 5 : 2) + f * (big ? 9 : 4);
+    cx.globalAlpha = 0.28 + 0.72 * f;
+    cx.fillStyle = COL[u.g];
+    cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill();
+    if (f > 0.5) { cx.globalAlpha = (f - 0.5) * 0.5; cx.beginPath(); cx.arc(x, y, r * 2.6, 0, 6.2832); cx.fill(); }
+    flash[i] = f * fade;
+  }
+  cx.globalAlpha = 1;
+  cx.font = '600 13px Inter,sans-serif'; cx.fillStyle = '#fff'; cx.textAlign = 'center';
+  for (const i of mn9) cx.fillText('MN9 ' + (D.neurons[i].s === 'left' ? 'sx' : 'dx'), proj[i * 3], proj[i * 3 + 1] + 24);
+  if (hover >= 0) { cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(proj[hover * 3], proj[hover * 3 + 1], 9, 0, 6.2832); cx.stroke(); }
+}
+
+function drawRaster(t) {
+  rx.setTransform(dpr, 0, 0, dpr, 0, 0); rx.fillStyle = '#060a12'; rx.fillRect(0, 0, RW, RH);
+  const h = (RH - 8) / N;
+  for (let k = 0; k < spikes.length; k += 2) {
+    const x = RW - (t - spikes[k]) / 500 * RW, i = spikes[k + 1];
+    rx.fillStyle = COL[D.neurons[i].g];
+    rx.fillRect(x, 4 + rowOf[i] * h, 1.5, Math.max(1, h));
+  }
+}
+
+function readout() {
+  const hz = mnT.length / 2 / 0.3;
+  $('rate').firstChild.nodeValue = Math.round(hz);
+  $('bar').style.width = Math.min(100, hz) + '%';
+  $('verdict').textContent = hz >= 20 ? 'Proboscide estesa: beve' : 'Proboscide a riposo';
+  $('verdict').style.color = hz >= 20 ? 'var(--sugar)' : 'var(--ink)';
+}
+
+// rotate by drag, hover for names
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, yaw, pitch]; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerup', () => drag = null);
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+  if (drag) { yaw = drag[2] + (e.clientX - drag[0]) * 0.008; pitch = Math.max(-1.4, Math.min(1.4, drag[3] + (e.clientY - drag[1]) * 0.008)); dirty = true; $('tip').style.display = 'none'; return; }
+  if (!D) return;
+  let best = -1, bd = 100;
+  for (let i = 0; i < N; i++) { const dx = proj[i * 3] - mx, dy = proj[i * 3 + 1] - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  hover = best; const tip = $('tip');
+  if (best < 0) { tip.style.display = 'none'; return; }
+  const u = D.neurons[best], g = { sugar: 'GRN zucchero', bitter: 'GRN amaro', inter: 'interneurone', out: 'discendente o motore', sens: 'sensoriale', mn9: 'motoneurone della proboscide' }[u.g];
+  tip.textContent = '';
+  const add = (txt, b) => { const d = document.createElement('div'); d.textContent = txt; if (b) d.style.fontWeight = 600; tip.appendChild(d); };
+  add(u.t, true); add(g + (u.s ? ', ' + (u.s === 'left' ? 'sinistra' : u.s === 'right' ? 'destra' : u.s) : ''));
+  if (u.nt) add('trasmettitore: ' + u.nt); add('FlyWire ' + u.id);
+  tip.style.display = 'block';
+  tip.style.left = Math.min(mx + 14, cv.clientWidth - 250) + 'px'; tip.style.top = (my + 14) + 'px';
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.4, Math.min(5, zoom * Math.exp(-e.deltaY * 0.0015))); dirty = true; }, { passive: false });
+$('zin').onclick = () => { zoom = Math.min(5, zoom * 1.3); dirty = true; };
+$('zout').onclick = () => { zoom = Math.max(0.4, zoom / 1.3); dirty = true; };
+cv.addEventListener('pointerleave', () => { hover = -1; $('tip').style.display = 'none'; });
+$('play').onclick = () => { run = !run; $('play').textContent = run ? 'Pausa' : 'Riprendi'; };
+$('reset').onclick = () => { sim.reset(); spikes = []; mnT = []; bolts = []; flash.fill(0); };
+const ro = new ResizeObserver(resize); ro.observe(cv);
+
+load().then(d => { D = d; resize(); setup(); requestAnimationFrame(frame); })
+  .catch(e => { $('load').textContent = 'Non riesco a caricare i dati: ' + e.message; });
+}
+</script>
+</body>
+</html>
