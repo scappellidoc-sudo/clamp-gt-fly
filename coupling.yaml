@@ -62,7 +62,7 @@ rules:
     gmax: 0.5
     inputs:
       - {var: hunger, K: 0.3, n: 4, w: 1.0}
-    evidence: "Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): il digiuno aumenta la sensibilita' dei GRN zucchero, gia' a fame bassa (sNPF); Marella et al. 2012 (doi:10.1016/j.neuron.2011.12.032): la dopamina aumenta il PER allo zucchero. gmax e K: assumption."
+    evidence: "Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): il digiuno aumenta la sensibilita' dei GRN zucchero gia' nelle prime ore, via neuroni dNPF -> dopamina -> recettore DopEcR sui GRN zucchero (Gr5a); [corretto l'11/12: non sNPF]; Marella et al. 2012 (doi:10.1016/j.neuron.2011.12.032): la dopamina aumenta il PER allo zucchero. gmax e K: assumption."
 
   - name: X1_bitter_GRN_gain
     layer: H
@@ -71,7 +71,7 @@ rules:
     gmax: -0.5
     inputs:
       - {var: hunger, K: 0.7, n: 4, w: 1.0}
-    evidence: "Inagaki et al. 2014: il digiuno riduce la sensibilita' dei GRN amaro (tachichinina), solo a fame piu' alta della modulazione dello zucchero. gmax e K: assumption."
+    evidence: "Inagaki et al. 2014: il digiuno riduce la sensibilita' all'amaro solo dopo circa 24 ore, via AKH (corpora cardiaca) -> sNPF dalle cellule neurosecretorie laterali -> sNPFR su neuroni GABAergici -> inibizione dei GRN amaro (indiretta: sNPFR non agisce sui GRN amaro stessi) [corretto l'11/12: non tachichinina]. Qui l'effetto e' semplificato come guadagno ridotto dei GRN amaro. gmax e K: assumption."
 
   - name: X1_satiety_sensors
     layer: B_h

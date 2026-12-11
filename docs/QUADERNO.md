@@ -18,7 +18,7 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 3. i peptidi cambiano il guadagno o la soglia dei neuroni che esprimono il recettore;
 4. il circuito del connettoma trasforma questo cambiamento in comportamento.
 
-Il braccio C di X1 è la versione "imposta a mano" del punto 3. Il prossimo passo è ricavarlo da 1 e 2: rilascio proporzionale all'attività simulata dei sensori, bersagli dati dall'espressione dei recettori per tipo cellulare. La copertura degli atlanti trascrittomici incrociabili con FlyWire è ancora da verificare. Limiti: un solo comportamento (PER, arco di 2-3 sinapsi) e solo gli Hugin della ghiandola ad anello.
+Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento dopo E9: nel modello attuale il punto 2 è circolare, perché l'attività dei produttori è quella imposta.) Il prossimo passo è ricavarlo da 1 e 2: rilascio proporzionale all'attività simulata dei sensori, bersagli dati dall'espressione dei recettori per tipo cellulare. La copertura degli atlanti trascrittomici incrociabili con FlyWire è ancora da verificare. Limiti: un solo comportamento (PER, arco di 2-3 sinapsi) e solo gli Hugin della ghiandola ad anello.
 
 ## 2. Metodi (stato attuale)
 
@@ -154,6 +154,17 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. Il prossimo pass
   - Correzione a X1: a h = 0, E e B sono la stessa condizione (neuromodulazione nulla) con semi diversi, e danno 30,4 e 32,0 Hz. La differenza B − A di X1 (+3 Hz a h = 0, −2,4 Hz fra h = 1 e h = 0, p 0,046) è quindi dello stesso ordine del rumore fra due ripetizioni: non va letta come effetto.
 - **Conclusione.** Nessuna interazione rilevabile: la via rete non aggiunge nulla anche quando la neuromodulazione è attiva. Con 30 trial il contrasto di interazione esclude effetti oltre circa 5 Hz (2,8 × sd × √(4/30), sd ≈ 5 Hz). Rafforza la conclusione di X1: nel modello la fame arriva al PER solo per via neuromodulatoria.
 - **Prova.** commit c65d756; run [48864221713](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48864221713); `benchmarks/x1b_report.md`.
+
+### E9 · 2026-12-11 · X2, passo 0: fattibilità della via peptidergica
+- **Domanda.** Si può derivare la modulazione della fame da sensori → peptidi → recettori con i dati che abbiamo?
+- **Metodo.** Testo completo di Inagaki 2014; ingressi dei GRN per neurotrasmettitore e contatti dei produttori di peptidi in FlyWire v783 (annotazioni Schlegel 2024); simulazione di 5 prove per condizione con sola sazietà, solo amaro, solo zucchero. Dettaglio in `docs/x2_passo0.md`.
+- **Risultato.**
+  - Meccanismo in letteratura: zucchero ↑ via dNPF → dopamina → DopEcR sui GRN zucchero (prime ore); amaro ↓ via AKH → sNPF delle LNC → sNPFR su neuroni GABA → inibizione dei GRN amaro (dopo circa 24 ore).
+  - Connettoma: i GRN zucchero ricevono pochissime sinapsi dopaminergiche (0,3%); i GRN amaro ricevono il 72% degli ingressi da neuroni GABA, soprattutto tre coppie (CB0159, CB0860, CB0211). I produttori di peptidi (LNC CRZ/sNPF, NPFL1-I, lNSC) non hanno sinapsi su questi bersagli.
+  - Simulazione: accendere i sensori di sazietà non attiva nessun altro neurone; i neuroni GABA dei GRN amaro si accendono con l'amaro (47,5 Hz), i dopaminergici CB0573 con lo zucchero (51,9 Hz).
+- **Conclusione.** Nel modello attuale (muto senza ingressi) l'attività dei produttori è quella imposta: la fase "dalla rete ai peptidi" sarebbe circolare. Resta un test non banale: far agire l'sNPF sui neuroni GABA del connettoma invece che sui GRN amaro.
+- **Correzione.** Avevo attribuito l'aumento dello zucchero all'sNPF e la riduzione dell'amaro alla tachichinina. È sbagliato (vedi sopra). Corretti `coupling.yaml` e la pagina illustrata; i risultati di X1 restano validi come direzione.
+- **Prova.** `docs/x2_passo0.md`; analisi in sessione su FlyWire v783.
 
 ## 4. Cosa è dimostrato e cosa no
 
