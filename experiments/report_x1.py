@@ -63,6 +63,25 @@ def report(cfg, inp: Path, out: Path):
                 md.append(f"| {arm} | " + " | ".join(cells) + f" | {_fmt(d)} | {_fmt(_welch(base, top), 3)} |")
             md.append("")
 
+    # interaction between the network route (B) and neuromodulation (C): E = both
+    if "E_rete_e_neuromod" in set(per.arm):
+        md += ["## Interazione fra rete e neuromodulazione", "",
+               "Per ogni livello di fame: effetto della rete senza neuromodulazione (B − A) e con neuromodulazione (E − C). "
+               "Interazione = (E − C) − (B − A); p di Welch su E contro C.", ""]
+        for r in sorted(per.input_hz.unique()):
+            for b in sorted(per.bitter_hz.unique()):
+                ctrl = sel("A_controllo", None, b, r)
+                hs = sorted(per[(per.arm == "E_rete_e_neuromod") & (per.input_hz == r) & (per.bitter_hz == b)].hunger.dropna().unique())
+                if not hs or not len(ctrl):
+                    continue
+                md += [f"**Zucchero {r:g} Hz, amaro {b:g} Hz**", "",
+                       "| h | B − A | E − C | interazione | p (E vs C) |", "| --- | --- | --- | --- | --- |"]
+                for h in hs:
+                    B_, C_, E_ = sel("B_rete", h, b, r), sel("C_neuromod", h, b, r), sel("E_rete_e_neuromod", h, b, r)
+                    ba, ec = B_.mean() - ctrl.mean(), E_.mean() - C_.mean()
+                    md.append(f"| {h:g} | {_fmt(ba)} | {_fmt(ec)} | {_fmt(ec - ba)} | {_fmt(_welch(C_, E_), 3)} |")
+                md.append("")
+
     # neurons that change most with hunger (h 0 -> 1), sugar 50 Hz without bitter
     if len(nr):
         nr["variant"] = nr["variant"].astype(str)
