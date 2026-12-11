@@ -12,6 +12,14 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 
 **Piano.** Quattro moduli: M1 fisiologia lenta, M2 accoppiamento stato-neuroni, M3 rete LIF, M4 lettura comportamentale. Benchmark B0-B4 e traguardi 0-4 nel [documento di piano](https://claude.ai/artifact/YVYEvnsj6mpXC4PmtFh7ae).
 
+**Ipotesi riformulata dopo X1 e X1b (2026-12-11).** È caduta solo la versione sinaptica dell'ipotesi: i sensori di nutrienti (Hugin, DH44, CN, IPC) non raggiungono il PER con le loro poche sinapsi chimiche. Resta in piedi la versione peptidergica:
+1. lo stato è letto dai neuroni neuroendocrini, che sono nel connettoma;
+2. la loro attività determina il rilascio di peptidi e ormoni, che il connettoma non contiene;
+3. i peptidi cambiano il guadagno o la soglia dei neuroni che esprimono il recettore;
+4. il circuito del connettoma trasforma questo cambiamento in comportamento.
+
+Il braccio C di X1 è la versione "imposta a mano" del punto 3. Il prossimo passo è ricavarlo da 1 e 2: rilascio proporzionale all'attività simulata dei sensori, bersagli dati dall'espressione dei recettori per tipo cellulare. La copertura degli atlanti trascrittomici incrociabili con FlyWire è ancora da verificare. Limiti: un solo comportamento (PER, arco di 2-3 sinapsi) e solo gli Hugin della ghiandola ad anello.
+
 ## 2. Metodi (stato attuale)
 
 ### 2.1 Connettoma
