@@ -137,6 +137,16 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 - **Conclusione.** Nel modello la sola rete sinaptica del connettoma non porta la fame al PER: i sensori di nutrienti cambiano stato ma le loro poche sinapsi non raggiungono il circuito motore. La fame funziona solo se entra come neuromodulazione sui neuroni gustativi, cioè fuori dal connettoma. Per il progetto vuol dire che lo strato M2 deve essere neuromodulatorio, e che parametri come gmax e K vanno calibrati su dati comportamentali (curve di PER di mosche sazie e digiune), non scelti.
 - **Prova.** commit 1e36d18 e seguenti; run [48600848130](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48600848130); `benchmarks/x1_report.md`.
 
+### X1b · 2026-12-11 · Rete e neuromodulazione interagiscono?
+- **Domanda** (di Simone). In X1 la via rete (B) e la neuromodulazione (C) sono state provate solo separatamente. La rete conta quando la neuromodulazione è attiva?
+- **Metodo.** Disegno fattoriale per ogni livello di fame: nessuna via (A), solo rete (B), solo neuromodulazione (C), entrambe (E). Zucchero 50 e 100 Hz, da solo o con amaro 50 Hz, 30 trial. Interazione = (E − C) − (B − A). Config `configs/x1b_interazione.yaml`. A, B e C hanno gli stessi nomi e quindi gli stessi semi di X1: riproducono X1 identici (controllo di determinismo, non una replica indipendente).
+- **Risultato.**
+  - Interazione sempre piccola: fra −4,8 e +0,6 Hz, quasi sempre sotto 2 Hz in valore assoluto. Due p sotto 0,05 su 20 confronti (h = 0,25 con zucchero 50 Hz: −4,8 Hz, p 0,028; h = 0 con miscela 50 + 50 Hz: −0,8 Hz su rate di circa 2 Hz, p 0,020), cioè quanti se ne aspettano per caso.
+  - Con zucchero 50 Hz la curva di E coincide con quella di C: 30,4 / 38,1 / 49,4 / 50,8 / 52,0 contro 30,4 / 40,8 / 49,3 / 51,1 / 52,0.
+  - Correzione a X1: a h = 0, E e B sono la stessa condizione (neuromodulazione nulla) con semi diversi, e danno 30,4 e 32,0 Hz. La differenza B − A di X1 (+3 Hz a h = 0, −2,4 Hz fra h = 1 e h = 0, p 0,046) è quindi dello stesso ordine del rumore fra due ripetizioni: non va letta come effetto.
+- **Conclusione.** Nessuna interazione rilevabile: la via rete non aggiunge nulla anche quando la neuromodulazione è attiva. Con 30 trial il contrasto di interazione esclude effetti oltre circa 5 Hz (2,8 × sd × √(4/30), sd ≈ 5 Hz). Rafforza la conclusione di X1: nel modello la fame arriva al PER solo per via neuromodulatoria.
+- **Prova.** commit c65d756; run [48864221713](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48864221713); `benchmarks/x1b_report.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -145,7 +155,7 @@ Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (co
 3. Il protocollo con 200 ms di pre-stimolo è neutro.
 4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
 5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
-6. Nel modello la sola rete sinaptica non trasmette la fame al PER; la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1).
+6. Nel modello la sola rete sinaptica non trasmette la fame al PER, nemmeno insieme alla neuromodulazione (nessuna interazione oltre circa 5 Hz); la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1, X1b).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
