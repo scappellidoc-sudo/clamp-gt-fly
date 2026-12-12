@@ -215,6 +215,38 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Limiti.** Attivare 1.736 ascendenti insieme non è fisiologico. Le classi sensoriali "unknown" e "mechanosensory" senza sottoclasse sono eterogenee. Stimolo standard per gli ingressi. Il fondo è una scelta (200 Hz × 1 mV), non calibrata su registrazioni.
 - **Prova.** commit b7ca4e0; run [49006764071](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49006764071); `benchmarks/e10_report.md`, `benchmarks/explore/inputs.md`.
 
+### B0m · 2026-12-12 · Curva base del PER con lo stimolo morbido calibrato
+- **Domanda.** Come cambia la curva base del PER passando dallo stimolo standard di Shiu a quello morbido a 0,25 mV (C1)?
+- **Metodo.** GRN zucchero sinistri a 10, 25, 35, 50, 60, 75, 100 e 150 Hz di uscita, standard (λ = frequenza) e morbido (λ dalla curva di `benchmarks/calib/transfer.csv`, da 1.190 a 7.446 Hz); 30 prove da 1,2 s, lettura sugli ultimi 1000 ms (`configs/b0_morbido.yaml`, `experiments/report_b0soft.py`). 150 Hz è il massimo raggiungibile con 0,25 mV a dt = 0,1 ms.
+- **Risultato.** Frequenza dei GRN centrata in tutti i punti (entro 1 Hz, 150,7 contro 147,6 a 150). Il massimo di MN9 è lo stesso (72,5 contro 71,2 Hz), ma la curva morbida si sposta a destra: metà del massimo a circa 65 Hz di GRN invece di 54. Differenze: 35 Hz −6,9; 50 Hz −11,9 (P(risposta) 0,30 contro 0,97); 60 Hz −12,6; 75 Hz −4,5; 100 Hz −2,2 (p 0,018); 150 Hz +1,3 (n.s.).
+- **Conclusione.** Con lo stimolo morbido il PER ha bisogno di circa 11 Hz di GRN in più per partire; sopra 75 Hz le due curve coincidono. Per gli esperimenti di stato con lo stimolo morbido, il punto di lavoro "a metà curva" va spostato da 50 a circa 65 Hz di GRN.
+- **Prova.** run [49019079145](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49019079145); `benchmarks/b0_morbido_report.md`.
+
+### E11 · 2026-12-12 · Da dove arrivano i segnali di nutrienti ai produttori di peptide?
+- **Domanda.** Dopo E10: quali neuroni ascendenti o sensori interni portano informazioni sui nutrienti ai produttori di peptide?
+- **Letteratura** (via PubMed).
+  - Dus et al. 2015 ([doi:10.1016/j.neuron.2015.05.032](https://doi.org/10.1016/j.neuron.2015.05.032)): le 6 cellule DH44 sono accese direttamente dagli zuccheri nutritivi.
+  - Oh et al. 2021 ([doi:10.1016/j.neuron.2021.04.028](https://doi.org/10.1016/j.neuron.2021.04.028)): da sazi le DH44 sono spente dallo stiramento del gozzo (Piezo) e da neuroni Hugin del cordone ventrale accesi dal glucosio interno.
+  - Wang et al. 2020 ([doi:10.1016/j.neuron.2020.08.017](https://doi.org/10.1016/j.neuron.2020.08.017)): una parte delle IPC innerva il gozzo e sente il suo riempimento con Piezo.
+  - Jourjine et al. 2016 ([doi:10.1016/j.cell.2016.06.046](https://doi.org/10.1016/j.cell.2016.06.046)): 4 neuroni ISN sentono l'AKH e l'osmolalità dell'emolinfa e spostano il consumo fra zucchero e acqua.
+  - Cui et al. 2026 ([doi:10.1038/s41586-026-11315-8](https://doi.org/10.1038/s41586-026-11315-8)): neuroni sensoriali enterici dell'esofago (Gr43a) sentono lo zucchero ingerito ed eccitano IN1.
+  - Chen et al. 2023 ([doi:10.1038/s41593-023-01281-z](https://doi.org/10.1038/s41593-023-01281-z)): gli ascendenti studiati codificano soprattutto movimento e azioni, non nutrienti.
+- **BANC** (cervello più cordone ventrale; `experiments/banc_ascending.py`, workflow `explore-banc`, `benchmarks/explore/banc_e11.md`). Nelle cellule neurosecretorie del cervello:
+  - IPC: 11% degli ingressi diretti dai "neuroni sensoriali dell'aorta" (5 neuroni, 1.062 sinapsi), che in FAFB sono CB0991, e un ascendente molto forte (AN27X017, circa 1.000 sinapsi).
+  - DMS: 15% degli ingressi diretti da sensori del tratto digerente anteriore (gusto interno e multidendritici), che in FAFB sono gli ENS1-5.
+  - DH44: 92% da neuroni centrali; a 2-3 passaggi pesano gusto interno di esofago e faringe e sensori dell'addome (circa 3% ciascuno).
+  - CRZ (le LNC dell'sNPF): 36% da ascendenti (AN05B101_b, AN05B096, AN05B100, ANXXX139), che ricevono soprattutto da interneuroni del cordone; 14% da neuroni orfani dell'antenna.
+  - Hugin del SEZ: 49% da ascendenti (AN06A030 = AN_multi_74 in FAFB).
+  - I "sensori di nutrienti dell'emolinfa" annotati in BANC sono gli ISN (con Ilp3) e SLP444.
+- **Simulazioni nel modello FAFB** (100 Hz, stimolo standard, 5 prove, senza fondo; `benchmarks/explore/candidati_fafb.csv`):
+  - CB0991 (aorta) → IPC 8,9 Hz.
+  - ENS1-5 (esofago) → DMS 11,4 Hz e DH44 4,3 Hz; nessun tipo ENS basta da solo.
+  - AN_multi_74 → Hugin 28,0 Hz.
+  - AN_multi_92 → CRZ 2,2 Hz.
+  - ISN → nessun produttore; le corrispondenze FAFB di AN27X017 → nessuno (in FAFB gli ascendenti sono tagliati e le corrispondenze sono incerte).
+- **Conclusione.** I segnali di nutrienti arrivano ai produttori soprattutto per via ormonale (glucosio, AKH, peptidi intestinali agiscono direttamente sulle cellule). Le vie nervose individuate sono quattro, tutte presenti nel modello FAFB: sensori del tratto digerente anteriore verso DMS e DH44; neuroni dell'aorta (CB0991) verso le IPC; ascendenti verso Hugin e verso le LNC dell'sNPF. Lo zucchero sul labello non è fra queste. Per i dati dei pazienti la conseguenza è pratica: il glucosio può entrare nel modello come azione diretta sulle cellule che lo sentono (DH44, IPC) e come attività dei sensori dell'esofago durante il pasto, invece di una "fame" generica.
+- **Limiti.** Le corrispondenze BANC → FAFB degli ascendenti sono ambigue (un tipo BANC corrisponde a 4-5 tipi FAFB). L'influenza a più passaggi è strutturale, non dinamica. Funzione degli ascendenti verso CRZ sconosciuta.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -227,6 +259,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 7. Un freno GABA del connettoma (6 neuroni presinaptici ai GRN amaro) trasforma un aumento generico di guadagno in un effetto specifico sull'amaro, se i GRN stimolati possono essere inibiti (X2r).
 8. Lo stimolo morbido è calibrato: a 0,25-0,5 mV per evento gli effetti dell'inibizione sui GRN non dipendono più dal peso scelto. Con esso compare anche un freno GABA endogeno sui GRN zucchero, invisibile con lo stimolo standard (C1).
 9. Nel connettoma i produttori di peptide possono essere accesi dalla rete: soprattutto da neuroni ascendenti dal corpo, dalla faringe e da sensori interni, mai dal gusto dello zucchero sul labello (E10). Corregge la conclusione generale del passo 0.
+10. Le vie nervose verso i produttori che la letteratura lega ai nutrienti esistono nel modello FAFB e funzionano: esofago → DMS e DH44, neuroni dell'aorta → IPC, ascendenti → Hugin e LNC dell'sNPF (E11). Con lo stimolo morbido la curva base del PER si sposta di circa 11 Hz verso destra (B0m).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -253,8 +286,8 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 | 2026-12-12 | Stimolo morbido di riferimento: 0,25 mV per evento, λ dalla curva di `benchmarks/calib/transfer.csv` | C1, regola fissata prima |
 
 ## 7. Prossimi passi
-0. Rifare la curva B0 e X1 con lo stimolo morbido a 0,25 mV (C1): la parte bassa della curva del PER si sposta.
-0b. Cercare in letteratura e in BANC quali neuroni ascendenti portano segnali di nutrienti (intestino, emolinfa) alle LNC, a Hugin e alle IPC: sono il punto d'ingresso naturale dello stato metabolico (E10).
+0. Rifare X1 con lo stimolo morbido a 0,25 mV e punto di lavoro a 65 Hz di GRN (C1, B0m).
+0b. Modulo M1 con due ingressi del glucosio coerenti con E11: azione diretta su DH44 e IPC (sensori di glucosio) e attività dei sensori dell'esofago durante il pasto.
 1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
 1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
 2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
