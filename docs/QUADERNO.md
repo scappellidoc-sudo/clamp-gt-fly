@@ -156,6 +156,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Prova.** commit c65d756; run [48864221713](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48864221713); `benchmarks/x1b_report.md`.
 
 ### E9 · 2026-12-11 · X2, passo 0: fattibilità della via peptidergica
+- **Nota del 12/12.** La conclusione "dalla rete non arriva nulla ai produttori" vale per i sensori di sazietà scelti, non in generale: vedi E10.
 - **Domanda.** Si può derivare la modulazione della fame da sensori → peptidi → recettori con i dati che abbiamo?
 - **Metodo.** Testo completo di Inagaki 2014; ingressi dei GRN per neurotrasmettitore e contatti dei produttori di peptidi in FlyWire v783 (annotazioni Schlegel 2024); simulazione di 5 prove per condizione con sola sazietà, solo amaro, solo zucchero. Dettaglio in `docs/x2_passo0.md`.
 - **Risultato.**
