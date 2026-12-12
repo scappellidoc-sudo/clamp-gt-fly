@@ -166,6 +166,27 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Correzione.** Avevo attribuito l'aumento dello zucchero all'sNPF e la riduzione dell'amaro alla tachichinina. È sbagliato (vedi sopra). Corretti `coupling.yaml` e la pagina illustrata; i risultati di X1 restano validi come direzione.
 - **Prova.** `docs/x2_passo0.md`; analisi in sessione su FlyWire v783.
 
+### X2r · 2026-12-12 · Il freno GABA del connettoma riproduce la perdita di sensibilità all'amaro?
+- **Disegno.** `docs/esperimento_2.md`, scelto da Simone dopo il passo 0. Previsioni Q1-Q5 scritte prima del lancio.
+- **Emendamento prima del lancio.** Nel modello di Shiu i neuroni stimolati sparano a ogni evento di Poisson (68,75 mV, nessun periodo refrattario), quindi l'inibizione sui GRN amaro stimolati non può agire. Aggiunto uno stimolo amaro "morbido" (4 mV per evento, refrattarietà normale) come seconda famiglia di bracci. Nuova opzione `weight_mv` di `Stimulus` in entrambi i motori; i test di equivalenza con Brian2 passano invariati. Una prova pilota da 6 prove aveva già indicato la direzione: Q1, Q2 e Q5 non sono del tutto cieche.
+- **Metodo.** Config `configs/x2_gaba.yaml`, generata da `experiments/make_x2_config.py` (bersagli casuali con seme fisso fra 1.038 neuroni GABA centrali con uscita simile). 114 job, 3.420 prove, 30 per condizione.
+- **Risultato** (MN9 in Hz, media dei due lati; zucchero 100 Hz sempre).
+  - **Stimolo standard, amaro 100 Hz.** G3 (guadagno dei 6 GABA fino a ×4): da 8,2 a 12,2 a fame 1 (+4,0, p < 0,001). I GRN amaro restano a 99 Hz: l'effetto passa dalle altre uscite dei neuroni GABA. Le 5 scelte casuali: da −1,9 a +0,2. Riferimento X1 (guadagno ridotto direttamente sui GRN amaro): +22,4.
+  - **Stimolo morbido, amaro 200 Hz.** G3: da 28,1 a 43,2 (+15,1, p < 0,001), con salita graduale lungo la fame (29,8; 33,9; 41,4; 43,2). I GRN amaro scendono da 65,8 a 55,7 Hz. Le 5 scelte casuali: da −2,1 a +2,4, GRN amaro invariati. Con amaro morbido a 100 Hz l'effetto è piccolo (+1,1): conta di più quando l'amaro è forte, perché i neuroni GABA sono più attivi.
+  - **Solo zucchero.** G3 non cambia MN9 (−0,1 standard, +1,0 morbido).
+  - **Lesione** (modello completo contro modello senza sNPFR, fame 1). Standard 100 + 100 Hz: +3,7 (p 0,006). Morbido 100 + 200 Hz: +7,5 (p < 0,001), e senza sNPFR i GRN amaro tornano a 66 Hz. Solo zucchero: −1,3 e +2,0.
+  - **Variante a soglia (T).** Abbassare di 3 mV la soglia dei 6 neuroni GABA non ha effetto (da −1,1 a −0,2): conta la forza delle loro sinapsi in uscita, non la loro eccitabilità.
+  - Due scelte casuali (R3, R4) riducono MN9 di circa 2 Hz anche con solo zucchero (p 0,02-0,03): effetti aspecifici piccoli dell'inibizione aggiunta a caso.
+- **Previsioni.**
+  - Q1 (effetto ≥ 4 Hz e GRN amaro più bassi): standard al limite per MN9 (+4,0) e smentita per i GRN amaro, come atteso dal limite del modello; **confermata** con lo stimolo morbido (+15,1, GRN amaro −10 Hz).
+  - Q2 (nessun effetto con solo zucchero): **confermata** in entrambe le famiglie.
+  - Q3 (i bersagli veri battono tutte le scelte casuali): **confermata** in entrambe (+4,0 contro al massimo +0,2; +15,1 contro al massimo +2,4).
+  - Q4 (lesione ≥ 4 Hz con l'amaro, < 4 Hz senza): standard non raggiunta (+3,7, significativa); **confermata** con lo stimolo morbido (+7,5).
+  - Q5 (GRN amaro più bassi solo con lo stimolo morbido): **confermata**.
+- **Conclusione.** Nel connettoma esiste un freno GABA specifico per l'amaro: 6 neuroni che ricevono dai GRN amaro e li inibiscono. Potenziarne le uscite, come farebbe l'sNPF secondo Inagaki 2014, riduce l'effetto dell'amaro sul PER senza toccare lo zucchero, e 5 insiemi di neuroni GABA presi a caso non lo fanno. È la prima parte del modello in cui il connettoma decide dove e quanto arriva un segnale di stato che noi diffondiamo in modo generico. Però funziona pienamente solo se i GRN stimolati possono essere inibiti, cosa che lo stimolo standard di Shiu impedisce. Per gli esperimenti di stato lo stimolo standard è quindi inadatto, e lo stimolo morbido va validato da solo (curva B0, confronto col paper) prima di diventare quello di riferimento.
+- **Limiti.** Stimolo morbido solo sull'amaro (lo zucchero resta standard, e anche i GRN zucchero ricevono il 71% degli ingressi da neuroni GABA, finora ignorati). Segno ed entità dell'azione di sNPFR sui neuroni GABA sono ipotesi. 4 mV per evento scelti senza calibrazione.
+- **Prova.** commit aeb341d (disegno), b865994 e seguenti; run [48951946003](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48951946003); `benchmarks/x2_report.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -175,6 +196,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
 5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
 6. Nel modello la sola rete sinaptica non trasmette la fame al PER, nemmeno insieme alla neuromodulazione (nessuna interazione oltre circa 5 Hz); la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1, X1b).
+7. Un freno GABA del connettoma (6 neuroni presinaptici ai GRN amaro) trasforma un aumento generico di guadagno in un effetto specifico sull'amaro, se i GRN stimolati possono essere inibiti (X2r).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -200,6 +222,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 | 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
 
 ## 7. Prossimi passi
+0. Validare lo stimolo "morbido" su tutti i GRN (curva B0, confronto con Shiu) e rifare X1 con esso: lo stimolo standard impedisce l'inibizione sui neuroni stimolati (X2r).
 1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
 1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
 2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
