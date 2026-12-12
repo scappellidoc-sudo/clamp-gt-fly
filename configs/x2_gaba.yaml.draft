@@ -1,0 +1,371 @@
+# Esperimento 2 ridotto (X2r). Disegno e previsioni: docs/esperimento_2.md
+# Generato da experiments/make_x2_config.py (seed 20261212): non modificare a mano.
+name: x2_gaba
+report: report_x1
+t_run: 1200
+seeds: 30
+batch: 10
+rates:
+- 100
+readout:
+  roles:
+  - PER_output_MN9
+  - role: GRN_bitter_annot
+    side: left
+  p_thresh_hz: 20
+defaults:
+  stim:
+  - role: GRN_sugar_annot
+    side: left
+  bitter:
+  - role: GRN_bitter_annot
+    side: left
+  t_pre: 200
+  w_scale: 1.0
+arms:
+  A_controllo:
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  G1:
+    inline_rules:
+    - name: X2_sNPF_GABA_gain
+      layer: X2
+      root_ids:
+      - 720575940620553094
+      - 720575940621818790
+      - 720575940623208141
+      - 720575940630951424
+      - 720575940614635175
+      - 720575940623154712
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 1.0
+    hunger_levels:
+    - 0
+    - 0.5
+    - 0.75
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  G3:
+    inline_rules: &id003
+    - name: X2_sNPF_GABA_gain
+      layer: X2
+      root_ids:
+      - 720575940620553094
+      - 720575940621818790
+      - 720575940623208141
+      - 720575940630951424
+      - 720575940614635175
+      - 720575940623154712
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels: &id004
+    - 0
+    - 0.5
+    - 0.75
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  T:
+    inline_rules:
+    - name: X2_sNPF_GABA_threshold
+      layer: X2
+      root_ids:
+      - 720575940620553094
+      - 720575940621818790
+      - 720575940623208141
+      - 720575940630951424
+      - 720575940614635175
+      - 720575940623154712
+      mode: threshold
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      dv_max_mv: -3.0
+    hunger_levels:
+    - 0
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  R1:
+    inline_rules: &id007
+    - name: X2_random_GABA_1
+      layer: X2
+      root_ids:
+      - 720575940630546302
+      - 720575940622587882
+      - 720575940625111223
+      - 720575940622143245
+      - 720575940618270629
+      - 720575940628822248
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels: &id008
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  R2:
+    inline_rules: &id009
+    - name: X2_random_GABA_2
+      layer: X2
+      root_ids:
+      - 720575940630769145
+      - 720575940638343238
+      - 720575940618028125
+      - 720575940623478115
+      - 720575940629393207
+      - 720575940617181185
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels: &id010
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  R3:
+    inline_rules: &id011
+    - name: X2_random_GABA_3
+      layer: X2
+      root_ids:
+      - 720575940649591673
+      - 720575940621777390
+      - 720575940630520059
+      - 720575940626322746
+      - 720575940631365340
+      - 720575940613692578
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels: &id012
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  R4:
+    inline_rules: &id013
+    - name: X2_random_GABA_4
+      layer: X2
+      root_ids:
+      - 720575940611548878
+      - 720575940622333578
+      - 720575940632032204
+      - 720575940628102652
+      - 720575940625047484
+      - 720575940614941992
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels: &id014
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  R5:
+    inline_rules: &id015
+    - name: X2_random_GABA_5
+      layer: X2
+      root_ids:
+      - 720575940622188568
+      - 720575940638360798
+      - 720575940625005239
+      - 720575940625259056
+      - 720575940610075346
+      - 720575940622143245
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels: &id016
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  F:
+    layers: &id001
+    - H
+    rules: &id002
+    - X1_sweet_GRN_gain
+    inline_rules: &id006
+    - name: X2_sNPF_GABA_gain
+      layer: X2
+      root_ids:
+      - 720575940620553094
+      - 720575940621818790
+      - 720575940623208141
+      - 720575940630951424
+      - 720575940614635175
+      - 720575940623154712
+      mode: gain
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: 'Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): con il digiuno
+        AKH -> sNPF delle LNC -> sNPFR su neuroni GABAergici riduce la sensibilita''
+        all''amaro. Bersagli: neuroni GABA presinaptici ai GRN amaro in FlyWire v783
+        (docs/x2_passo0.md). Segno e ampiezza: assumption.'
+      gmax: 3.0
+    hunger_levels:
+    - 0
+    - 0.5
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  F_senza_sNPFR:
+    layers: *id001
+    rules: *id002
+    hunger_levels:
+    - 0
+    - 0.5
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  C_diretto:
+    layers:
+    - H
+    rules:
+    - X1_bitter_GRN_gain
+    hunger_levels:
+    - 0
+    - 1
+    bitter_levels:
+    - 0
+    - 50
+    - 100
+  A_controllo_morbido:
+    bitter_levels: &id005
+    - 0
+    - 100
+    - 200
+    bitter_weight_mv: 4.0
+  G3_morbido:
+    inline_rules: *id003
+    hunger_levels: *id004
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  F_morbido:
+    layers: *id001
+    rules: *id002
+    inline_rules: *id006
+    hunger_levels:
+    - 0
+    - 1
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  F_senza_sNPFR_morbido:
+    layers: *id001
+    rules: *id002
+    hunger_levels:
+    - 0
+    - 1
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  R1_morbido:
+    inline_rules: *id007
+    hunger_levels: *id008
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  R2_morbido:
+    inline_rules: *id009
+    hunger_levels: *id010
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  R3_morbido:
+    inline_rules: *id011
+    hunger_levels: *id012
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  R4_morbido:
+    inline_rules: *id013
+    hunger_levels: *id014
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0
+  R5_morbido:
+    inline_rules: *id015
+    hunger_levels: *id016
+    bitter_levels: *id005
+    bitter_weight_mv: 4.0

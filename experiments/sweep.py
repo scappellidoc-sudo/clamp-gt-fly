@@ -56,9 +56,12 @@ def stim_ids(spec):
 
 def readout_ids(cfg):
     labs, ids = [], []
-    for role in cfg["readout"]["roles"]:
+    for spec in cfg["readout"]["roles"]:
+        role, side = (spec["role"], spec.get("side")) if isinstance(spec, dict) else (spec, None)
         t = neurons.table()
         t = t[t.role == role].sort_values(["side", "root_id"])
+        if side:
+            t = t[t.side == side]
         for _, r in t.iterrows():
             labs.append(f"{r.cell_type}_{r.side[0].upper()}_{str(r.root_id)[-4:]}" if role != "PER_output_MN9"
                         else f"MN9_{r.side[0].upper()}")
@@ -68,11 +71,12 @@ def readout_ids(cfg):
 
 def state_arrays(v, con):
     """Clamped hunger state of a variant as per-neuron arrays (shared by all trials), or None."""
-    if v.get("hunger") is None or not v.get("layers"):
+    if v.get("hunger") is None or not (v.get("layers") or v.get("inline_rules")):
         return None
-    rules = state.load_rules(layers=set(v["layers"]))
+    rules = state.load_rules(layers=set(v["layers"])) if v.get("layers") else []
     if v.get("rules"):
         rules = [r for r in rules if r["name"] in set(v["rules"])]
+    rules = rules + list(v.get("inline_rules") or [])
     h = float(v["hunger"])
     sa = state.apply([state.MetabolicState(levels={"hunger": h, "satiety": 1.0 - h})], con, rules)
     first = lambda x: None if x is None else x[0]
@@ -88,7 +92,8 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     stimuli = [engine.Stimulus(stim, float(rate), t_on=v["t_pre"])]
     if v.get("bitter_hz"):
         bit = con.index_of(stim_ids(v["bitter"]), strict=True)
-        stimuli.append(engine.Stimulus(bit, float(v["bitter_hz"]), t_on=v["t_pre"], name="bitter"))
+        stimuli.append(engine.Stimulus(bit, float(v["bitter_hz"]), t_on=v["t_pre"], name="bitter",
+                                       weight_mv=v.get("bitter_weight_mv")))
     sa = state_arrays(v, con)
     labs, rid = readout_ids(cfg)
     ridx = con.index_of(rid, strict=True)

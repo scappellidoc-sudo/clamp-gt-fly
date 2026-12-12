@@ -25,6 +25,7 @@ def report(cfg, inp: Path, out: Path):
     out.mkdir(parents=True, exist_ok=True)
     tr, nr = _load(inp, "trials"), _load(inp, "neurons")
     tr["hunger"] = pd.to_numeric(tr["hunger"], errors="coerce")
+    tr["neuron"] = tr["neuron"].astype(str)
     per = (tr[tr.neuron.str.startswith("MN9")]
            .groupby(["variant", "arm", "hunger", "bitter_hz", "input_hz", "trial"], dropna=False)
            .agg(mn9=("rate_hz", "mean"), resp=("responded", "max")).reset_index())
@@ -41,27 +42,70 @@ def report(cfg, inp: Path, out: Path):
     md = [f"# {cfg['name']}: rapporto", "",
           f"{cfg['seeds']} trial per condizione. Lettura primaria: media di MN9 sinistro e destro per trial (Hz), "
           "sui 1000 ms di stimolo, dopo 200 ms di solo stato. Cella: media ± sd; Δ = differenza da h = 0 dello stesso braccio, con p di Welch.", ""]
-    arms = list(cfg["arms"])
-    for r in sorted(per.input_hz.unique()):
-        for b in sorted(per.bitter_hz.unique()):
-            hs = sorted(per[(per.input_hz == r) & (per.bitter_hz == b)].hunger.dropna().unique())
-            if not hs:
-                continue
-            md += [f"## Zucchero {r:g} Hz, amaro {b:g} Hz", "",
-                   "| Braccio | " + " | ".join(f"h = {h:g}" for h in hs) + " | Δ(h=1) | p |", "| --- |" + " --- |" * (len(hs) + 2)]
-            ctrl = sel("A_controllo", None, b, r)
-            if len(ctrl):
-                md.append("| A_controllo | " + " | ".join([f"{_fmt(ctrl.mean())} ± {_fmt(ctrl.std(ddof=1))}"] + [""] * (len(hs) - 1)) + " | | |")
-            for arm in arms:
-                cells, base, top = [], sel(arm, 0.0, b, r), sel(arm, 1.0, b, r)
-                if not len(base) and not len(top):
+    all_arms = list(cfg["arms"])
+    fams = [("", "")] + ([("_morbido", " (stimolo amaro morbido)")] if any(a.endswith("_morbido") for a in all_arms) else [])
+    grn = (tr[~tr.neuron.str.startswith("MN9")]
+           .groupby(["arm", "hunger", "bitter_hz", "input_hz", "trial"], dropna=False).rate_hz.mean().reset_index())
+
+    def gsel(arm, h, b, r):
+        q = grn[(grn.arm == arm) & (grn.bitter_hz == b) & (grn.input_hz == r)]
+        q = q[q.hunger.isna()] if h is None else q[np.isclose(q.hunger, h)]
+        return q.rate_hz.to_numpy(float)
+
+    for suf, title in fams:
+        arms = [a for a in all_arms if a.endswith("_morbido") == bool(suf)]
+        ctl = "A_controllo" + suf
+        sub = per[per.arm.isin(arms)]
+        for r in sorted(sub.input_hz.unique()):
+            for b in sorted(sub.bitter_hz.unique()):
+                hs = sorted(sub[(sub.input_hz == r) & (sub.bitter_hz == b)].hunger.dropna().unique())
+                if not hs:
                     continue
-                for h in hs:
-                    x = sel(arm, h, b, r)
-                    cells.append(f"{_fmt(x.mean())} ± {_fmt(x.std(ddof=1))}" if len(x) else "")
-                d = top.mean() - base.mean() if len(top) and len(base) else np.nan
-                md.append(f"| {arm} | " + " | ".join(cells) + f" | {_fmt(d)} | {_fmt(_welch(base, top), 3)} |")
-            md.append("")
+                md += [f"## Zucchero {r:g} Hz, amaro {b:g} Hz{title}", "",
+                       "| Braccio | " + " | ".join(f"h = {h:g}" for h in hs) + " | Δ(h=1) | p |", "| --- |" + " --- |" * (len(hs) + 2)]
+                ctrl = sel(ctl, None, b, r)
+                if len(ctrl):
+                    md.append(f"| {ctl} | " + " | ".join([f"{_fmt(ctrl.mean())} ± {_fmt(ctrl.std(ddof=1))}"] + [""] * (len(hs) - 1)) + " | | |")
+                for arm in arms:
+                    cells, base, top = [], sel(arm, 0.0, b, r), sel(arm, 1.0, b, r)
+                    if not len(base) and not len(top):
+                        continue
+                    for h in hs:
+                        x = sel(arm, h, b, r)
+                        cells.append(f"{_fmt(x.mean())} ± {_fmt(x.std(ddof=1))}" if len(x) else "")
+                    d = top.mean() - base.mean() if len(top) and len(base) else np.nan
+                    md.append(f"| {arm} | " + " | ".join(cells) + f" | {_fmt(d)} | {_fmt(_welch(base, top), 3)} |")
+                md.append("")
+
+        # every arm at hunger 1 against the control, with the bitter GRNs as mechanism readout
+        if len(grn) and ctl in set(per.arm):
+            md += [f"## Ogni braccio a fame 1 contro il controllo{title}", "",
+                   "MN9: media dei due lati. GRN amaro: frequenza media dei GRN amaro sinistri (lettura del meccanismo).", ""]
+            for r in sorted(sub.input_hz.unique()):
+                for b in sorted(sub.bitter_hz.unique()):
+                    ctrl, gctrl = sel(ctl, None, b, r), gsel(ctl, None, b, r)
+                    if not len(ctrl):
+                        continue
+                    md += [f"**Zucchero {r:g} Hz, amaro {b:g} Hz.** Controllo: MN9 {_fmt(ctrl.mean())} ± {_fmt(ctrl.std(ddof=1))} Hz, GRN amaro {_fmt(gctrl.mean())} Hz.", "",
+                           "| Braccio | MN9 a fame 1 | Δ dal controllo | p | GRN amaro |", "| --- | --- | --- | --- | --- |"]
+                    for arm in arms:
+                        if arm == ctl:
+                            continue
+                        x, gx = sel(arm, 1.0, b, r), gsel(arm, 1.0, b, r)
+                        if not len(x):
+                            continue
+                        md.append(f"| {arm} | {_fmt(x.mean())} ± {_fmt(x.std(ddof=1))} | {_fmt(x.mean() - ctrl.mean())} | {_fmt(_welch(ctrl, x), 3)} | {_fmt(gx.mean())} |")
+                    md.append("")
+            F, Fs = "F" + suf, "F_senza_sNPFR" + suf
+            if {F, Fs} <= set(per.arm):
+                md += [f"**Lesione ({F} contro {Fs}, fame 1)**", "", "| Stimolo | F | senza sNPFR | Δ | p |", "| --- | --- | --- | --- | --- |"]
+                for r in sorted(sub.input_hz.unique()):
+                    for b in sorted(sub.bitter_hz.unique()):
+                        x, y = sel(F, 1.0, b, r), sel(Fs, 1.0, b, r)
+                        if len(x) and len(y):
+                            md.append(f"| zucchero {r:g} + amaro {b:g} Hz | {_fmt(x.mean())} | {_fmt(y.mean())} | {_fmt(x.mean() - y.mean())} | {_fmt(_welch(y, x), 3)} |")
+                md.append("")
+    arms = all_arms
 
     # interaction between the network route (B) and neuromodulation (C): E = both
     if "E_rete_e_neuromod" in set(per.arm):

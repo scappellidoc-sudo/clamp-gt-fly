@@ -45,3 +45,16 @@ Lettura primaria: media di MN9 sinistro e destro per prova. Lettura di meccanism
 - Q1-Q3 confermate: il freno GABA del connettoma basta a trasformare un segnale diffuso (sNPF) in un effetto specifico sull'amaro, come negli animali. È la prima parte del modello in cui il connettoma fa un lavoro non imposto.
 - Q1 confermata ma Q3 no: l'effetto non dipende da quali neuroni GABA, quindi è un effetto generico di più inibizione.
 - Q1 smentita: anche con guadagno ×4 il freno non basta, o le altre uscite di quei neuroni compensano. Va capito guardando i GRN amaro e gli altri bersagli.
+
+## Emendamento prima del lancio (12 dicembre 2026)
+
+Nella prova del codice è emerso un limite del modello di Shiu che riguarda proprio questo esperimento. I neuroni stimolati ricevono eventi di Poisson da 68,75 mV ciascuno e non hanno periodo refrattario: sparano esattamente a ogni evento, qualunque inibizione ricevano. Con lo stimolo standard i GRN amaro restano a circa 98 Hz anche con il freno GABA potenziato, quindi l'inibizione diretta sui GRN amaro non può agire. Eventuali effetti su MN9 passano dalle altre uscite di quei neuroni GABA.
+
+Per questo aggiungo una famiglia di bracci con stimolo amaro "morbido": 4 mV per evento e periodo refrattario normale, così che il GRN integri gli ingressi e l'inibizione possa contare. Lo zucchero resta con lo stimolo standard. L'amaro morbido è dato a 0, 100 e 200 Hz: a 200 Hz i GRN amaro sparano a circa 65 Hz e MN9 è circa dimezzato rispetto al solo zucchero, quindi c'è spazio per vedere un effetto in entrambe le direzioni.
+
+Bracci aggiunti: A_controllo_morbido, G3_morbido, R1-R5_morbido, F_morbido, F_senza_sNPFR_morbido (fame 0 e 1). Totale: 114 job, 3.420 prove.
+
+Previsioni per la famiglia morbida: le stesse Q1-Q4, con "zucchero 100 + amaro 200 Hz morbido" al posto di "zucchero 100 + amaro 100 Hz". In più:
+- **Q5, meccanismo.** Con lo stimolo morbido, in G3 a fame 1 i GRN amaro sparano meno che nel controllo. Con lo stimolo standard non cambiano.
+
+Trasparenza: la prova pilota che ha rivelato il limite (6 prove per condizione, solo G3 a fame 1 contro controllo) mostrava già, con lo stimolo standard, MN9 da 6 a 12 Hz con i GRN amaro invariati, e con lo stimolo morbido a 200 Hz MN9 da 30 a 42 Hz con i GRN amaro da 66 a 56 Hz. È un'indicazione, non un risultato, e Q1, Q2 e Q5 non sono quindi previsioni del tutto cieche.

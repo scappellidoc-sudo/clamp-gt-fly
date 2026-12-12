@@ -53,6 +53,10 @@ class Stimulus:
     t_on: float = 0.0
     t_off: float = np.inf
     name: str = "stim"
+    # Shiu et al.: each Poisson event adds w_syn * f_poi (68.75 mV) and the stimulated neurons have no
+    # refractory period, so they fire exactly on every event and inhibition onto them cannot act.
+    # weight_mv sets a smaller kick per event and keeps the normal refractory period ("soft" stimulus).
+    weight_mv: float | None = None
 
 
 @dataclass
@@ -144,12 +148,14 @@ class Network:
             rate = np.broadcast_to(np.asarray(s.rate_hz, dtype=float), (B,))
             bb, ii = np.meshgrid(np.arange(B), np.asarray(s.idx), indexing="ij")
             prob = (rate[:, None] * dt / 1000.0) * np.ones_like(bb, dtype=float)
-            sources.append((bb.ravel(), ii.ravel(), prob.ravel(), int(round(s.t_on / dt)), _step(s.t_off, dt)))
-            neuron_rfc[np.asarray(s.idx)] = -1
+            w = st["w_poi"] if s.weight_mv is None else np.float32(s.weight_mv)
+            sources.append((bb.ravel(), ii.ravel(), prob.ravel(), int(round(s.t_on / dt)), _step(s.t_off, dt), w))
+            if s.weight_mv is None:
+                neuron_rfc[np.asarray(s.idx)] = -1
         if state.drive_hz is not None:
             drive = np.broadcast_to(_as_bn(state.drive_hz, B, n, 0.0), (B, n))
             bb, ii = np.nonzero(drive > 0)
-            sources.append((bb, ii, drive[bb, ii] * dt / 1000.0, 0, st["n_steps"]))
+            sources.append((bb, ii, drive[bb, ii] * dt / 1000.0, 0, st["n_steps"], st["w_poi"]))
             neuron_rfc[np.unique(ii)] = -1
         st["sources"], st["neuron_rfc"] = sources, neuron_rfc
         if sparse and (st["v_th"] <= p["v_0"]).any():
@@ -191,7 +197,7 @@ class Network:
         inlive = np.zeros(NB, dtype=bool)
         live = np.zeros(0, dtype=np.int64)
         ring = [None] * d
-        srcs = [(bb.astype(np.int64) * n + ii, prob, on, off) for bb, ii, prob, on, off in st["sources"]]
+        srcs = [(bb.astype(np.int64) * n + ii, prob, on, off, w) for bb, ii, prob, on, off, w in st["sources"]]
 
         sp_t, sp_f = [], []
         for step in range(st["n_steps"]):
@@ -222,13 +228,13 @@ class Network:
             if len(S):
                 tw = self._targets(S // n, S % n, st["w"], st["gain"], n)
                 ring[slot] = tw
-            for F, prob, on, off in srcs:
+            for F, prob, on, off, w_src in srcs:
                 if on <= step < off:
                     hit = (rng.random(len(prob)) < prob)
                     if hit.any():
                         H = F[hit]
                         H = H[~blocked[H]]
-                        v[H] += w_poi
+                        np.add.at(v, H, w_src)
                         new.append(H)
             blocked[closed] = False
             # 4. reset
@@ -285,11 +291,11 @@ class Network:
                 tw = self._targets(bs, is_, w, gain, n)
                 if tw is not None:
                     ring[slot] += np.bincount(tw[0], weights=tw[1], minlength=B * n).reshape(B, n).astype(np.float32)
-            for bb, ii, prob, on, off in st["sources"]:
+            for bb, ii, prob, on, off, w_src in st["sources"]:
                 if on <= step < off:
                     hit = (rng.random(len(prob)) < prob) & open_[bb, ii]
                     if hit.any():
-                        v[bb[hit], ii[hit]] += w_poi
+                        np.add.at(v, (bb[hit], ii[hit]), w_src)
             if len(is_):
                 v[bs, is_] = p["v_rst"]
                 g[bs, is_] = 0.0

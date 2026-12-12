@@ -55,8 +55,8 @@ class TorchNetwork:
         gain = None if st["gain"] is None else self._t(st["gain"], dt_).reshape(-1)
         v_th = self._t(st["v_th"], dt_)
         nrfc = self._t(st["neuron_rfc"], torch.int32)
-        srcs = [(self._t(bb.astype(np.int64) * n + ii, torch.int64), self._t(prob, dt_), prob, on, off)
-                for bb, ii, prob, on, off in st["sources"]]
+        srcs = [(self._t(bb.astype(np.int64) * n + ii, torch.int64), self._t(prob, dt_), prob, on, off, float(w))
+                for bb, ii, prob, on, off, w in st["sources"]]
         if rng == "numpy":
             nprng = np.random.default_rng(seed)
         else:
@@ -90,14 +90,14 @@ class TorchNetwork:
                 ring[slot] = None
             if ns:
                 ring[slot] = self._targets(S, w, gain, n)
-            for F, prob_t, prob_np, on, off in srcs:
+            for F, prob_t, prob_np, on, off, w_src in srcs:
                 if on <= step < off:
                     if rng == "numpy":
                         hit = self._t(nprng.random(len(prob_np)) < prob_np)
                     else:
                         hit = torch.rand(F.numel(), generator=gen, device=dev, dtype=dt_) < prob_t
                     H = F[hit & open_[F]]
-                    vf.index_add_(0, H, torch.full((H.numel(),), w_poi, dtype=dt_, device=dev))
+                    vf.index_add_(0, H, torch.full((H.numel(),), w_src, dtype=dt_, device=dev))
             if ns:
                 vf[S] = v_rst
                 gf[S] = 0.0
