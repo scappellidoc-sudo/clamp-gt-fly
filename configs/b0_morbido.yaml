@@ -1,0 +1,61 @@
+# Curva base del PER con lo stimolo morbido calibrato (0,25 mV, C1) contro lo standard.
+# Generato da experiments/make_b0_soft_config.py: non modificare a mano.
+name: b0_morbido
+report: report_b0soft
+t_run: 1200
+seeds: 30
+batch: 10
+rates:
+- 100
+readout:
+  roles:
+  - PER_output_MN9
+  - role: GRN_sugar_annot
+    side: left
+  p_thresh_hz: 20
+defaults:
+  stim:
+  - role: GRN_sugar_annot
+    side: left
+  t_pre: 200
+  w_scale: 1.0
+variants:
+  standard:
+    rates:
+    - 10.0
+    - 25.0
+    - 35.0
+    - 50.0
+    - 60.0
+    - 75.0
+    - 100.0
+    - 150.0
+    target:
+      10.0: 10
+      25.0: 25
+      35.0: 35
+      50.0: 50
+      60.0: 60
+      75.0: 75
+      100.0: 100
+      150.0: 150
+  morbido:
+    rates:
+    - 1189.9
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    stim_weight_mv: 0.25
+    target:
+      1189.9: 10
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
