@@ -259,6 +259,20 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Conclusione.** Le conclusioni di X1 reggono con lo stimolo morbido. La neuromodulazione dei GRN sposta la curva di un fattore circa 1,3 in frequenza; se basti per lo spostamento di 4,6× in concentrazione di Inagaki dipende dalla curva concentrazione → frequenza dei GRN, che M1 v0 deve introdurre. Con stimoli inibibili le due vie di Inagaki interagiscono nelle miscele, quindi vanno calibrate insieme sulle miscele, non solo separatamente.
 - **Prova.** commit 43413cf; run [49022463389](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49022463389); `benchmarks/x1m_report.md`.
 
+### M1c · 2026-12-12 · M1 v0 e v1: quanto guadagno serve sulle due vie di Inagaki?
+- **Disegno.** `docs/esperimento_4.md` (scritto prima dei dati). Config `configs/m1_calibrazione.yaml`, rapporto `experiments/report_m1.py`; stimolo morbido 0,25 mV, 30 prove, 70 job.
+- **v0, via dopamina** (guadagno g sulle uscite dei GRN zucchero; S50 = GRN a cui MN9 arriva a metà del massimo del controllo, 36 Hz).
+  - S50: 62,2 Hz (g = 0), 43,7 (g = 0,5; spostamento 1,42×), 31,1 (g = 1; 2,00×); con g = 2 e 4 MN9 supera la soglia già a 25 Hz, il più basso testato (spostamento > 2,5×).
+  - Il guadagno alza anche il massimo: MN9 a 150 Hz da 72,0 (g = 0) a 99,2 (g = 4).
+  - I GRN misurati a 65 Hz scendono un poco con g (65,0 → 59,6 a g = 2): l'inibizione presinaptica viene reclutata.
+- **v1, via AKH → sNPF** (guadagno g sulle uscite dei 6 neuroni GABA presinaptici ai GRN amaro; zucchero 65 Hz; B50 = GRN amaro a cui MN9 scende a metà del valore senza amaro).
+  - B50: 35,7 Hz (g = 0), 43,4 (1,22×), 53,9 (g = 3; 1,51×), 67,8 (g = 6; 1,90×), 81,4 (g = 10; 2,28×). Crescita sempre più lenta.
+  - MN9 senza amaro invariato (38,4-38,8 Hz a ogni g): la via è specifica per l'amaro.
+  - Frequenza misurata dei GRN amaro a 100 Hz obiettivo: 100 → 91 → 77 → 66 → 59 con g: l'effetto passa dall'inibizione presinaptica.
+- **Previsioni.** P1 (S50 monotono, circa 1,3× a g = 0,5): **confermata** (1,42×). P2 (saturazione oltre g = 2): **smentita**, lo spostamento continua a crescere e il massimo si alza. P3 (B50 monotono, MN9 senza amaro invariato): **confermata**. P4 (GRN amaro misurati scendono con g): **confermata**.
+- **Conclusione.** Entrambe le vie spostano la curva nella direzione giusta e in modo specifico. La via dopamina ha margine ampio (oltre 2,5× in frequenza), ma con guadagni alti cambia anche il massimo, cosa che nei dati comportamentali (frazione di PER) non si vede: conviene restare a g ≤ 1. La via GABA6 ha margine limitato (2,3× a g = 10, con rendimento decrescente). Se 4,8× in concentrazione equivalgano a più di circa 2× in frequenza dipende dalla curva concentrazione → frequenza dei GRN amaro: se sì, la sola via GABA6 non basta e serve un secondo bersaglio dell'sNPF. La scelta di g resta aperta fino a quella conversione (criterio in `docs/esperimento_4.md`).
+- **Prova.** commit 0b9ac8e; run [49025953686](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49025953686); `benchmarks/m1_report.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -273,6 +287,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 9. Nel connettoma i produttori di peptide possono essere accesi dalla rete: soprattutto da neuroni ascendenti dal corpo, dalla faringe e da sensori interni, mai dal gusto dello zucchero sul labello (E10). Corregge la conclusione generale del passo 0.
 10. Le vie nervose verso i produttori che la letteratura lega ai nutrienti esistono nel modello FAFB e funzionano: esofago → DMS e DH44, neuroni dell'aorta → IPC, ascendenti → Hugin e LNC dell'sNPF (E11). Con lo stimolo morbido la curva base del PER si sposta di circa 11 Hz verso destra (B0m).
 11. Le conclusioni di X1 reggono con lo stimolo morbido; il guadagno massimo dei GRN zucchero sposta la curva di circa ×1,3 in frequenza, e nelle miscele le vie zucchero e amaro si sinergizzano (X1m).
+12. Le due vie di Inagaki funzionano nel modello in modo specifico: il guadagno dei GRN zucchero sposta S50 (2× a g = 1) senza limite evidente; il guadagno dei 6 neuroni GABA sposta B50 fino a 2,3× (g = 10), con rendimento decrescente, senza toccare la risposta allo zucchero (M1c).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
