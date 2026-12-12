@@ -1,0 +1,815 @@
+# M1 v0 e v1: calibrazione delle due vie di Inagaki con lo stimolo morbido.
+# Generato da experiments/make_m1_config.py: non modificare a mano.
+name: m1_calibrazione
+report: report_m1
+t_run: 1200
+seeds: 30
+batch: 10
+rates:
+- 3148.5
+readout:
+  roles:
+  - PER_output_MN9
+  - role: GRN_sugar_annot
+    side: left
+  - role: GRN_bitter_annot
+    side: left
+  p_thresh_hz: 20
+defaults:
+  stim:
+  - role: GRN_sugar_annot
+    side: left
+  bitter:
+  - role: GRN_bitter_annot
+    side: left
+  t_pre: 200
+  w_scale: 1.0
+  stim_weight_mv: 0.25
+  bitter_weight_mv: 0.25
+variants:
+  v0_g0:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 0
+    bitter_grn: 0
+  v0_g0p5:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 0.5
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sweet_GRN_gain_0.5
+      layer: M1
+      mode: gain
+      gmax: 0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  v0_g1:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 1
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sweet_GRN_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  v0_g2:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 2
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sweet_GRN_gain_2
+      layer: M1
+      mode: gain
+      gmax: 2.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  v0_g4:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 4
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sweet_GRN_gain_4
+      layer: M1
+      mode: gain
+      gmax: 4.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  v1_g0_b0:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 0
+    bitter_grn: 0
+    bitter_hz: 0.0
+  v1_g0_b25:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 0
+    bitter_grn: 25
+    bitter_hz: 1731.6
+  v1_g0_b50:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 0
+    bitter_grn: 50
+    bitter_hz: 2598.8
+  v1_g0_b75:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 0
+    bitter_grn: 75
+    bitter_hz: 3594.3
+  v1_g0_b100:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 0
+    bitter_grn: 100
+    bitter_hz: 4715.0
+  v1_g0_b150:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 0
+    bitter_grn: 150
+    bitter_hz: 7443.8
+  v1_g1_b0:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 1
+    bitter_grn: 0
+    bitter_hz: 0.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: &id001
+      - 720575940620553094
+      - 720575940621818790
+      - 720575940623208141
+      - 720575940630951424
+      - 720575940614635175
+      - 720575940623154712
+  v1_g1_b25:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 1
+    bitter_grn: 25
+    bitter_hz: 1731.6
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g1_b50:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 1
+    bitter_grn: 50
+    bitter_hz: 2598.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g1_b75:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 1
+    bitter_grn: 75
+    bitter_hz: 3594.3
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g1_b100:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 1
+    bitter_grn: 100
+    bitter_hz: 4715.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g1_b150:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 1
+    bitter_grn: 150
+    bitter_hz: 7443.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g3_b0:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 3
+    bitter_grn: 0
+    bitter_hz: 0.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_3
+      layer: M1
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g3_b25:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 3
+    bitter_grn: 25
+    bitter_hz: 1731.6
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_3
+      layer: M1
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g3_b50:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 3
+    bitter_grn: 50
+    bitter_hz: 2598.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_3
+      layer: M1
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g3_b75:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 3
+    bitter_grn: 75
+    bitter_hz: 3594.3
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_3
+      layer: M1
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g3_b100:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 3
+    bitter_grn: 100
+    bitter_hz: 4715.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_3
+      layer: M1
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g3_b150:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 3
+    bitter_grn: 150
+    bitter_hz: 7443.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_3
+      layer: M1
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g6_b0:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 6
+    bitter_grn: 0
+    bitter_hz: 0.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_6
+      layer: M1
+      mode: gain
+      gmax: 6.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g6_b25:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 6
+    bitter_grn: 25
+    bitter_hz: 1731.6
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_6
+      layer: M1
+      mode: gain
+      gmax: 6.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g6_b50:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 6
+    bitter_grn: 50
+    bitter_hz: 2598.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_6
+      layer: M1
+      mode: gain
+      gmax: 6.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g6_b75:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 6
+    bitter_grn: 75
+    bitter_hz: 3594.3
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_6
+      layer: M1
+      mode: gain
+      gmax: 6.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g6_b100:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 6
+    bitter_grn: 100
+    bitter_hz: 4715.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_6
+      layer: M1
+      mode: gain
+      gmax: 6.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g6_b150:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 6
+    bitter_grn: 150
+    bitter_hz: 7443.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_6
+      layer: M1
+      mode: gain
+      gmax: 6.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g10_b0:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 10
+    bitter_grn: 0
+    bitter_hz: 0.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_10
+      layer: M1
+      mode: gain
+      gmax: 10.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g10_b25:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 10
+    bitter_grn: 25
+    bitter_hz: 1731.6
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_10
+      layer: M1
+      mode: gain
+      gmax: 10.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g10_b50:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 10
+    bitter_grn: 50
+    bitter_hz: 2598.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_10
+      layer: M1
+      mode: gain
+      gmax: 10.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g10_b75:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 10
+    bitter_grn: 75
+    bitter_hz: 3594.3
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_10
+      layer: M1
+      mode: gain
+      gmax: 10.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g10_b100:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 10
+    bitter_grn: 100
+    bitter_hz: 4715.0
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_10
+      layer: M1
+      mode: gain
+      gmax: 10.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
+  v1_g10_b150:
+    rates:
+    - 3148.5
+    target:
+      3148.5: 65
+    part: v1
+    g: 10
+    bitter_grn: 150
+    bitter_hz: 7443.8
+    hunger: 1.0
+    inline_rules:
+    - name: M1_sNPF_GABA6_gain_10
+      layer: M1
+      mode: gain
+      gmax: 10.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      root_ids: *id001
