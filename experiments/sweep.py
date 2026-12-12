@@ -88,8 +88,13 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     con = data.load()
     net = engine.make_network(con, backend=v.get("backend", "numpy"), dtype=v.get("dtype", "float32"),
                               w_syn=engine.DEFAULTS["w_syn"] * v["w_scale"])
-    stim = con.index_of(stim_ids(v["stim"]), strict=True)
-    stimuli = [engine.Stimulus(stim, float(rate), t_on=v["t_pre"])]
+    stim = con.index_of(stim_ids(v["stim"]), strict=True) if v.get("stim") else np.zeros(0, dtype=np.int64)
+    stimuli = [engine.Stimulus(stim, float(rate), t_on=v["t_pre"], weight_mv=v.get("stim_weight_mv"))] if len(stim) else []
+    if v.get("background"):
+        # attivita' di fondo: ingresso di Poisson indipendente e debole su ogni neurone, per tutta la prova
+        bg = v["background"]
+        stimuli.append(engine.Stimulus(np.arange(con.n), float(bg["rate_hz"]), name="background",
+                                       weight_mv=float(bg["weight_mv"])))
     if v.get("bitter_hz"):
         bit = con.index_of(stim_ids(v["bitter"]), strict=True)
         stimuli.append(engine.Stimulus(bit, float(v["bitter_hz"]), t_on=v["t_pre"], name="bitter",
@@ -97,12 +102,18 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     sa = state_arrays(v, con)
     labs, rid = readout_ids(cfg)
     ridx = con.index_of(rid, strict=True)
+    silence = con.index_of(v["silence"], strict=True) if v.get("silence") else None
+    groups = {g: con.index_of(neurons.ids(g), strict=True) for g in cfg.get("group_readout", [])}
+    grows = []
     n, bsz, t0 = cfg["seeds"], cfg["batch"], time.time()
     tables, counts = [], np.zeros(con.n)
     for k in range(0, n, bsz):
         m = min(bsz, n - k)
-        res = net.run(m, cfg["t_run"], stimuli, sa,
+        res = net.run(m, cfg["t_run"], stimuli, sa, silence=silence,
                       seed=zlib.crc32(f"{variant}|{rate:g}|{k}|{seed}".encode()))
+        for g, gi in groups.items():
+            gr = res.rates(gi, v["t_pre"], cfg["t_run"]).mean(1)
+            grows += [dict(trial=k + b, group=g, rate_hz=float(gr[b])) for b in range(m)]
         df = readout.effector_table(res, ridx, labs, t_on=v["t_pre"], p_thresh_hz=cfg["readout"]["p_thresh_hz"])
         df["trial"] += k
         tables.append(df)
@@ -116,6 +127,11 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     df.insert(3, "hunger", v.get("hunger"))
     df.insert(4, "bitter_hz", v.get("bitter_hz", 0))
     df.to_csv(out / f"trials_{variant}_{rate:g}.csv", index=False)
+    if grows:
+        gdf = pd.DataFrame(grows)
+        gdf.insert(0, "variant", variant)
+        gdf.insert(1, "input_hz", rate)
+        gdf.to_csv(out / f"groups_{variant}_{rate:g}.csv", index=False)
     win_s = (cfg["t_run"] - v["t_pre"]) / 1000.0
     nz = np.nonzero(counts)[0]
     pd.DataFrame({"variant": variant, "input_hz": rate, "root_id": con.root_ids[nz],

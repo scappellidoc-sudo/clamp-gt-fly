@@ -1,0 +1,615 @@
+# Calibrazione dello stimolo morbido, fase B (C1). Disegno: docs/esperimento_3.md
+# Generato da experiments/make_calib_config.py da benchmarks/calib/transfer.csv: non modificare a mano.
+name: c1_calibrazione
+report: report_calib
+t_run: 1200
+seeds: 30
+batch: 10
+rates:
+- 100
+readout:
+  roles:
+  - PER_output_MN9
+  - role: GRN_bitter_annot
+    side: left
+  - role: GRN_sugar_annot
+    side: left
+  p_thresh_hz: 20
+defaults:
+  stim:
+  - role: GRN_sugar_annot
+    side: left
+  bitter:
+  - role: GRN_bitter_annot
+    side: left
+  t_pre: 200
+  w_scale: 1.0
+variants:
+  w0p25_S50:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 2529.2
+    cond: S50
+  w0p25_S100:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    cond: S100
+  w0p25_S100B50:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    bitter_hz: 2598.8
+    cond: S100B50
+  w0p25_S100B50_G3:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    bitter_hz: 2598.8
+    hunger: 1.0
+    inline_rules:
+    - &id001
+      name: X2_sNPF_GABA_gain
+      layer: X2
+      root_ids: &id002
+      - 720575940620553094
+      - 720575940621818790
+      - 720575940623208141
+      - 720575940630951424
+      - 720575940614635175
+      - 720575940623154712
+      mode: gain
+      gmax: 3.0
+      inputs:
+      - var: hunger
+        K: 0.7
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032); bersagli e
+        ampiezza come X2r (G3).
+    cond: S100B50_G3
+  w0p25_S100B100:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    bitter_hz: 4715.0
+    cond: S100B100
+  w0p25_S100B100_G3:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    bitter_hz: 4715.0
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w0p25_S100B100_noGABA6:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    bitter_hz: 4715.0
+    silence: *id002
+    cond: S100B100_noGABA6
+  w0p25_S100_noINHsug:
+    stim_weight_mv: 0.25
+    bitter_weight_mv: 0.25
+    w_mv: 0.25
+    rates:
+    - 4723.8
+    silence: &id003
+    - 720575940622695448
+    - 720575940606866377
+    - 720575940627383685
+    - 720575940635179871
+    - 720575940632648612
+    - 720575940619588568
+    - 720575940618696989
+    - 720575940641366517
+    - 720575940630951424
+    - 720575940616103218
+    - 720575940633771745
+    - 720575940610916465
+    - 720575940635274615
+    - 720575940628114684
+    - 720575940632407826
+    - 720575940632524559
+    - 720575940623172843
+    - 720575940607253170
+    cond: S100_noINHsug
+  w0p5_S50:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 1259.6
+    cond: S50
+  w0p5_S100:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    cond: S100
+  w0p5_S100B50:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    bitter_hz: 1294.0
+    cond: S100B50
+  w0p5_S100B50_G3:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    bitter_hz: 1294.0
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  w0p5_S100B100:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    bitter_hz: 2373.2
+    cond: S100B100
+  w0p5_S100B100_G3:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    bitter_hz: 2373.2
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w0p5_S100B100_noGABA6:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    bitter_hz: 2373.2
+    silence: *id002
+    cond: S100B100_noGABA6
+  w0p5_S100_noINHsug:
+    stim_weight_mv: 0.5
+    bitter_weight_mv: 0.5
+    w_mv: 0.5
+    rates:
+    - 2375.4
+    silence: *id003
+    cond: S100_noINHsug
+  w1_S50:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 630.5
+    cond: S50
+  w1_S100:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    cond: S100
+  w1_S100B50:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    bitter_hz: 653.9
+    cond: S100B50
+  w1_S100B50_G3:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    bitter_hz: 653.9
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  w1_S100B100:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    bitter_hz: 1192.4
+    cond: S100B100
+  w1_S100B100_G3:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    bitter_hz: 1192.4
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w1_S100B100_noGABA6:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    bitter_hz: 1192.4
+    silence: *id002
+    cond: S100B100_noGABA6
+  w1_S100_noINHsug:
+    stim_weight_mv: 1.0
+    bitter_weight_mv: 1.0
+    w_mv: 1.0
+    rates:
+    - 1200.4
+    silence: *id003
+    cond: S100_noINHsug
+  w2_S50:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 310.8
+    cond: S50
+  w2_S100:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    cond: S100
+  w2_S100B50:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    bitter_hz: 322.9
+    cond: S100B50
+  w2_S100B50_G3:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    bitter_hz: 322.9
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  w2_S100B100:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    bitter_hz: 606.0
+    cond: S100B100
+  w2_S100B100_G3:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    bitter_hz: 606.0
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w2_S100B100_noGABA6:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    bitter_hz: 606.0
+    silence: *id002
+    cond: S100B100_noGABA6
+  w2_S100_noINHsug:
+    stim_weight_mv: 2.0
+    bitter_weight_mv: 2.0
+    w_mv: 2.0
+    rates:
+    - 606.6
+    silence: *id003
+    cond: S100_noINHsug
+  w4_S50:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 151.1
+    cond: S50
+  w4_S100:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    cond: S100
+  w4_S100B50:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    bitter_hz: 161.6
+    cond: S100B50
+  w4_S100B50_G3:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    bitter_hz: 161.6
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  w4_S100B100:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    bitter_hz: 304.8
+    cond: S100B100
+  w4_S100B100_G3:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    bitter_hz: 304.8
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w4_S100B100_noGABA6:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    bitter_hz: 304.8
+    silence: *id002
+    cond: S100B100_noGABA6
+  w4_S100_noINHsug:
+    stim_weight_mv: 4.0
+    bitter_weight_mv: 4.0
+    w_mv: 4.0
+    rates:
+    - 304.8
+    silence: *id003
+    cond: S100_noINHsug
+  w6_S50:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 117.0
+    cond: S50
+  w6_S100:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    cond: S100
+  w6_S100B50:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    bitter_hz: 119.9
+    cond: S100B50
+  w6_S100B50_G3:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    bitter_hz: 119.9
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  w6_S100B100:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    bitter_hz: 264.5
+    cond: S100B100
+  w6_S100B100_G3:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    bitter_hz: 264.5
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w6_S100B100_noGABA6:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    bitter_hz: 264.5
+    silence: *id002
+    cond: S100B100_noGABA6
+  w6_S100_noINHsug:
+    stim_weight_mv: 6.0
+    bitter_weight_mv: 6.0
+    w_mv: 6.0
+    rates:
+    - 259.7
+    silence: *id003
+    cond: S100_noINHsug
+  w8_S50:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 69.0
+    cond: S50
+  w8_S100:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    cond: S100
+  w8_S100B50:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    bitter_hz: 67.4
+    cond: S100B50
+  w8_S100B50_G3:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    bitter_hz: 67.4
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  w8_S100B100:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    bitter_hz: 152.3
+    cond: S100B100
+  w8_S100B100_G3:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    bitter_hz: 152.3
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  w8_S100B100_noGABA6:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    bitter_hz: 152.3
+    silence: *id002
+    cond: S100B100_noGABA6
+  w8_S100_noINHsug:
+    stim_weight_mv: 8.0
+    bitter_weight_mv: 8.0
+    w_mv: 8.0
+    rates:
+    - 151.6
+    silence: *id003
+    cond: S100_noINHsug
+  std_S50:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 50.0
+    cond: S50
+  std_S100:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    cond: S100
+  std_S100B50:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    bitter_hz: 50.0
+    cond: S100B50
+  std_S100B50_G3:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    bitter_hz: 50.0
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B50_G3
+  std_S100B100:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    bitter_hz: 100.0
+    cond: S100B100
+  std_S100B100_G3:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    bitter_hz: 100.0
+    hunger: 1.0
+    inline_rules:
+    - *id001
+    cond: S100B100_G3
+  std_S100B100_noGABA6:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    bitter_hz: 100.0
+    silence: *id002
+    cond: S100B100_noGABA6
+  std_S100_noINHsug:
+    stim_weight_mv: null
+    bitter_weight_mv: null
+    w_mv: std
+    rates:
+    - 100.0
+    silence: *id003
+    cond: S100_noINHsug
