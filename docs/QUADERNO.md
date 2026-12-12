@@ -201,6 +201,19 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Conseguenze per X2r.** Con 4 mV gli effetti erano sottostimati di circa il 20-30%: le conclusioni restano, l'ampiezza era conservativa.
 - **Prova.** commit a4f3a9e; run [49005995164](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49005995164); `benchmarks/c1_report.md`.
 
+### E10 · 2026-12-12 · La rete può accendere i produttori di peptide?
+- **Domanda.** Richiesta di Simone, per non trascurare nulla: al passo 0 (E9), accendere i sensori di sazietà non attivava nessun altro neurone. Esiste un'altra via con cui la rete accende i produttori di peptide?
+- **Disegno.** `docs/esperimento_3.md` (E10a-d), criteri fissati prima. Esplorativa.
+- **Metodo.** E10a: ingressi sinaptici delle 80 cellule neurosecretorie annotate più i 2 NPFL1-I (`experiments/explore_inputs.py`, `benchmarks/explore/inputs.md`). E10b-d: 39 gruppi di ingresso (23 sensoriali per classe e sottoclasse, più 16 tipi presinaptici principali dei produttori; `ids/fafb783_explore.csv`), attivati bilateralmente a 100 Hz con lo stimolo standard, senza e con attività di fondo (Poisson 200 Hz × 1 mV su ogni neurone: mediana circa 3 Hz, 72% dei neuroni attivi). 20 prove da 0,7 s, lettura sugli ultimi 500 ms, 79 job (`configs/e10_esplorativa.yaml`, `experiments/report_explore.py`).
+- **Risultato.**
+  - **Connettoma.** CRZ (le LNC che fanno sNPF), Hugin e le lNSC ricevono il 31-62% delle sinapsi da neuroni ascendenti, che portano segnali dal corpo attraverso il cordone ventrale. DH44, IPC, DH31 e NPFL1-I ricevono soprattutto da neuroni centrali. Quasi tutti i gruppi hanno un tipo presinaptico con abbastanza sinapsi da accenderli da solo; ITP non ha ingressi nel modello.
+  - **Sufficienza (E10c).** 14 dei 16 tipi presinaptici accendono il loro bersaglio anche senza fondo: per esempio CB3500 → DH44 27,7 Hz, CB4242 → CAPA 66,6, AN_multi_74 → Hugin 23,8, pC1d → NPFL1-I 10,2, CB0991 → IPC 9,2, AN_GNG_SAD_28 → CRZ 5,0.
+  - **Sensi (E10b, senza fondo).** I GRN dello zucchero e dell'acqua del labello non accendono nessun produttore. Li accendono: i neuroni ascendenti tutti insieme (CRZ 12,3, Hugin 21,4, NPFL1-I 16,1, lNSC 2,9 Hz); i meccanosensoriali non classificati (CAPA 59,4, CRZ 12,5); i sensoriali "unknown" (DMS 9,6, DH44 3,8); olfatto, termo e igrosensazione solo i NPFL1-I (3-8 Hz).
+  - **Con il fondo (E10d).** I produttori hanno un'attività spontanea (NPFL1-I 33,8 Hz, DH44 14,8, Hugin 14,3, CRZ 6,9, IPC 5,3). 53 effetti passano il criterio (|Δ| ≥ 1 Hz, Bonferroni su 429 confronti): soprattutto ascendenti (CRZ +14, Hugin +27, lNSC +18, NPFL1-I +11, IPC −5), sensoriali "unknown" (DH44 +39, DMS +28), faringei (DH44 +6, DMS +9), amaro (DMS +10, DH44 −4). Lo zucchero del labello resta senza effetto anche con il fondo (|Δ| ≤ 1 Hz ovunque).
+- **Conclusione.** La conclusione del passo 0 va corretta: era vera per i sensori di sazietà che avevamo scelto, non in generale. Nel connettoma esistono vie che accendono i produttori di peptide, ma non partono dal gusto dello zucchero sul labello. Partono soprattutto dal corpo (neuroni ascendenti, compresi quelli che arrivano alle LNC dell'sNPF), dalla faringe e da sensori interni non classificati. In un modello del solo cervello queste vie sono mute finché non le alimentiamo. Quindi lo stato metabolico può entrare nel modello come attività di neuroni ascendenti o faringei, oltre che imponendo i livelli dei peptidi; per farlo serve sapere quali ascendenti portano informazioni sui nutrienti, ed è una domanda di letteratura e di dati del cordone ventrale (BANC lo include).
+- **Limiti.** Attivare 1.736 ascendenti insieme non è fisiologico. Le classi sensoriali "unknown" e "mechanosensory" senza sottoclasse sono eterogenee. Stimolo standard per gli ingressi. Il fondo è una scelta (200 Hz × 1 mV), non calibrata su registrazioni.
+- **Prova.** commit b7ca4e0; run [49006764071](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49006764071); `benchmarks/e10_report.md`, `benchmarks/explore/inputs.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -212,6 +225,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 6. Nel modello la sola rete sinaptica non trasmette la fame al PER, nemmeno insieme alla neuromodulazione (nessuna interazione oltre circa 5 Hz); la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1, X1b).
 7. Un freno GABA del connettoma (6 neuroni presinaptici ai GRN amaro) trasforma un aumento generico di guadagno in un effetto specifico sull'amaro, se i GRN stimolati possono essere inibiti (X2r).
 8. Lo stimolo morbido è calibrato: a 0,25-0,5 mV per evento gli effetti dell'inibizione sui GRN non dipendono più dal peso scelto. Con esso compare anche un freno GABA endogeno sui GRN zucchero, invisibile con lo stimolo standard (C1).
+9. Nel connettoma i produttori di peptide possono essere accesi dalla rete: soprattutto da neuroni ascendenti dal corpo, dalla faringe e da sensori interni, mai dal gusto dello zucchero sul labello (E10). Corregge la conclusione generale del passo 0.
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -239,6 +253,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 
 ## 7. Prossimi passi
 0. Rifare la curva B0 e X1 con lo stimolo morbido a 0,25 mV (C1): la parte bassa della curva del PER si sposta.
+0b. Cercare in letteratura e in BANC quali neuroni ascendenti portano segnali di nutrienti (intestino, emolinfa) alle LNC, a Hugin e alle IPC: sono il punto d'ingresso naturale dello stato metabolico (E10).
 1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
 1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
 2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
