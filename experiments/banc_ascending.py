@@ -57,12 +57,15 @@ def main():
     is_an = m.super_class.str.contains("ascending").to_numpy()
     lines = ["# E11: catena sensore del corpo → ascendente → produttori di peptide (BANC v888)", ""]
 
-    for gname in GROUPS:
-        sel = (m.fafb_cell_type == gname) | (m.cell_type == gname)
-        if gname == "Hugin-RG":
-            sel |= m.cell_type.str.contains("hugin", case=False) & m.region.str.contains("brain|head", case=False, na=False)
-        P = pos[m.index[sel]].to_numpy()
-        lines += [f"## {gname}", "", f"Neuroni in BANC: {len(P)} (regioni: {m.region.iloc[P].value_counts().to_dict() if len(P) else '-'})."]
+    # In BANC le cellule neurosecretorie sono super_class visceral_circulatory: gruppi per tipo e regione
+    vc = m[m.super_class.str.contains("visceral_circulatory")].copy()
+    vc["grp"] = (vc.cell_type.where(vc.cell_type != "", vc.neuropeptide_verified.where(vc.neuropeptide_verified != "", "?"))
+                 + " [" + vc.region + "]")
+    print("visceral_circulatory per tipo, neuropeptide, regione:")
+    print(vc.groupby(["cell_type", "neuropeptide_verified", "region"]).size().to_string())
+    for gname, gd in sorted(vc.groupby("grp"), key=lambda x: -len(x[1])):
+        P = pos[gd.index].to_numpy()
+        lines += [f"## {gname}", "", f"Neuroni in BANC: {len(P)}; neuropeptidi: {gd.neuropeptide_verified.value_counts().to_dict()}; tipo FAFB: {gd.fafb_cell_type.value_counts().to_dict()}."]
         if not len(P):
             lines.append("")
             continue
@@ -96,6 +99,18 @@ def main():
             lines.append(f"| {lab} | {100 * r[1]:.2f}% | {100 * r[2]:.2f}% | {100 * r[3]:.2f}% |")
         lines.append("")
 
+    # sensori interni di nutrienti / apparato digerente: verso chi vanno?
+    for pat in ["nutrient", "digestive", "aorta", "pharynx"]:
+        q = m[sens_mask & m.sens_label.str.contains(pat)]
+        if not len(q):
+            continue
+        Q = pos[q.index].to_numpy()
+        out = np.asarray(A[Q, :].sum(0)).ravel()
+        lab = (m.super_class + ":" + m.cell_type.where(m.cell_type != "", m.cell_class)).to_numpy()
+        tgt = pd.Series(out, index=lab)
+        tgt = tgt[tgt > 0].groupby(level=0).sum().sort_values(ascending=False).head(12)
+        lines += [f"## Sensori '{pat}' ({len(q)} neuroni: {q.sens_label.value_counts().head(5).to_dict()})", "",
+                  "Bersagli principali (sinapsi): " + ", ".join(f"{k} {v:.0f}" for k, v in tgt.items()) + ".", ""]
     # neuroni Hugin del cordone ventrale (Oh et al. 2021): verso chi vanno?
     hv = m[(m.cell_type.str.contains("hugin", case=False) | m.neuropeptide_verified.str.contains("hugin", case=False)) &
            ~m.region.str.contains("brain|head", case=False, na=False)]
