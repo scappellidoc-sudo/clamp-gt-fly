@@ -31,7 +31,9 @@ Stimolo morbido 0,25 mV (C1), 30 prove da 1,2 s, lettura sugli ultimi 1000 ms.
 ## Dalla frequenza alla concentrazione
 Il modello dà soglie in Hz di GRN; Inagaki le dà in mM. Per confrontarle serve la curva concentrazione → frequenza
 dei GRN (zucchero e amaro). Non è ancora nel progetto: va cercata in letteratura (registrazioni dai sensilli del
-labello). Fino ad allora il risultato si riporta come spostamento in frequenza, e la scelta di g resta aperta.
+labello). Fonte candidata trovata su PubMed: Hiroi et al. 2002
+([doi:10.2108/zsj.19.1009](https://doi.org/10.2108/zsj.19.1009)), curve dose-risposta (tip recording) a vari zuccheri
+per sensilli L, I e S; i valori sono nelle figure, non nel riassunto, e vanno letti dal testo completo. Fino ad allora il risultato si riporta come spostamento in frequenza, e la scelta di g resta aperta.
 Criterio dichiarato ora: si sceglie il g più piccolo il cui spostamento in frequenza corrisponde, attraverso quella
 curva, a 4,6× (zucchero) e 4,8× (amaro) in concentrazione. Se nessun g testato ci arriva, la via va spostata più a
 valle o va aggiunta una seconda via (da riportare come risultato, non da correggere).
