@@ -187,6 +187,20 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Limiti.** Stimolo morbido solo sull'amaro (lo zucchero resta standard, e anche i GRN zucchero ricevono il 71% degli ingressi da neuroni GABA, finora ignorati). Segno ed entità dell'azione di sNPFR sui neuroni GABA sono ipotesi. 4 mV per evento scelti senza calibrazione.
 - **Prova.** commit aeb341d (disegno), b865994 e seguenti; run [48951946003](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48951946003); `benchmarks/x2_report.md`.
 
+### C1 · 2026-12-12 · Calibrazione dello stimolo morbido
+- **Domanda.** Quanti mV per evento deve valere lo stimolo morbido (finora 4, a occhio)? Richiesta di Simone: serve a tutto il progetto per far agire la modulazione sui neuroni stimolati.
+- **Disegno.** `docs/esperimento_3.md`, scritto prima delle simulazioni principali. Lo stimolo morbido rappresenta la corrente del recettore; al limite w → 0 è una corrente continua. Pesi confrontati a parità di frequenza dei GRN (Shiu definisce lo stimolo come frequenza del GRN). Regola: R1, senza modulazione MN9 entro 4 Hz dallo standard (S50, S100); R2, effetti dell'inibizione entro ±20% del limite (w = 0,25 mV); scegliere il w più grande che rispetta entrambe, altrimenti il più piccolo provato.
+- **Metodo.** Fase A (locale): curva ingresso → uscita dei GRN zucchero e amaro sinistri per w = 0,25; 0,5; 1; 2; 4; 6; 8 mV (`experiments/calib_transfer.py`, `benchmarks/calib/transfer.csv`); per ogni w la λ che dà 50 e 100 Hz. Fase B: 8 pesi (standard compreso) × 8 condizioni × 30 prove, zucchero e amaro morbidi con lo stesso w (`configs/c1_calibrazione.yaml`, `experiments/report_calib.py`).
+- **Risultato** (zucchero 100 Hz salvo dove detto, Δ in Hz, tutte p < 0,001 salvo dove detto).
+  - **Parità raggiunta:** GRN a 49,4–51,0 Hz e 99,5–102,8 Hz per tutti i pesi.
+  - **R2, convergenza:** a 0,5 mV tutti gli effetti sono entro il 10% del limite. A 1 mV ne esce uno (0,78); a 4 mV gli effetti su MN9 con amaro forte sono il 73% del limite (G3 con amaro 100: +16,0 contro +21,9). Lo standard ne mostra il 1-45%.
+  - **R1, equivalenza:** passa a S100 per tutti i pesi (Δ da −3,2 a +0,6), ma fallisce a S50 per tutti i pesi morbidi tranne 6 mV (da −3,7 a −13,9; con 0,25 mV MN9 16,1 contro 30,0). Il calo cresce al diminuire di w. Ipotesi: a parità di frequenza, i treni di spike morbidi sono più regolari di quelli di Poisson, e vicino alla soglia del PER conta la variabilità. Non è eliminabile scegliendo w.
+  - **Effetti dell'inibizione al limite (0,25 mV), che lo standard non vede:** G3 (sNPF sui 6 GABA, fame 1) +21,9 su MN9 con amaro 100 e GRN amaro −19,6 Hz (standard: +5,5 e −0,2); silenziare i 6 GABA alza i GRN amaro di 9,6 Hz e abbassa MN9 di 5,0; silenziare i 18 inibitori dei GRN zucchero alza i GRN zucchero di 16,6 Hz e MN9 di 10,0 (standard: +0,3 e +2,0).
+  - **Controllo con Chu et al. 2014:** l'amaro non riduce l'uscita dei GRN zucchero in nessun peso (da −0,4 a +0,4 Hz). Nel connettoma gli inibitori dei GRN zucchero sono quasi tutti diversi da quelli dei GRN amaro (1 su 18 in comune) e non sono accesi dall'amaro. Il modello riproduce il freno GABA sui GRN zucchero (Chu: GABA_B espande la gamma dinamica), non l'inibizione incrociata dall'amaro.
+- **Scelta.** Nessun peso rispetta R1 e R2 insieme, quindi per regola **w = 0,25 mV**. 0,5 mV darebbe gli stessi effetti entro il 10%, quindi la scelta è robusta. R1 fallisce solo a zucchero 50 Hz e per tutti i pesi morbidi: con lo stimolo morbido la curva del PER si sposta a destra nella parte bassa, e la curva B0 va rifatta con esso.
+- **Conseguenze per X2r.** Con 4 mV gli effetti erano sottostimati di circa il 20-30%: le conclusioni restano, l'ampiezza era conservativa.
+- **Prova.** commit a4f3a9e; run [49005995164](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49005995164); `benchmarks/c1_report.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -197,6 +211,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
 6. Nel modello la sola rete sinaptica non trasmette la fame al PER, nemmeno insieme alla neuromodulazione (nessuna interazione oltre circa 5 Hz); la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1, X1b).
 7. Un freno GABA del connettoma (6 neuroni presinaptici ai GRN amaro) trasforma un aumento generico di guadagno in un effetto specifico sull'amaro, se i GRN stimolati possono essere inibiti (X2r).
+8. Lo stimolo morbido è calibrato: a 0,25-0,5 mV per evento gli effetti dell'inibizione sui GRN non dipendono più dal peso scelto. Con esso compare anche un freno GABA endogeno sui GRN zucchero, invisibile con lo stimolo standard (C1).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -220,9 +235,10 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 | 2026-12-09 | Effetti riportati come differenza dal controllo, a 50 e 100 Hz, 30 trial | E3 |
 | 2026-12-10 | Motore GPU in PyTorch accanto a quello NumPy, stessa interfaccia | Scelta di Simone; E6 |
 | 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
+| 2026-12-12 | Stimolo morbido di riferimento: 0,25 mV per evento, λ dalla curva di `benchmarks/calib/transfer.csv` | C1, regola fissata prima |
 
 ## 7. Prossimi passi
-0. Validare lo stimolo "morbido" su tutti i GRN (curva B0, confronto con Shiu) e rifare X1 con esso: lo stimolo standard impedisce l'inibizione sui neuroni stimolati (X2r).
+0. Rifare la curva B0 e X1 con lo stimolo morbido a 0,25 mV (C1): la parte bassa della curva del PER si sposta.
 1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
 1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
 2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
