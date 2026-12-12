@@ -129,10 +129,11 @@ def report(cfg, inp: Path, out: Path):
     # neurons that change most with hunger (h 0 -> 1), sugar 50 Hz without bitter
     if len(nr):
         nr["variant"] = nr["variant"].astype(str)
-        md += ["## Neuroni che cambiano di più con la fame (zucchero 50 Hz, senza amaro, h 0 → 1)", ""]
+        r0 = min(cfg["rates"])  # intensita' piu' bassa dello zucchero (50 Hz in X1; lambda per lo stimolo morbido)
+        md += [f"## Neuroni che cambiano di più con la fame (zucchero {r0:g}, senza amaro, h 0 → 1)", ""]
         for arm in ("B_rete", "C_neuromod"):
-            a = nr[(nr.variant == f"{arm}_h0") & (nr.input_hz == 50)].set_index("root_id").rate_hz
-            z = nr[(nr.variant == f"{arm}_h1") & (nr.input_hz == 50)].set_index("root_id").rate_hz
+            a = nr[(nr.variant == f"{arm}_h0") & (nr.input_hz == r0)].set_index("root_id").rate_hz
+            z = nr[(nr.variant == f"{arm}_h1") & (nr.input_hz == r0)].set_index("root_id").rate_hz
             u = a.index.union(z.index)
             d = (z.reindex(u, fill_value=0) - a.reindex(u, fill_value=0)).sort_values(key=np.abs, ascending=False)
             md += [f"**{arm}**: {int((d.abs() > 1).sum())} neuroni cambiano di più di 1 Hz. I primi 10 (root id: Hz a h=0 → h=1):", ""]
