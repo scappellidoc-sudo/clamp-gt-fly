@@ -1,0 +1,465 @@
+# Esplorativa E10: la rete puo' accendere i produttori di peptide? Disegno: docs/esperimento_3.md
+# Generato da experiments/make_explore_config.py: non modificare a mano.
+name: e10_esplorativa
+report: report_explore
+t_run: 700
+seeds: 20
+batch: 10
+rates:
+- 100
+readout:
+  roles:
+  - PER_output_MN9
+  p_thresh_hz: 20
+group_readout:
+- NSC_CAPA
+- NSC_CRZ
+- NSC_DH31
+- NSC_DH44
+- NSC_DMS
+- NSC_Hugin_RG
+- NSC_IPC
+- NSC_ITP
+- NSC_NPFL1_I
+- NSC_lNSC_unknown
+- NSC_mNSC_unknown
+defaults:
+  t_pre: 200
+  w_scale: 1.0
+variants:
+  fondo_solo:
+    stim: []
+    background: &id001
+      rate_hz: 200.0
+      weight_mv: 1.0
+    input: nessuno
+    fondo: true
+  IN_ascending_all__nofondo:
+    stim:
+    - role: IN_ascending_all
+    input: IN_ascending_all
+    fondo: false
+  IN_ascending_all__fondo:
+    stim:
+    - role: IN_ascending_all
+    background: *id001
+    input: IN_ascending_all
+    fondo: true
+  IN_gust_bitter__nofondo:
+    stim:
+    - role: IN_gust_bitter
+    input: IN_gust_bitter
+    fondo: false
+  IN_gust_bitter__fondo:
+    stim:
+    - role: IN_gust_bitter
+    background: *id001
+    input: IN_gust_bitter
+    fondo: true
+  IN_gust_glutamate__nofondo:
+    stim:
+    - role: IN_gust_glutamate
+    input: IN_gust_glutamate
+    fondo: false
+  IN_gust_glutamate__fondo:
+    stim:
+    - role: IN_gust_glutamate
+    background: *id001
+    input: IN_gust_glutamate
+    fondo: true
+  IN_gust_high_salt_heavy_metal__nofondo:
+    stim:
+    - role: IN_gust_high_salt_heavy_metal
+    input: IN_gust_high_salt_heavy_metal
+    fondo: false
+  IN_gust_high_salt_heavy_metal__fondo:
+    stim:
+    - role: IN_gust_high_salt_heavy_metal
+    background: *id001
+    input: IN_gust_high_salt_heavy_metal
+    fondo: true
+  IN_gust_pharyngeal__nofondo:
+    stim:
+    - role: IN_gust_pharyngeal
+    input: IN_gust_pharyngeal
+    fondo: false
+  IN_gust_pharyngeal__fondo:
+    stim:
+    - role: IN_gust_pharyngeal
+    background: *id001
+    input: IN_gust_pharyngeal
+    fondo: true
+  IN_gust_putative_attractive__nofondo:
+    stim:
+    - role: IN_gust_putative_attractive
+    input: IN_gust_putative_attractive
+    fondo: false
+  IN_gust_putative_attractive__fondo:
+    stim:
+    - role: IN_gust_putative_attractive
+    background: *id001
+    input: IN_gust_putative_attractive
+    fondo: true
+  IN_gust_putative_aversive__nofondo:
+    stim:
+    - role: IN_gust_putative_aversive
+    input: IN_gust_putative_aversive
+    fondo: false
+  IN_gust_putative_aversive__fondo:
+    stim:
+    - role: IN_gust_putative_aversive
+    background: *id001
+    input: IN_gust_putative_aversive
+    fondo: true
+  IN_gust_sugar__nofondo:
+    stim:
+    - role: IN_gust_sugar
+    input: IN_gust_sugar
+    fondo: false
+  IN_gust_sugar__fondo:
+    stim:
+    - role: IN_gust_sugar
+    background: *id001
+    input: IN_gust_sugar
+    fondo: true
+  IN_gust_sugar_low_salt__nofondo:
+    stim:
+    - role: IN_gust_sugar_low_salt
+    input: IN_gust_sugar_low_salt
+    fondo: false
+  IN_gust_sugar_low_salt__fondo:
+    stim:
+    - role: IN_gust_sugar_low_salt
+    background: *id001
+    input: IN_gust_sugar_low_salt
+    fondo: true
+  IN_gust_taste_peg__nofondo:
+    stim:
+    - role: IN_gust_taste_peg
+    input: IN_gust_taste_peg
+    fondo: false
+  IN_gust_taste_peg__fondo:
+    stim:
+    - role: IN_gust_taste_peg
+    background: *id001
+    input: IN_gust_taste_peg
+    fondo: true
+  IN_gust_water__nofondo:
+    stim:
+    - role: IN_gust_water
+    input: IN_gust_water
+    fondo: false
+  IN_gust_water__fondo:
+    stim:
+    - role: IN_gust_water
+    background: *id001
+    input: IN_gust_water
+    fondo: true
+  IN_hygro__nofondo:
+    stim:
+    - role: IN_hygro
+    input: IN_hygro
+    fondo: false
+  IN_hygro__fondo:
+    stim:
+    - role: IN_hygro
+    background: *id001
+    input: IN_hygro
+    fondo: true
+  IN_mech_JO__nofondo:
+    stim:
+    - role: IN_mech_JO
+    input: IN_mech_JO
+    fondo: false
+  IN_mech_JO__fondo:
+    stim:
+    - role: IN_mech_JO
+    background: *id001
+    input: IN_mech_JO
+    fondo: true
+  IN_mech_bristle__nofondo:
+    stim:
+    - role: IN_mech_bristle
+    input: IN_mech_bristle
+    fondo: false
+  IN_mech_bristle__fondo:
+    stim:
+    - role: IN_mech_bristle
+    background: *id001
+    input: IN_mech_bristle
+    fondo: true
+  IN_mech_grooming__nofondo:
+    stim:
+    - role: IN_mech_grooming
+    input: IN_mech_grooming
+    fondo: false
+  IN_mech_grooming__fondo:
+    stim:
+    - role: IN_mech_grooming
+    background: *id001
+    input: IN_mech_grooming
+    fondo: true
+  IN_mech_other__nofondo:
+    stim:
+    - role: IN_mech_other
+    input: IN_mech_other
+    fondo: false
+  IN_mech_other__fondo:
+    stim:
+    - role: IN_mech_other
+    background: *id001
+    input: IN_mech_other
+    fondo: true
+  IN_mech_tastepeg__nofondo:
+    stim:
+    - role: IN_mech_tastepeg
+    input: IN_mech_tastepeg
+    fondo: false
+  IN_mech_tastepeg__fondo:
+    stim:
+    - role: IN_mech_tastepeg
+    background: *id001
+    input: IN_mech_tastepeg
+    fondo: true
+  IN_olf_ORN__nofondo:
+    stim:
+    - role: IN_olf_ORN
+    input: IN_olf_ORN
+    fondo: false
+  IN_olf_ORN__fondo:
+    stim:
+    - role: IN_olf_ORN
+    background: *id001
+    input: IN_olf_ORN
+    fondo: true
+  IN_olf_pheromone__nofondo:
+    stim:
+    - role: IN_olf_pheromone
+    input: IN_olf_pheromone
+    fondo: false
+  IN_olf_pheromone__fondo:
+    stim:
+    - role: IN_olf_pheromone
+    background: *id001
+    input: IN_olf_pheromone
+    fondo: true
+  IN_sensasc_gust__nofondo:
+    stim:
+    - role: IN_sensasc_gust
+    input: IN_sensasc_gust
+    fondo: false
+  IN_sensasc_gust__fondo:
+    stim:
+    - role: IN_sensasc_gust
+    background: *id001
+    input: IN_sensasc_gust
+    fondo: true
+  IN_sensasc_other__nofondo:
+    stim:
+    - role: IN_sensasc_other
+    input: IN_sensasc_other
+    fondo: false
+  IN_sensasc_other__fondo:
+    stim:
+    - role: IN_sensasc_other
+    background: *id001
+    input: IN_sensasc_other
+    fondo: true
+  IN_thermo__nofondo:
+    stim:
+    - role: IN_thermo
+    input: IN_thermo
+    fondo: false
+  IN_thermo__fondo:
+    stim:
+    - role: IN_thermo
+    background: *id001
+    input: IN_thermo
+    fondo: true
+  IN_unknown_sensory__nofondo:
+    stim:
+    - role: IN_unknown_sensory
+    input: IN_unknown_sensory
+    fondo: false
+  IN_unknown_sensory__fondo:
+    stim:
+    - role: IN_unknown_sensory
+    background: *id001
+    input: IN_unknown_sensory
+    fondo: true
+  UP_AN_GNG_SAD_28__nofondo:
+    stim:
+    - role: UP_AN_GNG_SAD_28
+    input: UP_AN_GNG_SAD_28
+    fondo: false
+  UP_AN_GNG_SAD_28__fondo:
+    stim:
+    - role: UP_AN_GNG_SAD_28
+    background: *id001
+    input: UP_AN_GNG_SAD_28
+    fondo: true
+  UP_AN_multi_74__nofondo:
+    stim:
+    - role: UP_AN_multi_74
+    input: UP_AN_multi_74
+    fondo: false
+  UP_AN_multi_74__fondo:
+    stim:
+    - role: UP_AN_multi_74
+    background: *id001
+    input: UP_AN_multi_74
+    fondo: true
+  UP_AN_multi_77__nofondo:
+    stim:
+    - role: UP_AN_multi_77
+    input: UP_AN_multi_77
+    fondo: false
+  UP_AN_multi_77__fondo:
+    stim:
+    - role: UP_AN_multi_77
+    background: *id001
+    input: UP_AN_multi_77
+    fondo: true
+  UP_AN_multi_92__nofondo:
+    stim:
+    - role: UP_AN_multi_92
+    input: UP_AN_multi_92
+    fondo: false
+  UP_AN_multi_92__fondo:
+    stim:
+    - role: UP_AN_multi_92
+    background: *id001
+    input: UP_AN_multi_92
+    fondo: true
+  UP_CB0991__nofondo:
+    stim:
+    - role: UP_CB0991
+    input: UP_CB0991
+    fondo: false
+  UP_CB0991__fondo:
+    stim:
+    - role: UP_CB0991
+    background: *id001
+    input: UP_CB0991
+    fondo: true
+  UP_CB1031__nofondo:
+    stim:
+    - role: UP_CB1031
+    input: UP_CB1031
+    fondo: false
+  UP_CB1031__fondo:
+    stim:
+    - role: UP_CB1031
+    background: *id001
+    input: UP_CB1031
+    fondo: true
+  UP_CB2017__nofondo:
+    stim:
+    - role: UP_CB2017
+    input: UP_CB2017
+    fondo: false
+  UP_CB2017__fondo:
+    stim:
+    - role: UP_CB2017
+    background: *id001
+    input: UP_CB2017
+    fondo: true
+  UP_CB2468__nofondo:
+    stim:
+    - role: UP_CB2468
+    input: UP_CB2468
+    fondo: false
+  UP_CB2468__fondo:
+    stim:
+    - role: UP_CB2468
+    background: *id001
+    input: UP_CB2468
+    fondo: true
+  UP_CB3500__nofondo:
+    stim:
+    - role: UP_CB3500
+    input: UP_CB3500
+    fondo: false
+  UP_CB3500__fondo:
+    stim:
+    - role: UP_CB3500
+    background: *id001
+    input: UP_CB3500
+    fondo: true
+  UP_CB4242__nofondo:
+    stim:
+    - role: UP_CB4242
+    input: UP_CB4242
+    fondo: false
+  UP_CB4242__fondo:
+    stim:
+    - role: UP_CB4242
+    background: *id001
+    input: UP_CB4242
+    fondo: true
+  UP_CB4246__nofondo:
+    stim:
+    - role: UP_CB4246
+    input: UP_CB4246
+    fondo: false
+  UP_CB4246__fondo:
+    stim:
+    - role: UP_CB4246
+    background: *id001
+    input: UP_CB4246
+    fondo: true
+  UP_DNp68__nofondo:
+    stim:
+    - role: UP_DNp68
+    input: UP_DNp68
+    fondo: false
+  UP_DNp68__fondo:
+    stim:
+    - role: UP_DNp68
+    background: *id001
+    input: UP_DNp68
+    fondo: true
+  UP_ENS4__nofondo:
+    stim:
+    - role: UP_ENS4
+    input: UP_ENS4
+    fondo: false
+  UP_ENS4__fondo:
+    stim:
+    - role: UP_ENS4
+    background: *id001
+    input: UP_ENS4
+    fondo: true
+  UP_SMP523_SMP524__nofondo:
+    stim:
+    - role: UP_SMP523_SMP524
+    input: UP_SMP523_SMP524
+    fondo: false
+  UP_SMP523_SMP524__fondo:
+    stim:
+    - role: UP_SMP523_SMP524
+    background: *id001
+    input: UP_SMP523_SMP524
+    fondo: true
+  UP_pC1b__nofondo:
+    stim:
+    - role: UP_pC1b
+    input: UP_pC1b
+    fondo: false
+  UP_pC1b__fondo:
+    stim:
+    - role: UP_pC1b
+    background: *id001
+    input: UP_pC1b
+    fondo: true
+  UP_pC1d__nofondo:
+    stim:
+    - role: UP_pC1d
+    input: UP_pC1d
+    fondo: false
+  UP_pC1d__fondo:
+    stim:
+    - role: UP_pC1d
+    background: *id001
+    input: UP_pC1d
+    fondo: true
