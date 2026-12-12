@@ -111,6 +111,14 @@ def main():
         tgt = tgt[tgt > 0].groupby(level=0).sum().sort_values(ascending=False).head(12)
         lines += [f"## Sensori '{pat}' ({len(q)} neuroni: {q.sens_label.value_counts().head(5).to_dict()})", "",
                   "Bersagli principali (sinapsi): " + ", ".join(f"{k} {v:.0f}" for k, v in tgt.items()) + ".", ""]
+    # corrispondenze FAFB dei candidati punti d'ingresso, per simularli nel modello FAFB
+    cand = m[m.cell_type.isin(["AN27X017", "AN06A030", "AN06A027", "ANXXX139", "AN05B101_b", "AN05B096", "AN05B100", "AN09B037", "ANXXX202_b"]) |
+             (sens_mask & m.sens_label.str.contains("nutrient|aorta|digestive"))]
+    cols = ["cell_type", "sens_label", "side", "region", "fafb_cell_type", "fafb_match", "fafb_nblast_match", "neuropeptide_verified", "neurotransmitter_predicted"]
+    lines += ["## Candidati punti d'ingresso e corrispondenze FAFB", "", "| " + " | ".join(cols) + " |", "| " + " | ".join("---" for _ in cols) + " |"]
+    for r, row in cand.iterrows():
+        lines.append("| " + " | ".join(str(row.get(c, "")) for c in cols) + " |")
+    lines.append("")
     # neuroni Hugin del cordone ventrale (Oh et al. 2021): verso chi vanno?
     hv = m[(m.cell_type.str.contains("hugin", case=False) | m.neuropeptide_verified.str.contains("hugin", case=False)) &
            ~m.region.str.contains("brain|head", case=False, na=False)]
