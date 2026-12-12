@@ -247,6 +247,18 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Conclusione.** I segnali di nutrienti arrivano ai produttori soprattutto per via ormonale (glucosio, AKH, peptidi intestinali agiscono direttamente sulle cellule). Le vie nervose individuate sono quattro, tutte presenti nel modello FAFB: sensori del tratto digerente anteriore verso DMS e DH44; neuroni dell'aorta (CB0991) verso le IPC; ascendenti verso Hugin e verso le LNC dell'sNPF. Lo zucchero sul labello non è fra queste. Per i dati dei pazienti la conseguenza è pratica: il glucosio può entrare nel modello come azione diretta sulle cellule che lo sentono (DH44, IPC) e come attività dei sensori dell'esofago durante il pasto, invece di una "fame" generica.
 - **Limiti.** Le corrispondenze BANC → FAFB degli ascendenti sono ambigue (un tipo BANC corrisponde a 4-5 tipi FAFB). L'influenza a più passaggi è strutturale, non dinamica. Funzione degli ascendenti verso CRZ sconosciuta.
 
+### X1m · 2026-12-12 · X1 con lo stimolo morbido: quanto può spostare la curva il guadagno dei GRN?
+- **Domanda.** X1 regge con lo stimolo morbido calibrato (C1)? Quanto margine di spostamento dà la neuromodulazione dei GRN, in vista di M1 v0?
+- **Metodo.** Come X1 (`configs/x1m_morbido.yaml`, stessi bracci, regole e semi), con 0,25 mV per evento; zucchero a 65 e 100 Hz di GRN (λ 3.148,5 e 4.723,8), amaro a 0, 50 e 100 Hz di GRN (λ 0, 2.598,8, 4.715); 30 trial, 90 job.
+- **Risultato** (MN9, Hz; Δ fra h = 1 e h = 0).
+  - B, via rete: Δ fra −0,2 e +0,6 ovunque (n.s.). Come in X1, la rete non porta la fame al PER.
+  - C, neuromodulazione: zucchero 65 Hz da 37,8 a 54,6 (Δ +16,8), saturo da h = 0,5; zucchero 100 Hz Δ +9,7. Miscele più sensibili che in X1: 65 + 50 Hz da 6,6 a 43,6 (Δ +37,0); 65 + 100 Hz da 0,0 a 25,9.
+  - D: con zucchero solo agisce solo la componente zucchero (+13,9 a 65 Hz; amaro +1,7 n.s.). Nella miscela 65 + 100 Hz le due componenti da sole danno +3,5 e +1,8 ma insieme +25,9: con lo stimolo morbido si **sinergizzano** (in X1 standard si sommavano).
+  - D, w_syn ±20%: Δ +26,5 (−20%), +16,8 (nominale), +7,0 (+20%). La direzione è stabile, l'ampiezza no.
+  - **Margine di spostamento.** Letto sulla curva B0m, il guadagno massimo dei GRN zucchero (gmax 0,5, cioè ×1,5 sulle uscite) equivale a portare i GRN da 65 a circa 87 Hz e da 100 a circa 132 Hz: circa ×1,33 sulla frequenza dei GRN.
+- **Conclusione.** Le conclusioni di X1 reggono con lo stimolo morbido. La neuromodulazione dei GRN sposta la curva di un fattore circa 1,3 in frequenza; se basti per lo spostamento di 4,6× in concentrazione di Inagaki dipende dalla curva concentrazione → frequenza dei GRN, che M1 v0 deve introdurre. Con stimoli inibibili le due vie di Inagaki interagiscono nelle miscele, quindi vanno calibrate insieme sulle miscele, non solo separatamente.
+- **Prova.** commit 43413cf; run [49022463389](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49022463389); `benchmarks/x1m_report.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -260,6 +272,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 8. Lo stimolo morbido è calibrato: a 0,25-0,5 mV per evento gli effetti dell'inibizione sui GRN non dipendono più dal peso scelto. Con esso compare anche un freno GABA endogeno sui GRN zucchero, invisibile con lo stimolo standard (C1).
 9. Nel connettoma i produttori di peptide possono essere accesi dalla rete: soprattutto da neuroni ascendenti dal corpo, dalla faringe e da sensori interni, mai dal gusto dello zucchero sul labello (E10). Corregge la conclusione generale del passo 0.
 10. Le vie nervose verso i produttori che la letteratura lega ai nutrienti esistono nel modello FAFB e funzionano: esofago → DMS e DH44, neuroni dell'aorta → IPC, ascendenti → Hugin e LNC dell'sNPF (E11). Con lo stimolo morbido la curva base del PER si sposta di circa 11 Hz verso destra (B0m).
+11. Le conclusioni di X1 reggono con lo stimolo morbido; il guadagno massimo dei GRN zucchero sposta la curva di circa ×1,3 in frequenza, e nelle miscele le vie zucchero e amaro si sinergizzano (X1m).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -283,10 +296,15 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 | 2026-12-09 | Effetti riportati come differenza dal controllo, a 50 e 100 Hz, 30 trial | E3 |
 | 2026-12-10 | Motore GPU in PyTorch accanto a quello NumPy, stessa interfaccia | Scelta di Simone; E6 |
 | 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
+| 2026-12-12 | Integrare gli zuccheri con un bagno interno con bersagli (strategia S2) | Scelta di Simone; documento "M1 · Strategia S2" |
+| 2026-12-12 | Primo uso del bagno: clamp classici a gradini (basale, iperinsulinemico euglicemico, iperglicemico a 6 gradini con sensibilità al glucosio delle DILP scelta); rampa rimandata | Scelta di Simone: gli stati stazionari si adattano al test PER di 1 s |
 | 2026-12-12 | Stimolo morbido di riferimento: 0,25 mV per evento, λ dalla curva di `benchmarks/calib/transfer.csv` | C1, regola fissata prima |
 
 ## 7. Prossimi passi
-0. Rifare X1 con lo stimolo morbido a 0,25 mV e punto di lavoro a 65 Hz di GRN (C1, B0m).
+0. ~~Rifare X1 con lo stimolo morbido~~ fatto (X1m).
+0a. M1 v0: via dopamina sui GRN zucchero calibrata sullo spostamento di S50 a 6 h (Inagaki 2014), con curva concentrazione → frequenza dei GRN.
+0c. M1 v1: via AKH → sNPF → GABA6 calibrata su B50 a 24 h, verificata sulle miscele.
+0d. M2: clamp a gradini (basale, iperinsulinemico euglicemico, iperglicemico a 6 gradini).
 0b. Modulo M1 con due ingressi del glucosio coerenti con E11: azione diretta su DH44 e IPC (sensori di glucosio) e attività dei sensori dell'esofago durante il pasto.
 1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
 1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
