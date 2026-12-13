@@ -1,10 +1,10 @@
-# Esperimento 1 (X1): la fame cambia il PER nel modello? Per quale via?  Disegno: docs/esperimento_1.md
+# Experiment 1 (X1): does hunger change the PER in the model? Through which pathway?  Design: docs/esperimento_1.md
 name: x1_hunger
 report: report_x1
-t_run: 1200          # 200 ms di solo stato + 1000 ms di stimolo
+t_run: 1200          # 200 ms of state only + 1000 ms of stimulus
 seeds: 30
 batch: 10
-rates: [50, 100]     # zucchero, Hz
+rates: [50, 100]     # sugar, Hz
 readout:
   roles: [PER_output_MN9]
   p_thresh_hz: 20
@@ -14,13 +14,13 @@ defaults:
   t_pre: 200
   w_scale: 1.0
 arms:
-  A_controllo:                                   # nessuno stato; miscela inclusa
+  A_controllo:                                   # no state; mixture included
     bitter_levels: [0, 50, 100]
-  B_rete:                                        # la fame passa solo dalle sinapsi dei sensori di sazieta'
+  B_rete:                                        # hunger acts only through the synapses of the satiety sensors
     layers: [B_h]
     hunger_levels: [0, 0.25, 0.5, 0.75, 1]
     bitter_levels: [0, 50, 100]
-  C_neuromod:                                    # guadagno dei GRN zucchero (su) e amaro (giu')
+  C_neuromod:                                    # gain of sweet GRNs (up) and bitter GRNs (down)
     layers: [H]
     hunger_levels: [0, 0.25, 0.5, 0.75, 1]
     bitter_levels: [0, 50, 100]

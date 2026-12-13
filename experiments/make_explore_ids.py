@@ -1,6 +1,6 @@
-"""Scrive ids/fafb783_explore.csv: gruppi di produttori di peptide, gruppi sensoriali di ingresso
-e presinaptici principali dei produttori (annotazioni FlyWire, Schlegel et al. 2024), solo neuroni
-presenti nel modello di Shiu (Completeness_783.csv).
+"""Writes ids/fafb783_explore.csv: peptide-producer groups, sensory input groups
+and the producers' main presynaptic partners (FlyWire annotations, Schlegel et al. 2024), only neurons
+present in Shiu's model (Completeness_783.csv).
 
     python experiments/make_explore_ids.py --ann ann.tsv
 """
@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 SRC = "FlyWire annotations (Schlegel et al. 2024)"
 
-# presinaptici eccitatori piu' forti dei produttori (benchmarks/explore/inputs.md)
+# strongest excitatory presynaptic partners of the producers (benchmarks/explore/inputs.md)
 UPSTREAM = ["CB4242", "CB4246", "SMP523,SMP524", "CB3500", "CB2468", "ENS4", "CB0991", "pC1d", "CB1031",
             "pC1b", "CB2017", "AN_multi_74", "AN_multi_77", "AN_GNG_SAD_28", "AN_multi_92", "DNp68"]
 
@@ -64,13 +64,13 @@ def main():
     add("IN_thermo", s[s.cell_class == "thermosensory"], "thermosensory")
     add("IN_unknown_sensory", s[s.cell_class == "unknown_sensory"], "unknown_sensory")
     sa = a[a.super_class == "sensory_ascending"]
-    add("IN_sensasc_gust", sa[sa.cell_class == "gustatory"], "sensory_ascending/gustatory (gambe)")
-    add("IN_sensasc_other", sa[sa.cell_class != "gustatory"], "sensory_ascending/altro")
-    add("IN_ascending_all", a[a.super_class == "ascending"], "ascending (tutti gli AN)")
+    add("IN_sensasc_gust", sa[sa.cell_class == "gustatory"], "sensory_ascending/gustatory (legs)")
+    add("IN_sensasc_other", sa[sa.cell_class != "gustatory"], "sensory_ascending/other")
+    add("IN_ascending_all", a[a.super_class == "ascending"], "ascending (all ANs)")
     for t in UPSTREAM:
         d = a[a.cell_type == t]
         if len(d):
-            add(f"UP_{safe(t)}", d, f"cell_type={t}, presinaptico principale di produttori")
+            add(f"UP_{safe(t)}", d, f"cell_type={t}, main presynaptic partner of producers")
     df = pd.DataFrame(rows)
     df.to_csv(ROOT / "ids" / "fafb783_explore.csv", index=False)
     print(df.groupby("role").size().to_string())

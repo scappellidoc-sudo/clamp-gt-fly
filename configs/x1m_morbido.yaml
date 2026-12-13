@@ -1,12 +1,12 @@
-# X1m: X1 ripetuto con lo stimolo morbido calibrato (0,25 mV, C1). Disegno: docs/esperimento_1.md
-# Zucchero: GRN a 65 e 100 Hz di uscita (lambda 3148.5 e 4723.8 Hz). Amaro: GRN a 50 e 100 Hz (lambda 2598.8 e 4715.0 Hz).
-# Le etichette _b nei nomi delle varianti sono le lambda, non le frequenze dei GRN. Punto di lavoro da B0m.
+# X1m: X1 repeated with the calibrated soft stimulus (0.25 mV, C1). Design: docs/esperimento_1.md
+# Sugar: GRNs at 65 and 100 Hz output (lambda 3148.5 and 4723.8 Hz). Bitter: GRNs at 50 and 100 Hz (lambda 2598.8 and 4715.0 Hz).
+# The _b labels in the variant names are the lambdas, not the GRN rates. Operating point from B0m.
 name: x1m_morbido
 report: report_x1
-t_run: 1200          # 200 ms di solo stato + 1000 ms di stimolo
+t_run: 1200          # 200 ms of state only + 1000 ms of stimulus
 seeds: 30
 batch: 10
-rates: [3148.5, 4723.8]     # lambda dello zucchero = GRN a 65 e 100 Hz
+rates: [3148.5, 4723.8]     # sugar lambda = GRNs at 65 and 100 Hz
 readout:
   roles: [PER_output_MN9]
   p_thresh_hz: 20
@@ -18,13 +18,13 @@ defaults:
   stim_weight_mv: 0.25
   bitter_weight_mv: 0.25
 arms:
-  A_controllo:                                   # nessuno stato; miscela inclusa
+  A_controllo:                                   # no state; mixture included
     bitter_levels: [0, 2598.8, 4715.0]
-  B_rete:                                        # la fame passa solo dalle sinapsi dei sensori di sazieta'
+  B_rete:                                        # hunger acts only through the synapses of the satiety sensors
     layers: [B_h]
     hunger_levels: [0, 0.25, 0.5, 0.75, 1]
     bitter_levels: [0, 2598.8, 4715.0]
-  C_neuromod:                                    # guadagno dei GRN zucchero (su) e amaro (giu')
+  C_neuromod:                                    # gain of sweet GRNs (up) and bitter GRNs (down)
     layers: [H]
     hunger_levels: [0, 0.25, 0.5, 0.75, 1]
     bitter_levels: [0, 2598.8, 4715.0]
