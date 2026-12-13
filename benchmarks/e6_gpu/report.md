@@ -1,4 +1,4 @@
-# E6 su Tesla T4
+# E6 on Tesla T4
 
 ```
 {
@@ -31,7 +31,7 @@
 }
 ```
 
-| Ingresso | Neurone | NumPy (T0) | GPU | p (Welch) |
+| Input | Neurone | NumPy (T0) | GPU | p (Welch) |
 | --- | --- | --- | --- | --- |
 | 0 Hz | MN9_L | 0.0 ± 0.0 | 0.0 ± 0.0 | nan |
 | 0 Hz | MN9_R | 0.0 ± 0.0 | 0.0 ± 0.0 | nan |

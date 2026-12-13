@@ -1,10 +1,10 @@
-# x1m_morbido: rapporto
+# x1m_morbido: report
 
-30 trial per condizione. Lettura primaria: media di MN9 sinistro e destro per trial (Hz), sui 1000 ms di stimolo, dopo 200 ms di solo stato. Cella: media ± sd; Δ = differenza da h = 0 dello stesso braccio, con p di Welch.
+30 trials per condition. Primary readout: mean of left and right MN9 per trial (Hz), over the 1000 ms of stimulus, after 200 ms of state only. Cell: mean ± sd; Δ = difference from h = 0 of the same arm, with Welch p.
 
-## Zucchero 3148.5 Hz, amaro 0 Hz
+## Sugar 3148.5 Hz, bitter 0 Hz
 
-| Braccio | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
+| Arm | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A_controllo | 39.1 ± 4.1 |  |  |  |  | | |
 | B_rete | 38.8 ± 4.7 | 37.8 ± 3.7 | 37.3 ± 4.7 | 38.2 ± 3.9 | 39.0 ± 4.3 | 0.2 | 0.840 |
@@ -14,17 +14,17 @@
 | D_w080 | 2.4 ± 1.2 |  |  |  | 28.9 ± 4.8 | 26.5 | 0.000 |
 | D_w120 | 50.2 ± 4.3 |  |  |  | 57.2 ± 4.1 | 7.0 | 0.000 |
 
-## Zucchero 3148.5 Hz, amaro 2598.8 Hz
+## Sugar 3148.5 Hz, bitter 2598.8 Hz
 
-| Braccio | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
+| Arm | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A_controllo | 5.9 ± 2.5 |  |  |  |  | | |
 | B_rete | 6.1 ± 2.4 | 6.5 ± 2.3 | 6.9 ± 3.4 | 6.9 ± 2.5 | 6.1 ± 2.4 | 0.0 | 0.957 |
 | C_neuromod | 6.6 ± 2.4 | 19.7 ± 4.0 | 38.6 ± 4.2 | 41.5 ± 2.6 | 43.6 ± 2.8 | 37.0 | 0.000 |
 
-## Zucchero 3148.5 Hz, amaro 4715 Hz
+## Sugar 3148.5 Hz, bitter 4715 Hz
 
-| Braccio | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
+| Arm | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A_controllo | 0.0 ± 0.0 |  |  |  |  | | |
 | B_rete | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 |  |
@@ -32,9 +32,9 @@
 | D_solo_zucchero | 0.0 ± 0.0 |  |  |  | 3.5 ± 1.3 | 3.5 | 0.000 |
 | D_solo_amaro | 0.0 ± 0.0 |  |  |  | 1.8 ± 1.1 | 1.8 | 0.000 |
 
-## Zucchero 4723.8 Hz, amaro 0 Hz
+## Sugar 4723.8 Hz, bitter 0 Hz
 
-| Braccio | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
+| Arm | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A_controllo | 58.7 ± 3.5 |  |  |  |  | | |
 | B_rete | 58.9 ± 2.5 | 59.3 ± 3.2 | 60.1 ± 3.2 | 59.8 ± 4.2 | 59.1 ± 3.5 | 0.2 | 0.802 |
@@ -44,17 +44,17 @@
 | D_w080 | 32.1 ± 4.8 |  |  |  | 63.0 ± 3.7 | 30.8 | 0.000 |
 | D_w120 | 64.4 ± 4.1 |  |  |  | 71.8 ± 4.1 | 7.4 | 0.000 |
 
-## Zucchero 4723.8 Hz, amaro 2598.8 Hz
+## Sugar 4723.8 Hz, bitter 2598.8 Hz
 
-| Braccio | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
+| Arm | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A_controllo | 41.9 ± 3.3 |  |  |  |  | | |
 | B_rete | 42.5 ± 4.4 | 42.9 ± 3.2 | 43.0 ± 4.2 | 43.5 ± 4.0 | 43.1 ± 3.2 | 0.6 | 0.571 |
 | C_neuromod | 43.6 ± 3.5 | 48.0 ± 3.3 | 53.6 ± 3.9 | 55.0 ± 3.5 | 56.7 ± 2.8 | 13.1 | 0.000 |
 
-## Zucchero 4723.8 Hz, amaro 4715 Hz
+## Sugar 4723.8 Hz, bitter 4715 Hz
 
-| Braccio | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
+| Arm | h = 0 | h = 0.25 | h = 0.5 | h = 0.75 | h = 1 | Δ(h=1) | p |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | A_controllo | 6.7 ± 2.3 |  |  |  |  | | |
 | B_rete | 5.8 ± 1.6 | 5.4 ± 2.0 | 5.8 ± 2.1 | 5.6 ± 1.9 | 5.6 ± 2.0 | -0.2 | 0.704 |
@@ -62,9 +62,9 @@
 | D_solo_zucchero | 5.6 ± 1.9 |  |  |  | 29.2 ± 3.6 | 23.6 | 0.000 |
 | D_solo_amaro | 5.2 ± 1.7 |  |  |  | 32.6 ± 4.3 | 27.4 | 0.000 |
 
-## Neuroni che cambiano di più con la fame (zucchero 3148.5, senza amaro, h 0 → 1)
+## Neurons that change most with hunger (sugar 3148.5, no bitter, h 0 → 1)
 
-**B_rete**: 44 neuroni cambiano di più di 1 Hz. I primi 10 (root id: Hz a h=0 → h=1):
+**B_rete**: 44 neurons change by more than 1 Hz. Top 10 (root id: Hz at h=0 → h=1):
 
 - 720575940611254681: 42.7 → 0.0
 - 720575940628199802: 41.5 → 0.0
@@ -77,7 +77,7 @@
 - 720575940610895474: 40.6 → 0.0
 - 720575940619845552: 40.6 → 0.0
 
-**C_neuromod**: 337 neuroni cambiano di più di 1 Hz. I primi 10 (root id: Hz a h=0 → h=1):
+**C_neuromod**: 337 neurons change by more than 1 Hz. Top 10 (root id: Hz at h=0 → h=1):
 
 - 720575940618165019: 0.0 → 86.0
 - 720575940630868793: 0.0 → 83.6
@@ -90,4 +90,4 @@
 - 720575940625874992: 0.0 → 49.4
 - 720575940610054980: 0.0 → 49.2
 
-Tempo totale di calcolo: 2.3 ore-job.
+Total compute time: 2.3 job-hours.

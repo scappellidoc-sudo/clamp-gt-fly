@@ -1,10 +1,10 @@
-# E10: la rete può accendere i produttori di peptide?
+# E10: can the network switch on the peptide producers?
 
-20 prove per condizione, finestra di 500 ms dopo 200 ms di assestamento. Ogni gruppo di ingresso è attivato bilateralmente a 100 Hz (stimolo standard). Cella: frequenza media del gruppo di produttori (Hz).
+20 trials per condition, window of 500 ms after 200 ms of settling. Each input group is driven bilaterally at 100 Hz (standard stimulus). Cell: mean rate of the producer group (Hz).
 
-## Senza attività di fondo
+## Without background activity
 
-| Ingresso | CAPA | CRZ | DH31 | DH44 | DMS | Hugin_RG | IPC | ITP | NPFL1_I | lNSC_unknown | mNSC_unknown |
+| Input | CAPA | CRZ | DH31 | DH44 | DMS | Hugin_RG | IPC | ITP | NPFL1_I | lNSC_unknown | mNSC_unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IN_ascending_all | 0 | **12.33** | 0 | **0.07** | 0 | **21.35** | 0 | 0 | **16.05** | **2.86** | 0 |
 | IN_gust_bitter | 0 | 0 | 0 | 0 | **0.07** | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,15 +46,15 @@
 | UP_pC1b | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **8.65** | 0 | 0 |
 | UP_pC1d | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **10.15** | 0 | 0 |
 
-Combinazioni ingresso → produttori con attività > 0: 37.
+Input → producer combinations with activity > 0: 37.
 
-## Con attività di fondo
+## With background activity
 
-Frequenza dei produttori con il solo fondo: CAPA 0.00 Hz, CRZ 6.88 Hz, DH31 0.15 Hz, DH44 14.82 Hz, DMS 4.18 Hz, Hugin_RG 14.30 Hz, IPC 5.34 Hz, ITP 4.03 Hz, NPFL1_I 33.80 Hz, lNSC_unknown 3.71 Hz, mNSC_unknown 4.10 Hz.
+Producer rates with background only: CAPA 0.00 Hz, CRZ 6.88 Hz, DH31 0.15 Hz, DH44 14.82 Hz, DMS 4.18 Hz, Hugin_RG 14.30 Hz, IPC 5.34 Hz, ITP 4.03 Hz, NPFL1_I 33.80 Hz, lNSC_unknown 3.71 Hz, mNSC_unknown 4.10 Hz.
 
-Cella: Δ dal solo fondo in Hz; in grassetto se |Δ| ≥ 1 Hz e p × 429 < 0,05 (Bonferroni).
+Cell: Δ from background only in Hz; bold if |Δ| ≥ 1 Hz and p × 429 < 0.05 (Bonferroni).
 
-| Ingresso | CAPA | CRZ | DH31 | DH44 | DMS | Hugin_RG | IPC | ITP | NPFL1_I | lNSC_unknown | mNSC_unknown |
+| Input | CAPA | CRZ | DH31 | DH44 | DMS | Hugin_RG | IPC | ITP | NPFL1_I | lNSC_unknown | mNSC_unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IN_ascending_all | +0.00 | **+14.05** | -0.15 | **+7.65** | **-3.33** | **+27.30** | **-5.22** | -0.43 | **+11.40** | **+17.98** | **-1.92** |
 | IN_gust_bitter | +0.00 | +1.62 | -0.03 | **-3.83** | **+10.43** | +0.80 | -0.52 | +0.05 | -0.80 | +0.06 | +0.11 |
@@ -96,7 +96,7 @@ Cella: Δ dal solo fondo in Hz; in grassetto se |Δ| ≥ 1 Hz e p × 429 < 0,05 
 | UP_pC1b | +0.00 | +1.30 | +0.00 | +0.53 | +0.07 | -0.80 | +0.08 | +0.20 | **+17.85** | -0.12 | +0.20 |
 | UP_pC1d | +0.00 | +1.32 | +0.00 | -1.05 | -0.33 | +1.62 | -0.03 | -0.08 | **+17.90** | +0.04 | +0.18 |
 
-Effetti che passano il criterio: 53.
+Effects that pass the criterion: 53.
 - IN_ascending_all → CRZ: +14.05 Hz (p = 2.6e-27)
 - IN_ascending_all → DH44: +7.65 Hz (p = 3.1e-11)
 - IN_ascending_all → DMS: -3.33 Hz (p = 3.5e-13)
