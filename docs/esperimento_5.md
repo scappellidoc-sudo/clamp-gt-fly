@@ -46,6 +46,9 @@ Unità: multipli del basale (basale = mosca nutrita, G = DILP = AKH = 1).
 ## Simulazione
 Una sola tabella di riferimento: curva del PER (GRN zucchero 25-150 Hz, stimolo morbido, 30 prove) per g_s = −0,9; −0,75; −0,5; −0,25; 0; 0,5; 1 (56 job). Ogni condizione si legge poi per interpolazione su g_s (S50, MN9 a 65 Hz), e si verificano con simulazioni dirette due punti (euglicemico DILP 4; iperglicemico G 3).
 
+## E il trealosio?
+Nei clamp a stato stazionario il trealosio è in equilibrio con G (dT/dt = 0, quindi T = G · k_GT / k_TG, con k_TG che cresce con AKH): segue G e non ha una via propria verso i neuroni (nessun recettore neuronale noto; ipotesi H-energia spenta, attiva solo sotto soglia). Per questo non compare come manopola. Lo si riporta comunque per ogni condizione (T calcolato), e si aggiunge una condizione nulla esplicita: **trealosio clampato** (T = 2 o 0,5 con G = 1), per cui entrambe le ipotesi prevedono PER invariato (previsione P3 del documento S2). Se un giorno servirà distinguerlo, servirà la via gliale.
+
 ## Cosa non sappiamo (dichiarato ora)
 - Il lato "più sazio del nutrito" (g_s < 0) non è calibrato da nessun dato: Inagaki copre solo il digiuno. La pendenza è estesa per simmetria; come variante si usa metà pendenza.
 - I valori di digiuno (DILP 0,25, AKH 4) sono ipotesi, non misure.
