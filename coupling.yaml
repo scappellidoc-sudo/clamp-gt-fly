@@ -6,7 +6,9 @@
 # `assumption` and must be swept, not trusted.
 #
 # Layers (protocol v0.3): B sensors, C IPC hypothesis, D trehalose energy via glia.
-# Layer H (hunger modulation of taste, Traguardo 1) is not written yet.
+# Layers H and B_h below hold the rules of experiment X1 (generic hunger h as a controlled
+# variable). The live clamp app (app/clamp_live, model M3) does not read this file: its state
+# rules are in app/clamp_live/index.html (see docs/QUADERNO.md, entries L2 and M3).
 
 rules:
   - name: DH44_glucose_sensor
@@ -51,9 +53,9 @@ rules:
       - {var: G, K: 7.5, n: 2, w: 1.0}
     evidence: "Adult IPC glucose sensing via KATP (reviews by Nassel). K = adult glucose band 5-10 mM (assumption)."
 
-  # ---- Esperimento 1 (X1): fame come variabile controllata, h = levels["hunger"] in [0, 1],
-  # satiety = 1 - h. Nessun parametro qui e' un fit: le soglie e i guadagni sono ipotesi
-  # da variare, la direzione e l'ordine degli effetti vengono dalla letteratura.
+  # ---- Experiment 1 (X1): hunger as a controlled variable, h = levels["hunger"] in [0, 1],
+  # satiety = 1 - h. No parameter here is a fit: thresholds and gains are hypotheses
+  # to be varied; the direction and order of the effects come from the literature.
 
   - name: X1_sweet_GRN_gain
     layer: H
@@ -62,7 +64,7 @@ rules:
     gmax: 0.5
     inputs:
       - {var: hunger, K: 0.3, n: 4, w: 1.0}
-    evidence: "Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): il digiuno aumenta la sensibilita' dei GRN zucchero gia' nelle prime ore, via neuroni dNPF -> dopamina -> recettore DopEcR sui GRN zucchero (Gr5a); [corretto l'11/12: non sNPF]; Marella et al. 2012 (doi:10.1016/j.neuron.2011.12.032): la dopamina aumenta il PER allo zucchero. gmax e K: assumption."
+    evidence: "Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032): starvation increases the sensitivity of the sugar GRNs already within the first hours, via dNPF neurons -> dopamine -> DopEcR receptor on the sugar GRNs (Gr5a); [corrected on 11/12: not sNPF]; Marella et al. 2012 (doi:10.1016/j.neuron.2011.12.032): dopamine increases the PER to sugar. gmax and K: assumption."
 
   - name: X1_bitter_GRN_gain
     layer: H
@@ -71,7 +73,7 @@ rules:
     gmax: -0.5
     inputs:
       - {var: hunger, K: 0.7, n: 4, w: 1.0}
-    evidence: "Inagaki et al. 2014: il digiuno riduce la sensibilita' all'amaro solo dopo circa 24 ore, via AKH (corpora cardiaca) -> sNPF dalle cellule neurosecretorie laterali -> sNPFR su neuroni GABAergici -> inibizione dei GRN amaro (indiretta: sNPFR non agisce sui GRN amaro stessi) [corretto l'11/12: non tachichinina]. Qui l'effetto e' semplificato come guadagno ridotto dei GRN amaro. gmax e K: assumption."
+    evidence: "Inagaki et al. 2014: starvation reduces bitter sensitivity only after about 24 hours, via AKH (corpora cardiaca) -> sNPF from the lateral neurosecretory cells -> sNPFR on GABAergic neurons -> inhibition of the bitter GRNs (indirect: sNPFR does not act on the bitter GRNs themselves) [corrected on 11/12: not tachykinin]. Here the effect is simplified as a reduced gain of the bitter GRNs. gmax and K: assumption."
 
   - name: X1_satiety_sensors
     layer: B_h
@@ -80,4 +82,4 @@ rules:
     rmax_hz: 50
     inputs:
       - {var: satiety, K: 0.5, n: 2, w: 1.0}
-    evidence: "Sensori di nutrienti attivi con la sazieta': Hugin (glucosio, Oh et al. 2019), DH44 (Dus et al. 2015), CN (Oh et al. 2019), IPC (rilascio di DILP col cibo). Agiscono qui solo con le loro sinapsi chimiche. rmax e K: assumption."
+    evidence: "Nutrient sensors active with satiety: Hugin (glucose, Oh et al. 2019), DH44 (Dus et al. 2015), CN (Oh et al. 2019), IPC (DILP release with food). Here they act only through their chemical synapses. rmax and K: assumption."
