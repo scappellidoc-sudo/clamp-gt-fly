@@ -312,7 +312,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
   - La fame compensa la dieta: con g = 1, S50 = 39,6 / 46,3 / 54,2 / 59,2 per dv 1-4, sempre sotto il controllo nutrito; con g = −0,5 il PER resta spento fino a 100 Hz.
   - H-energia: w × 0,9 → S50 79,1 Hz; w × 0,8 → 105,6 Hz.
 - **Previsioni.** P1 (spostamento graduale con dv): **confermata**. P2 (g = 1 compensa dv = 2): **confermata**, anzi sovracompensa (46,3 contro 63,1). P3 (w × 0,9 conta più di dv = 1): **confermata di poco** (79,1 contro 73,3). P4: limite già noto, riportato.
-- **Calibrazione con L2.** Il calcio dei GRN di May 2019 (0,79 a 3 giorni, 0,69 a 7) corrisponde a dv ≈ 1,7 e ≈ 2,6 mV. Con la dieta di 7 giorni la mosca affamata (g ≈ 0,9) ha S50 ≈ 50 Hz, ancora più sensibile della nutrita a dieta normale: nei dati di May invece le mosche affamate a dieta zuccherina sono meno sensibili dei controlli affamati, come nel modello (S50 ≈ 50 contro ≈ 31 Hz con g ≈ 0,9 e dv 0).
+- **Calibrazione con L2.** Il calcio dei GRN di May 2019 (0,79 a 3 giorni, 0,69 a 7) corrisponde a dv ≈ 1,7 e ≈ 2,6 mV. Con 7 giorni di dieta (dv ≈ 2,6 mV) e fame (g ≈ 0,9) S50 ≈ 50 Hz, contro ≈ 31 Hz della mosca affamata a dieta normale: il deficit resta anche da affamate, come in May 2019 (Fig. 1C).
 - **Prova.** run [49113025619](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49113025619); `benchmarks/m2b_report.md`, `benchmarks/m2b_summary.csv`.
 
 ## 4. Cosa è dimostrato e cosa no
