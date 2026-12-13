@@ -1,0 +1,423 @@
+# M2b: stato cronico (soglia dei GRN zucchero) e H-energia (docs/esperimento_6.md).
+# Generato da experiments/make_m2b_config.py: non modificare a mano.
+name: m2b_cronico
+report: report_m2b
+t_run: 1200
+seeds: 30
+batch: 10
+rates:
+- 3148.5
+readout:
+  roles:
+  - PER_output_MN9
+  - role: GRN_sugar_annot
+    side: left
+  p_thresh_hz: 20
+defaults:
+  stim:
+  - role: GRN_sugar_annot
+    side: left
+  bitter:
+  - role: GRN_bitter_annot
+    side: left
+  t_pre: 200
+  w_scale: 1.0
+  stim_weight_mv: 0.25
+  bitter_weight_mv: 0.25
+variants:
+  dv1_gm0p5:
+    rates: &id002
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target: &id003
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    bitter_grn: 0
+    g: -0.5
+    dv: 1
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_1
+      layer: M2b
+      roles: &id001
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+      mode: threshold
+      dv_max_mv: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_-0.5
+      layer: M1
+      mode: gain
+      gmax: -0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv1_gp0:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 0
+    dv: 1
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_1
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+  dv1_gp1:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 1
+    dv: 1
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_1
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv2_gm0p5:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: -0.5
+    dv: 2
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_2
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 2.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_-0.5
+      layer: M1
+      mode: gain
+      gmax: -0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv2_gp0:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 0
+    dv: 2
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_2
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 2.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+  dv2_gp1:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 1
+    dv: 2
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_2
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 2.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv3_gm0p5:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: -0.5
+    dv: 3
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_3
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_-0.5
+      layer: M1
+      mode: gain
+      gmax: -0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv3_gp0:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 0
+    dv: 3
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_3
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+  dv3_gp1:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 1
+    dv: 3
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_3
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 3.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv4_gm0p5:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: -0.5
+    dv: 4
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_4
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 4.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_-0.5
+      layer: M1
+      mode: gain
+      gmax: -0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  dv4_gp0:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 0
+    dv: 4
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_4
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 4.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+  dv4_gp1:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 1
+    dv: 4
+    w: 1.0
+    hunger: 1.0
+    inline_rules:
+    - name: M2b_OGT_threshold_4
+      layer: M2b
+      roles: *id001
+      mode: threshold
+      dv_max_mv: 4.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: 'May et al. 2019 (doi:10.1016/j.celrep.2019.04.027): la dieta zuccherina
+        riduce la risposta dei GRN zucchero via OGT. Soglia: assumption.'
+    - name: M2b_sweet_GRN_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles: *id001
+  w0p9:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 0
+    dv: 0
+    w: 0.9
+    w_scale: 0.9
+  w0p8:
+    rates: *id002
+    target: *id003
+    part: v0
+    bitter_grn: 0
+    g: 0
+    dv: 0
+    w: 0.8
+    w_scale: 0.8
