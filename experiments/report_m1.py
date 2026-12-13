@@ -1,9 +1,9 @@
-"""Rapporto di M1 v0 e v1 (docs/esperimento_4.md).
+"""Report of M1 v0 and v1 (docs/esperimento_4.md).
 
-Per prova: MN9 = media dei due lati; GRN = media dei GRN sinistri stimolati (zucchero, amaro); finestra di 1000 ms
-dopo 200 ms. v0: S50 = frequenza dei GRN zucchero a cui MN9 raggiunge meta' del massimo del controllo (g = 0),
-per interpolazione lineare; spostamento = S50(0) / S50(g). v1: B50 = frequenza dei GRN amaro (obiettivo) a cui MN9
-scende a meta' del suo valore senza amaro, per lo stesso g; spostamento = B50(g) / B50(0).
+Per trial: MN9 = mean of the two sides; GRN = mean of the stimulated left GRNs (sweet, bitter); 1000 ms window
+after 200 ms. v0: S50 = sweet GRN rate at which MN9 reaches half the maximum of the control (g = 0),
+by linear interpolation; shift = S50(0) / S50(g). v1: B50 = (target) bitter GRN rate at which MN9
+drops to half its value without bitter, for the same g; shift = B50(g) / B50(0).
 """
 from __future__ import annotations
 
@@ -53,13 +53,13 @@ def report(cfg, inp: Path, out: Path):
         agg["bit"] = ("bitter", "mean")
     s = p.groupby(["part", "g", "sgrn", "bgrn"]).agg(**agg).reset_index()
     s.to_csv(out / "summary.csv", index=False)
-    L = ["# M1 v0 e v1: calibrazione delle vie di Inagaki (stimolo morbido 0,25 mV)", "",
-         "30 prove per punto; MN9 media dei due lati (Hz, media ± sd); GRN = frequenza misurata dei GRN sinistri.", ""]
+    L = ["# M1 v0 and v1: calibration of the Inagaki pathways (soft stimulus 0.25 mV)", "",
+         "30 trials per point; MN9 mean of the two sides (Hz, mean ± sd); GRN = measured rate of the left GRNs.", ""]
     v0 = s[s.part == "v0"]
     if len(v0):
         gs = sorted(v0.g.unique())
-        L += ["## v0 · guadagno dei GRN zucchero (via dopamina)", "",
-              "| GRN zucchero (Hz) | " + " | ".join(f"g = {g:g}" for g in gs) + " |", "| --- |" + " --- |" * len(gs)]
+        L += ["## v0 · sweet GRN gain (dopamine pathway)", "",
+              "| Sweet GRNs (Hz) | " + " | ".join(f"g = {g:g}" for g in gs) + " |", "| --- |" + " --- |" * len(gs)]
         for r in sorted(v0.sgrn.unique()):
             cells = []
             for g in gs:
@@ -69,8 +69,8 @@ def report(cfg, inp: Path, out: Path):
         c = v0[v0.g == 0].sort_values("sgrn")
         half = c.mn9.max() / 2
         s0 = _cross(c.sgrn, c.mn9, half)
-        L += ["", f"Metà del massimo del controllo: {half:.1f} Hz di MN9.", "",
-              "| g | S50 (Hz di GRN) | spostamento S50(0)/S50(g) | GRN misurati a 65 Hz |", "| --- | --- | --- | --- |"]
+        L += ["", f"Half the control maximum: {half:.1f} Hz of MN9.", "",
+              "| g | S50 (GRN Hz) | shift S50(0)/S50(g) | Measured GRNs at 65 Hz |", "| --- | --- | --- | --- |"]
         for g in gs:
             q = v0[v0.g == g].sort_values("sgrn")
             x = _cross(q.sgrn, q.mn9, half)
@@ -79,15 +79,15 @@ def report(cfg, inp: Path, out: Path):
     v1 = s[s.part == "v1"]
     if len(v1):
         gs = sorted(v1.g.unique())
-        L += ["", "## v1 · guadagno dei 6 neuroni GABA sui GRN amaro (via AKH → sNPF), zucchero 65 Hz", "",
-              "| GRN amaro obiettivo (Hz) | " + " | ".join(f"g = {g:g}" for g in gs) + " |", "| --- |" + " --- |" * len(gs)]
+        L += ["", "## v1 · gain of the 6 GABA neurons on the bitter GRNs (AKH → sNPF pathway), sugar 65 Hz", "",
+              "| Target bitter GRNs (Hz) | " + " | ".join(f"g = {g:g}" for g in gs) + " |", "| --- |" + " --- |" * len(gs)]
         for b in sorted(v1.bgrn.unique()):
             cells = []
             for g in gs:
                 q = v1[(v1.g == g) & (v1.bgrn == b)]
-                cells.append(f"{q.mn9.iloc[0]:.1f} ± {q.sd.iloc[0]:.1f} (amaro {q.bit.iloc[0]:.0f})" if len(q) else "")
+                cells.append(f"{q.mn9.iloc[0]:.1f} ± {q.sd.iloc[0]:.1f} (bitter {q.bit.iloc[0]:.0f})" if len(q) else "")
             L.append(f"| {b} | " + " | ".join(cells) + " |")
-        L += ["", "| g | MN9 senza amaro | B50 (Hz di GRN amaro, obiettivo) | spostamento B50(g)/B50(0) |", "| --- | --- | --- | --- |"]
+        L += ["", "| g | MN9 without bitter | B50 (bitter GRN Hz, target) | shift B50(g)/B50(0) |", "| --- | --- | --- | --- |"]
         b0 = None
         for g in gs:
             q = v1[v1.g == g].sort_values("bgrn")
@@ -95,5 +95,5 @@ def report(cfg, inp: Path, out: Path):
             x = _cross(q.bgrn, q.mn9, top / 2, rising=False)
             b0 = x if g == 0 else b0
             L.append(f"| {g:g} | {top:.1f} | {x:.1f} | {x / b0:.2f} |")
-    L.append("\nLe soglie nel modello sono in Hz di GRN; la conversione in concentrazione è un passo separato (docs/esperimento_4.md).")
+    L.append("\nThresholds in the model are in GRN Hz; conversion to concentration is a separate step (docs/esperimento_4.md).")
     (out / "report.md").write_text("\n".join(L) + "\n")

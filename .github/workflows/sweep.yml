@@ -1,7 +1,7 @@
-# Sweep lanciabile a mano (Actions > sweep > Run workflow, quando il file e' su main)
-# oppure in automatico quando cambia un file in configs/ su un branch di lavoro.
-# Ogni variante x intensita' di ingresso e' un job separato; alla fine un job raccoglie i
-# risultati e scrive il rapporto (nel riepilogo del run e come artifact "report").
+# Sweep that can be started by hand (Actions > sweep > Run workflow, once the file is on main)
+# or automatically when a file in configs/ changes on a working branch.
+# Each variant x input intensity is a separate job; at the end one job collects the
+# results and writes the report (in the run summary and as the "report" artifact).
 name: sweep
 on:
   push:
@@ -10,10 +10,10 @@ on:
   workflow_dispatch:
     inputs:
       config:
-        description: "file di configurazione"
+        description: "configuration file"
         default: configs/t0_hardening.yaml
       seeds:
-        description: "trial per condizione (vuoto = quelli del file)"
+        description: "trials per condition (empty = those in the file)"
         default: ""
 jobs:
   plan:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
       - id: c
-        name: config da usare (a mano quella indicata, su push l'ultima modificata)
+        name: config to use (by hand the one given, on push the last one modified)
         run: |
           CFG="${{ inputs.config }}"
           if [ -z "$CFG" ]; then

@@ -1,4 +1,4 @@
-"""Report for Esperimento 1 (X1): MN9 against hunger level, per arm and stimulus. Design: docs/esperimento_1.md
+"""Report for Experiment 1 (X1): MN9 against hunger level, per arm and stimulus. Design: docs/esperimento_1.md
 
 Primary readout (declared before the data): per trial, the mean rate of MN9 left and right over the
 1000 ms of stimulus. Effects are differences from the sated level (h = 0) of the same arm, and from the
@@ -39,11 +39,11 @@ def report(cfg, inp: Path, out: Path):
         q = q[q.hunger.isna()] if h is None else q[np.isclose(q.hunger, h)]
         return q.mn9.to_numpy(float)
 
-    md = [f"# {cfg['name']}: rapporto", "",
-          f"{cfg['seeds']} trial per condizione. Lettura primaria: media di MN9 sinistro e destro per trial (Hz), "
-          "sui 1000 ms di stimolo, dopo 200 ms di solo stato. Cella: media ± sd; Δ = differenza da h = 0 dello stesso braccio, con p di Welch.", ""]
+    md = [f"# {cfg['name']}: report", "",
+          f"{cfg['seeds']} trials per condition. Primary readout: mean of left and right MN9 per trial (Hz), "
+          "over the 1000 ms of stimulus, after 200 ms of state only. Cell: mean ± sd; Δ = difference from h = 0 of the same arm, with Welch p.", ""]
     all_arms = list(cfg["arms"])
-    fams = [("", "")] + ([("_morbido", " (stimolo amaro morbido)")] if any(a.endswith("_morbido") for a in all_arms) else [])
+    fams = [("", "")] + ([("_morbido", " (soft bitter stimulus)")] if any(a.endswith("_morbido") for a in all_arms) else [])
     grn = (tr[~tr.neuron.str.startswith("MN9")]
            .groupby(["arm", "hunger", "bitter_hz", "input_hz", "trial"], dropna=False).rate_hz.mean().reset_index())
 
@@ -61,8 +61,8 @@ def report(cfg, inp: Path, out: Path):
                 hs = sorted(sub[(sub.input_hz == r) & (sub.bitter_hz == b)].hunger.dropna().unique())
                 if not hs:
                     continue
-                md += [f"## Zucchero {r:g} Hz, amaro {b:g} Hz{title}", "",
-                       "| Braccio | " + " | ".join(f"h = {h:g}" for h in hs) + " | Δ(h=1) | p |", "| --- |" + " --- |" * (len(hs) + 2)]
+                md += [f"## Sugar {r:g} Hz, bitter {b:g} Hz{title}", "",
+                       "| Arm | " + " | ".join(f"h = {h:g}" for h in hs) + " | Δ(h=1) | p |", "| --- |" + " --- |" * (len(hs) + 2)]
                 ctrl = sel(ctl, None, b, r)
                 if len(ctrl):
                     md.append(f"| {ctl} | " + " | ".join([f"{_fmt(ctrl.mean())} ± {_fmt(ctrl.std(ddof=1))}"] + [""] * (len(hs) - 1)) + " | | |")
@@ -79,15 +79,15 @@ def report(cfg, inp: Path, out: Path):
 
         # every arm at hunger 1 against the control, with the bitter GRNs as mechanism readout
         if len(grn) and ctl in set(per.arm):
-            md += [f"## Ogni braccio a fame 1 contro il controllo{title}", "",
-                   "MN9: media dei due lati. GRN amaro: frequenza media dei GRN amaro sinistri (lettura del meccanismo).", ""]
+            md += [f"## Every arm at hunger 1 against the control{title}", "",
+                   "MN9: mean of the two sides. Bitter GRNs: mean rate of the left bitter GRNs (mechanism readout).", ""]
             for r in sorted(sub.input_hz.unique()):
                 for b in sorted(sub.bitter_hz.unique()):
                     ctrl, gctrl = sel(ctl, None, b, r), gsel(ctl, None, b, r)
                     if not len(ctrl):
                         continue
-                    md += [f"**Zucchero {r:g} Hz, amaro {b:g} Hz.** Controllo: MN9 {_fmt(ctrl.mean())} ± {_fmt(ctrl.std(ddof=1))} Hz, GRN amaro {_fmt(gctrl.mean())} Hz.", "",
-                           "| Braccio | MN9 a fame 1 | Δ dal controllo | p | GRN amaro |", "| --- | --- | --- | --- | --- |"]
+                    md += [f"**Sugar {r:g} Hz, bitter {b:g} Hz.** Control: MN9 {_fmt(ctrl.mean())} ± {_fmt(ctrl.std(ddof=1))} Hz, bitter GRNs {_fmt(gctrl.mean())} Hz.", "",
+                           "| Arm | MN9 at hunger 1 | Δ from control | p | Bitter GRNs |", "| --- | --- | --- | --- | --- |"]
                     for arm in arms:
                         if arm == ctl:
                             continue
@@ -98,28 +98,28 @@ def report(cfg, inp: Path, out: Path):
                     md.append("")
             F, Fs = "F" + suf, "F_senza_sNPFR" + suf
             if {F, Fs} <= set(per.arm):
-                md += [f"**Lesione ({F} contro {Fs}, fame 1)**", "", "| Stimolo | F | senza sNPFR | Δ | p |", "| --- | --- | --- | --- | --- |"]
+                md += [f"**Lesion ({F} versus {Fs}, hunger 1)**", "", "| Stimulus | F | without sNPFR | Δ | p |", "| --- | --- | --- | --- | --- |"]
                 for r in sorted(sub.input_hz.unique()):
                     for b in sorted(sub.bitter_hz.unique()):
                         x, y = sel(F, 1.0, b, r), sel(Fs, 1.0, b, r)
                         if len(x) and len(y):
-                            md.append(f"| zucchero {r:g} + amaro {b:g} Hz | {_fmt(x.mean())} | {_fmt(y.mean())} | {_fmt(x.mean() - y.mean())} | {_fmt(_welch(y, x), 3)} |")
+                            md.append(f"| sugar {r:g} + bitter {b:g} Hz | {_fmt(x.mean())} | {_fmt(y.mean())} | {_fmt(x.mean() - y.mean())} | {_fmt(_welch(y, x), 3)} |")
                 md.append("")
     arms = all_arms
 
     # interaction between the network route (B) and neuromodulation (C): E = both
     if "E_rete_e_neuromod" in set(per.arm):
-        md += ["## Interazione fra rete e neuromodulazione", "",
-               "Per ogni livello di fame: effetto della rete senza neuromodulazione (B − A) e con neuromodulazione (E − C). "
-               "Interazione = (E − C) − (B − A); p di Welch su E contro C.", ""]
+        md += ["## Interaction between network and neuromodulation", "",
+               "At each hunger level: effect of the network without neuromodulation (B − A) and with neuromodulation (E − C). "
+               "Interaction = (E − C) − (B − A); Welch p on E versus C.", ""]
         for r in sorted(per.input_hz.unique()):
             for b in sorted(per.bitter_hz.unique()):
                 ctrl = sel("A_controllo", None, b, r)
                 hs = sorted(per[(per.arm == "E_rete_e_neuromod") & (per.input_hz == r) & (per.bitter_hz == b)].hunger.dropna().unique())
                 if not hs or not len(ctrl):
                     continue
-                md += [f"**Zucchero {r:g} Hz, amaro {b:g} Hz**", "",
-                       "| h | B − A | E − C | interazione | p (E vs C) |", "| --- | --- | --- | --- | --- |"]
+                md += [f"**Sugar {r:g} Hz, bitter {b:g} Hz**", "",
+                       "| h | B − A | E − C | interaction | p (E vs C) |", "| --- | --- | --- | --- | --- |"]
                 for h in hs:
                     B_, C_, E_ = sel("B_rete", h, b, r), sel("C_neuromod", h, b, r), sel("E_rete_e_neuromod", h, b, r)
                     ba, ec = B_.mean() - ctrl.mean(), E_.mean() - C_.mean()
@@ -129,17 +129,17 @@ def report(cfg, inp: Path, out: Path):
     # neurons that change most with hunger (h 0 -> 1), sugar 50 Hz without bitter
     if len(nr):
         nr["variant"] = nr["variant"].astype(str)
-        r0 = min(cfg["rates"])  # intensita' piu' bassa dello zucchero (50 Hz in X1; lambda per lo stimolo morbido)
-        md += [f"## Neuroni che cambiano di più con la fame (zucchero {r0:g}, senza amaro, h 0 → 1)", ""]
+        r0 = min(cfg["rates"])  # lowest sugar intensity (50 Hz in X1; lambda for the soft stimulus)
+        md += [f"## Neurons that change most with hunger (sugar {r0:g}, no bitter, h 0 → 1)", ""]
         for arm in ("B_rete", "C_neuromod"):
             a = nr[(nr.variant == f"{arm}_h0") & (nr.input_hz == r0)].set_index("root_id").rate_hz
             z = nr[(nr.variant == f"{arm}_h1") & (nr.input_hz == r0)].set_index("root_id").rate_hz
             u = a.index.union(z.index)
             d = (z.reindex(u, fill_value=0) - a.reindex(u, fill_value=0)).sort_values(key=np.abs, ascending=False)
-            md += [f"**{arm}**: {int((d.abs() > 1).sum())} neuroni cambiano di più di 1 Hz. I primi 10 (root id: Hz a h=0 → h=1):", ""]
+            md += [f"**{arm}**: {int((d.abs() > 1).sum())} neurons change by more than 1 Hz. Top 10 (root id: Hz at h=0 → h=1):", ""]
             md += [f"- {rid}: {a.get(rid, 0):.1f} → {z.get(rid, 0):.1f}" for rid in d.index[:10]] + [""]
     tm = _load(inp, "timing")
     if len(tm):
-        md += [f"Tempo totale di calcolo: {tm.seconds.sum() / 3600:.1f} ore-job.", ""]
+        md += [f"Total compute time: {tm.seconds.sum() / 3600:.1f} job-hours.", ""]
     (out / "report.md").write_text("\n".join(md))
     print("\n".join(md))

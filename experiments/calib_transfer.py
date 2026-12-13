@@ -1,10 +1,10 @@
-"""Calibrazione dello stimolo morbido, fase A: curva ingresso -> uscita dei GRN.
+"""Soft-stimulus calibration, phase A: input -> output curve of the GRNs.
 
-Per ogni peso per evento w (mV) e ogni classe di GRN (zucchero, amaro; lato sinistro) si
-misura la frequenza di uscita dei GRN stimolati a varie intensita' di ingresso lambda, con
-tutta la rete attiva e senza stato. Serve a trovare, per ogni w, la lambda che da' la stessa
-uscita dello stimolo standard (Shiu: uscita = lambda), cosi' la fase B confronta i pesi a
-parita' di frequenza dei GRN.
+For each weight per event w (mV) and each GRN class (sweet, bitter; left side) it
+measures the output rate of the stimulated GRNs at several input intensities lambda, with
+the whole network active and no state. It finds, for each w, the lambda that gives the same
+output as the standard stimulus (Shiu: output = lambda), so that phase B compares the weights at
+equal GRN rate.
 
     python experiments/calib_transfer.py --out benchmarks/calib/transfer.csv
 """

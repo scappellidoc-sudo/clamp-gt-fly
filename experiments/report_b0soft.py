@@ -1,7 +1,7 @@
-"""Rapporto della curva base del PER con stimolo standard e morbido (0,25 mV).
+"""Report of the baseline PER curve with the standard and the soft stimulus (0.25 mV).
 
-Per prova: MN9 = media dei due lati; GRN zucchero = media dei GRN sinistri stimolati; finestra di 1000 ms
-dopo 200 ms senza stimolo. Confronto a parita' di frequenza obiettivo dei GRN, Welch, 30 prove.
+Per trial: MN9 = mean of the two sides; sweet GRNs = mean of the stimulated left GRNs; 1000 ms window
+after 200 ms without stimulus. Comparison at equal target GRN rate, Welch, 30 trials.
 """
 from __future__ import annotations
 
@@ -26,10 +26,10 @@ def report(cfg, inp: Path, out: Path):
     s = p.groupby(["variant", "target"]).agg(lam=("input_hz", "first"), grn=("sugar", "mean"), mn9=("mn9", "mean"),
                                              sd=("mn9", "std"), p_resp=("resp", "mean")).reset_index()
     s.to_csv(out / "summary.csv", index=False)
-    L = ["# Curva base del PER: stimolo standard contro morbido (0,25 mV)", "",
-         "30 prove per punto. GRN zucchero del lato sinistro; MN9 media dei due lati, media ± sd; "
-         "P(risposta) = frazione di prove con MN9 ≥ 20 Hz. Δ = morbido − standard, p di Welch.", "",
-         "| GRN obiettivo (Hz) | λ morbido (Hz) | GRN misurati std / morbido | MN9 standard | MN9 morbido | Δ | p | P(risp.) std / morbido |",
+    L = ["# Baseline PER curve: standard versus soft stimulus (0.25 mV)", "",
+         "30 trials per point. Left-side sweet GRNs; MN9 mean of the two sides, mean ± sd; "
+         "P(response) = fraction of trials with MN9 ≥ 20 Hz. Δ = soft − standard, Welch p.", "",
+         "| Target GRN (Hz) | Soft λ (Hz) | Measured GRN std / soft | MN9 standard | MN9 soft | Δ | p | P(resp.) std / soft |",
          "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for t in sorted(s.target.unique()):
         a = s[(s.variant == "standard") & (s.target == t)].iloc[0]
@@ -43,5 +43,5 @@ def report(cfg, inp: Path, out: Path):
         q = s[s.variant == v].sort_values("target")
         half = q.mn9.max() / 2
         x50 = float(np.interp(half, q.mn9, q.target)) if q.mn9.is_monotonic_increasing else np.nan
-        L.append(f"\n{v}: MN9 massimo {q.mn9.max():.1f} Hz; metà del massimo a circa {x50:.0f} Hz di GRN.")
+        L.append(f"\n{v}: MN9 maximum {q.mn9.max():.1f} Hz; half maximum at about {x50:.0f} Hz of GRN.")
     (out / "report.md").write_text("\n".join(L) + "\n")
