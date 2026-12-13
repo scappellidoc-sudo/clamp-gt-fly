@@ -1,0 +1,467 @@
+# M2: tabella di riferimento per i clamp (docs/esperimento_5.md).
+# Generato da experiments/make_m2_config.py: non modificare a mano.
+name: m2_clamp
+report: report_m2
+t_run: 1200
+seeds: 30
+batch: 10
+rates:
+- 3148.5
+readout:
+  roles:
+  - PER_output_MN9
+  - role: GRN_sugar_annot
+    side: left
+  p_thresh_hz: 20
+defaults:
+  stim:
+  - role: GRN_sugar_annot
+    side: left
+  bitter:
+  - role: GRN_bitter_annot
+    side: left
+  t_pre: 200
+  w_scale: 1.0
+  stim_weight_mv: 0.25
+  bitter_weight_mv: 0.25
+variants:
+  gs_m0p9:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.9
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.9
+      layer: M1
+      mode: gain
+      gmax: -0.9
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p79:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.79
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.79
+      layer: M1
+      mode: gain
+      gmax: -0.79
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p75:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.75
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.75
+      layer: M1
+      mode: gain
+      gmax: -0.75
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p66:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.66
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.66
+      layer: M1
+      mode: gain
+      gmax: -0.66
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p5:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.5
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.5
+      layer: M1
+      mode: gain
+      gmax: -0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p42:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.42
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.42
+      layer: M1
+      mode: gain
+      gmax: -0.42
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p29:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.29
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.29
+      layer: M1
+      mode: gain
+      gmax: -0.29
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_m0p25:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: -0.25
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_-0.25
+      layer: M1
+      mode: gain
+      gmax: -0.25
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_p0:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 0
+    bitter_grn: 0
+  gs_p0p5:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 0.5
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_0.5
+      layer: M1
+      mode: gain
+      gmax: 0.5
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_p0p88:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 0.88
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_0.88
+      layer: M1
+      mode: gain
+      gmax: 0.88
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
+  gs_p1:
+    rates:
+    - 1603.0
+    - 1972.3
+    - 2529.2
+    - 2942.0
+    - 3148.5
+    - 3561.3
+    - 4723.8
+    - 7446.3
+    target:
+      1603.0: 25
+      1972.3: 35
+      2529.2: 50
+      2942.0: 60
+      3148.5: 65
+      3561.3: 75
+      4723.8: 100
+      7446.3: 150
+    part: v0
+    g: 1
+    bitter_grn: 0
+    hunger: 1.0
+    inline_rules:
+    - name: M2_sweet_GRN_gain_1
+      layer: M1
+      mode: gain
+      gmax: 1.0
+      inputs:
+      - var: hunger
+        K: 0.05
+        n: 4
+        w: 1.0
+      evidence: Inagaki et al. 2014 (doi:10.1016/j.neuron.2014.09.032). Guadagno costante,
+        da calibrare (M1).
+      roles:
+      - GRN_sugar_annot
+      - GRN_sugar_Shiu_example
