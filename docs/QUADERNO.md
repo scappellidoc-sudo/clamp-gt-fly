@@ -305,6 +305,16 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Conseguenze per il modello** (da tabelle M1c e M2): fame totale g ≈ 0,9 (M2: g 0,88 dà 1,94×), di cui circa g ≈ 0,4 dal rilascio del freno insulinico e il resto dalla dopamina; via amaro g_GABA6 ≈ 4 (M1c: 3 dà 1,51×, 6 dà 1,90×), cioè la sola via GABA6 basta; stato cronico: GRN a 0,79 e 0,69 della risposta a 3 e 7 giorni.
 - **Cosa cambia per M2.** Il lato "più sazio del nutrito" del modello va reso **piatto**: oltre DILP = 1 l'insulina non agisce più. Nei clamp acuti (euglicemico iperinsulinemico, iperglicemico) il PER dovrebbe quindi cambiare poco con entrambe le ipotesi; le differenze vere stanno sul lato basso (insulina bassa, digiuno, secrezione ridotta) e nella componente cronica del glucosio (giorni).
 
+### M2b · 2026-12-13 · Stato cronico dei GRN zucchero e H-energia
+- **Disegno.** `docs/esperimento_6.md`. Soglia dei GRN zucchero alzata di dv = 1-4 mV (stato cronico, OGT) × manopola veloce g = −0,5, 0, 1; pesi globali × 0,9 e × 0,8 (H-energia). 112 job, 30 prove (`configs/m2b_cronico.yaml`, `experiments/report_m2b.py`).
+- **Risultato** (S50 in Hz obiettivo di GRN; controllo dv 0, g 0: 63,1 Hz da M2).
+  - Frequenza misurata dei GRN allo stimolo da 65 Hz: 64,8 / 55,9 / 48,5 / 41,8 / 36,1 Hz per dv 0-4 mV (0,86 / 0,75 / 0,65 / 0,56 del controllo). S50 con g = 0: 73,3 / 82,4 / 90,6 / 98,0.
+  - La fame compensa la dieta: con g = 1, S50 = 39,6 / 46,3 / 54,2 / 59,2 per dv 1-4, sempre sotto il controllo nutrito; con g = −0,5 il PER resta spento fino a 100 Hz.
+  - H-energia: w × 0,9 → S50 79,1 Hz; w × 0,8 → 105,6 Hz.
+- **Previsioni.** P1 (spostamento graduale con dv): **confermata**. P2 (g = 1 compensa dv = 2): **confermata**, anzi sovracompensa (46,3 contro 63,1). P3 (w × 0,9 conta più di dv = 1): **confermata di poco** (79,1 contro 73,3). P4: limite già noto, riportato.
+- **Calibrazione con L2.** Il calcio dei GRN di May 2019 (0,79 a 3 giorni, 0,69 a 7) corrisponde a dv ≈ 1,7 e ≈ 2,6 mV. Con la dieta di 7 giorni la mosca affamata (g ≈ 0,9) ha S50 ≈ 50 Hz, ancora più sensibile della nutrita a dieta normale: nei dati di May invece le mosche affamate a dieta zuccherina sono meno sensibili dei controlli affamati, come nel modello (S50 ≈ 50 contro ≈ 31 Hz con g ≈ 0,9 e dv 0).
+- **Prova.** run [49113025619](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49113025619); `benchmarks/m2b_report.md`, `benchmarks/m2b_summary.csv`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
