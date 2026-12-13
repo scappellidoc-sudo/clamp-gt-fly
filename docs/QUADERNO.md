@@ -1,390 +1,390 @@
-# Quaderno di laboratorio
+# Lab notebook
 
-Registro unico di metodi, esperimenti, risultati e decisioni del progetto. Si aggiorna a ogni esperimento, in ordine cronologico, senza riscrivere le voci passate: le correzioni si aggiungono come nuove voci che rimandano a quella corretta.
+Single log of methods, experiments, results and decisions for the project. It is updated after every experiment, in chronological order, without rewriting past entries: corrections are added as new entries that point to the entry they correct.
 
-Ogni voce dice: domanda, metodo, risultato, conclusione, e dove sta la prova (commit, run di Actions, file).
+Each entry states: question, method, result, conclusion, and where the evidence is (commit, Actions run, file).
 
-## 1. Obiettivo e ipotesi
+## 1. Aim and hypothesis
 
-**Obiettivo a lungo termine.** Un modello in silico che leghi lo stato metabolico (glucosio G, trealosio T, fruttosio F, insulina/DILP) al comportamento della drosophila, costruito sul connettoma, su cui far girare in futuro dati di pazienti (CGM, clamp, pompa, pasti misti).
+**Long-term aim.** An in silico model that links metabolic state (glucose G, trehalose T, fructose F, insulin/DILP) to *Drosophila* behaviour, built on the connectome, on which patient data (CGM, clamps, pumps, mixed meals) can be run in the future.
 
-**Ipotesi di lavoro.** Lo stato metabolico agisce sul cervello attraverso pochi gruppi di neuroni sensori di nutrienti (DH44, CN/CRZ, Hugin, IPC). Se si modula la loro attività su un modello LIF dell'intero cervello, i circuiti comportamentali a valle (per primo il riflesso di estensione della proboscide, PER) cambiano nella direzione nota dalla letteratura: fame aumenta la risposta allo zucchero, sazietà la riduce.
+**Working hypothesis.** Metabolic state acts on the brain through a few groups of nutrient-sensing neurons (DH44, CN/CRZ, Hugin, IPC). If their activity is modulated in a LIF model of the whole brain, the downstream behavioural circuits (first of all the proboscis extension response, PER) change in the direction known from the literature: hunger increases the response to sugar, satiety reduces it.
 
-**Piano.** Quattro moduli: M1 fisiologia lenta, M2 accoppiamento stato-neuroni, M3 rete LIF, M4 lettura comportamentale. Benchmark B0-B4 e traguardi 0-4 nel [documento di piano](https://claude.ai/artifact/YVYEvnsj6mpXC4PmtFh7ae).
+**Plan.** Four modules: M1 slow physiology, M2 state-to-neuron coupling, M3 LIF network, M4 behavioural readout. Benchmarks B0-B4 and milestones 0-4 in the [plan document](https://claude.ai/artifact/YVYEvnsj6mpXC4PmtFh7ae).
 
-**Ipotesi riformulata dopo X1 e X1b (2026-12-11).** È caduta solo la versione sinaptica dell'ipotesi: i sensori di nutrienti (Hugin, DH44, CN, IPC) non raggiungono il PER con le loro poche sinapsi chimiche. Resta in piedi la versione peptidergica:
-1. lo stato è letto dai neuroni neuroendocrini, che sono nel connettoma;
-2. la loro attività determina il rilascio di peptidi e ormoni, che il connettoma non contiene;
-3. i peptidi cambiano il guadagno o la soglia dei neuroni che esprimono il recettore;
-4. il circuito del connettoma trasforma questo cambiamento in comportamento.
+**Hypothesis restated after X1 and X1b (2026-12-11).** Only the synaptic version of the hypothesis has fallen: the nutrient sensors (Hugin, DH44, CN, IPC) do not reach the PER with their few chemical synapses. The peptidergic version still stands:
+1. the state is read by neuroendocrine neurons, which are in the connectome;
+2. their activity sets the release of peptides and hormones, which the connectome does not contain;
+3. the peptides change the gain or the threshold of the neurons that express the receptor;
+4. the connectome circuit turns this change into behaviour.
 
-Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento dopo E9: nel modello attuale il punto 2 è circolare, perché l'attività dei produttori è quella imposta.) Il prossimo passo è ricavarlo da 1 e 2: rilascio proporzionale all'attività simulata dei sensori, bersagli dati dall'espressione dei recettori per tipo cellulare. La copertura degli atlanti trascrittomici incrociabili con FlyWire è ancora da verificare. Limiti: un solo comportamento (PER, arco di 2-3 sinapsi) e solo gli Hugin della ghiandola ad anello.
+Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in the current model point 2 is circular, because the activity of the producers is the imposed one.) The next step is to derive it from 1 and 2: release proportional to the simulated activity of the sensors, targets given by receptor expression per cell type. The coverage of transcriptomic atlases that can be cross-referenced with FlyWire still has to be checked. Limits: a single behaviour (PER, an arc of 2-3 synapses) and only the Hugin neurons of the ring gland.
 
-## 2. Metodi (stato attuale)
+## 2. Methods (current state)
 
-### 2.1 Connettoma
-- FlyWire FAFB v783: 138.639 neuroni, 15.091.983 connessioni pesate per numero di sinapsi con segno del neurotrasmettitore (file di Shiu et al. 2024).
-- BANC v888 (Harvard Dataverse, doi:10.7910/DVN/7WTH1N) usato finora solo per un controllo anatomico, non per simulare.
+### 2.1 Connectome
+- FlyWire FAFB v783: 138,639 neurons, 15,091,983 connections weighted by synapse count, with the sign of the neurotransmitter (files from Shiu et al. 2024).
+- BANC v888 (Harvard Dataverse, doi:10.7910/DVN/7WTH1N) used so far only for an anatomical check, not for simulation.
 
-### 2.2 Modello di rete (M3)
-- LIF di Shiu et al. 2024, Nature (PMID 39358519), stessi parametri: v_0 = v_rst = −52 mV, v_th = −45 mV, τ_m = 20 ms, τ_syn = 5 ms, refrattario 2,2 ms, ritardo 1,8 ms, dt = 0,1 ms, w_syn = 0,275 mV per sinapsi, ingresso di Poisson con peso 250 × w_syn.
-- Implementazione propria (`flystate/engine.py`): integrazione lineare esatta, ingresso scartato nei neuroni refrattari come fa Brian2, trial vettorizzati in batch, versione event-sparse (`run`) e densa di riferimento (`run_dense`).
+### 2.2 Network model (M3)
+- LIF from Shiu et al. 2024, Nature (PMID 39358519), same parameters: v_0 = v_rst = −52 mV, v_th = −45 mV, τ_m = 20 ms, τ_syn = 5 ms, refractory period 2.2 ms, delay 1.8 ms, dt = 0.1 ms, w_syn = 0.275 mV per synapse, Poisson input with weight 250 × w_syn.
+- Our own implementation (`flystate/engine.py`): exact linear integration, input discarded in refractory neurons as Brian2 does, trials vectorised in batches, event-sparse version (`run`) and dense reference version (`run_dense`).
 
-### 2.3 Accoppiamento stato-neuroni (M2)
-- `coupling.yaml`: per ogni gruppo una funzione di Hill h = xⁿ/(Kⁿ + xⁿ) della variabile metabolica, che agisce come corrente di Poisson (drive, Hz), spostamento di soglia (mV) o guadagno delle sinapsi in uscita. Ogni regola porta la sua fonte bibliografica e un livello di confidenza.
-- Regole v0.3: DH44, CN (CRZ, "da verificare"), Hugin (drive fino a 50 Hz), IPC (disattivata).
-- **Non ancora usato in nessun esperimento.**
+### 2.3 State-to-neuron coupling (M2)
+- `coupling.yaml`: for each group a Hill function h = xⁿ/(Kⁿ + xⁿ) of the metabolic variable, acting as a Poisson current (drive, Hz), a threshold shift (mV) or a gain on the outgoing synapses. Each rule carries its literature source and a confidence level.
+- Rules v0.3: DH44, CN (CRZ, "to be checked"), Hugin (drive up to 50 Hz), IPC (disabled).
+- **Not yet used in any experiment.**
 
-### 2.4 Protocollo sperimentale (v0.3)
-- Clamp: lo stato è tenuto costante durante il trial.
-- 200 ms di solo stato prima dello stimolo, poi stimolo sensoriale per 1000 ms.
-- Stimolo: Poisson sui neuroni gustativi a 0, 10, 25, 50, 100, 200 Hz.
-- Lettura: rate di MN9 (motoneurone della proboscide, sinistro e destro), latenza, probabilità di risposta (≥ 20 Hz).
-- 30 trial per condizione, semi derivati dal nome della condizione (zlib.crc32), quindi riproducibili.
+### 2.4 Experimental protocol (v0.3)
+- Clamp: the state is held constant during the trial.
+- 200 ms of state alone before the stimulus, then a sensory stimulus for 1000 ms.
+- Stimulus: Poisson on the gustatory neurons at 0, 10, 25, 50, 100, 200 Hz.
+- Readout: rate of MN9 (the proboscis motor neuron, left and right), latency, response probability (≥ 20 Hz).
+- 30 trials per condition, seeds derived from the condition name (zlib.crc32), hence reproducible.
 
-### 2.5 Statistica
-- Confronti tra condizioni: t di Welch su rate di MN9 per trial.
-- Accordo su tutto il cervello: correlazione di Pearson dei rate per neurone, sui neuroni attivi.
-- Potenza: differenza minima rilevabile MDD = 2,8 × sd × √(2/n) (α 0,05, potenza 80%).
+### 2.5 Statistics
+- Comparisons between conditions: Welch's t on the MN9 rate per trial.
+- Whole-brain agreement: Pearson correlation of per-neuron rates, over the active neurons.
+- Power: minimum detectable difference MDD = 2.8 × sd × √(2/n) (α 0.05, power 80%).
 
-### 2.6 Infrastruttura e riproducibilità
-- Codice nel pacchetto `flystate`, configurazioni in `configs/*.yaml`, test in `tests/` (10 test, girano a ogni push).
-- Sweep su GitHub Actions (`.github/workflows/sweep.yml`): matrice di job da 4 vCPU, rapporto finale generato dal codice.
-- Ogni risultato è legato a un commit e a un run.
-- Due motori con la stessa interfaccia (`engine.make_network`): `numpy`, sparso, per CPU e Actions; `torch`, denso, per GPU (Colab o Kaggle). Nei config si sceglie con `backend:`.
+### 2.6 Infrastructure and reproducibility
+- Code in the `flystate` package, configurations in `configs/*.yaml`, tests in `tests/` (10 tests, run on every push).
+- Sweeps on GitHub Actions (`.github/workflows/sweep.yml`): matrix of 4-vCPU jobs, final report generated by the code.
+- Every result is tied to a commit and a run.
+- Two engines with the same interface (`engine.make_network`): `numpy`, sparse, for CPU and Actions; `torch`, dense, for GPU (Colab or Kaggle). Chosen in the configs with `backend:`.
 
-## 3. Registro degli esperimenti
+## 3. Experiment log
 
-### E1 · 2026-12-08 · Il motore riproduce Brian2 su reti piccole?
-- **Domanda.** La nostra implementazione dà gli stessi spike del codice Brian2 di Shiu?
-- **Metodo.** Reti di prova con ingresso deterministico, confronto spike per spike (`tests/test_engine.py`).
-- **Risultato.** Prima versione circa 20% più attiva di Brian2. Causa: Brian2 ignora l'ingresso ai neuroni refrattari e il periodo refrattario dura 21 passi. Dopo la correzione gli spike coincidono uno per uno; la versione sparsa coincide con quella densa.
-- **Conclusione.** Implementazione corretta a livello di singolo spike.
-- **Prova.** commit 7eca343; test `test_engine.py`.
+### E1 · 2026-12-08 · Does the engine reproduce Brian2 on small networks?
+- **Question.** Does our implementation give the same spikes as Shiu's Brian2 code?
+- **Method.** Test networks with deterministic input, spike-for-spike comparison (`tests/test_engine.py`).
+- **Result.** The first version was about 20% more active than Brian2. Cause: Brian2 ignores input to refractory neurons, and the refractory period lasts 21 steps. After the fix the spikes match one by one; the sparse version matches the dense one.
+- **Conclusion.** Implementation correct at the level of single spikes.
+- **Evidence.** commit 7eca343; test `test_engine.py`.
 
-### E2 · 2026-12-08 · B0: PER senza stato (10 semi)
-- **Domanda.** Stimolando i 20 GRN zucchero della lista di Shiu, MN9 risponde con una curva dose-risposta, come nel paper?
-- **Metodo.** Sweep 0-200 Hz, 10 trial per intensità.
-- **Risultato.** Curva monotona con soglia fra 25 e 50 Hz.
-- **Conclusione.** B0 superato in forma preliminare.
-- **Prova.** commit 9cd8497; `benchmarks/b0_per_summary.csv`.
+### E2 · 2026-12-08 · B0: PER without state (10 seeds)
+- **Question.** When the 20 sugar GRNs of Shiu's list are stimulated, does MN9 respond with a dose-response curve, as in the paper?
+- **Method.** Sweep 0-200 Hz, 10 trials per intensity.
+- **Result.** Monotonic curve with threshold between 25 and 50 Hz.
+- **Conclusion.** B0 passed in preliminary form.
+- **Evidence.** commit 9cd8497; `benchmarks/b0_per_summary.csv`.
 
-### E3 · 2026-12-08 · T0: blindatura del traguardo 0
-- **Domanda.** (a) Il motore è equivalente a Brian2 sul cervello intero? (b) Quanti trial servono? (c) Il pre-stimolo di 200 ms crea artefatti? (d) Quanto conta il peso sinaptico? (e) Lista di Shiu e GRN annotati sono equivalenti?
-- **Metodo.** 7 varianti (base, w_syn ±20%, pre-stimolo 200 ms, GRN annotati sinistri/destri/entrambi) × 6 intensità × 30 trial, più 6 × 30 trial col codice Brian2 originale. 1.440 trial.
-- **Risultato.**
-  - (a) MN9: nessuna differenza significativa su 12 confronti (p minimo 0,05, atteso per caso). Cervello intero: r = 0,9995-0,9998 fra 50 e 200 Hz, stessi neuroni attivi (395 su 395 a 100 Hz).
-  - Curva base (MN9 sx / dx, Hz): 0-25 Hz ≈ 0; 50 Hz 10,4 / 12,7; 100 Hz 48,8 / 60,6; 200 Hz 63,1 / 88,8.
-  - (b) Con 30 trial si rileva una differenza di circa 4 Hz; per 5 Hz ne bastano 18-23.
-  - (c) Nessun artefatto (p da 0,26 a 0,87).
-  - (d) Molto sensibile: −20% porta MN9 a 100 Hz da 49 a 16 Hz e lo spegne a 50 Hz; +20% porta 50 Hz da 10 a 34 Hz.
-  - (e) Solo 11 dei 20 GRN di Shiu sono annotati zucchero oggi. I 33 GRN zucchero annotati a sinistra danno più risposta; i 24 a destra quasi nessuna (4,6 / 2,4 Hz a 200 Hz).
-- **Conclusione.** Piattaforma equivalente a quella pubblicata; si possono leggere solo effetti relativi (stato contro controllo); zona utile 50-100 Hz.
-- **Prova.** run [48122317598](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48122317598); commit 37d3ad1, df3f0f4; `benchmarks/t0_report.md`, `benchmarks/t0_summary.csv`.
+### E3 · 2026-12-08 · T0: hardening of milestone 0
+- **Question.** (a) Is the engine equivalent to Brian2 on the whole brain? (b) How many trials are needed? (c) Does the 200 ms pre-stimulus create artefacts? (d) How much does the synaptic weight matter? (e) Are Shiu's list and the annotated GRNs equivalent?
+- **Method.** 7 variants (base, w_syn ±20%, 200 ms pre-stimulus, annotated GRNs left/right/both) × 6 intensities × 30 trials, plus 6 × 30 trials with the original Brian2 code. 1,440 trials.
+- **Result.**
+  - (a) MN9: no significant difference over 12 comparisons (minimum p 0.05, as expected by chance). Whole brain: r = 0.9995-0.9998 between 50 and 200 Hz, same active neurons (395 of 395 at 100 Hz).
+  - Baseline curve (MN9 left / right, Hz): 0-25 Hz ≈ 0; 50 Hz 10.4 / 12.7; 100 Hz 48.8 / 60.6; 200 Hz 63.1 / 88.8.
+  - (b) With 30 trials a difference of about 4 Hz is detectable; for 5 Hz, 18-23 are enough.
+  - (c) No artefact (p from 0.26 to 0.87).
+  - (d) Very sensitive: −20% brings MN9 at 100 Hz from 49 to 16 Hz and silences it at 50 Hz; +20% brings 50 Hz from 10 to 34 Hz.
+  - (e) Only 11 of Shiu's 20 GRNs are annotated as sugar today. The 33 sugar GRNs annotated on the left give a larger response; the 24 on the right almost none (4.6 / 2.4 Hz at 200 Hz).
+- **Conclusion.** The platform is equivalent to the published one; only relative effects (state against control) can be read; useful range 50-100 Hz.
+- **Evidence.** run [48122317598](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48122317598); commits 37d3ad1, df3f0f4; `benchmarks/t0_report.md`, `benchmarks/t0_summary.csv`.
 
-### E4 · 2026-12-09 · Il lato destro in FAFB è biologia o ricostruzione?
-- **Domanda.** Perché i GRN zucchero destri non attivano MN9?
-- **Metodo.** Sinapsi in uscita per neurone, per classe sensoriale e per lato, da annotazioni FlyWire e grafo v783.
-- **Risultato.** Tutte le classi gustative del nervo labiale a destra hanno 40-75% di sinapsi in meno (zucchero 250 / 169, acqua 204 / 48, amaro 158 / 86). Olfattivi, meccanosensoriali e igrosensoriali sono simmetrici.
-- **Conclusione.** Deficit confinato al nervo labiale destro: sospetta ricostruzione incompleta, da verificare su un secondo cervello.
-- **Prova.** commit bd775f3; `benchmarks/t0_report.md`.
+### E4 · 2026-12-09 · Is the right side of FAFB biology or reconstruction?
+- **Question.** Why do the right sugar GRNs not activate MN9?
+- **Method.** Outgoing synapses per neuron, per sensory class and per side, from FlyWire annotations and the v783 graph.
+- **Result.** All gustatory classes of the right labial nerve have 40-75% fewer synapses (sugar 250 / 169, water 204 / 48, bitter 158 / 86). Olfactory, mechanosensory and hygrosensory neurons are symmetric.
+- **Conclusion.** The deficit is confined to the right labial nerve: suspected incomplete reconstruction, to be checked on a second brain.
+- **Evidence.** commit bd775f3; `benchmarks/t0_report.md`.
 
-### E5 · 2026-12-09 · Controllo su un secondo cervello (BANC)
-- **Domanda.** In BANC si vede la stessa asimmetria?
-- **Metodo.** Metadati ed edgelist BANC v888 scaricati in Actions; confronto sinistra/destra di cavo, proofreading e sinapsi in uscita dei neuroni del labello e delle zampe (`experiments/banc_side_check.py`).
-- **Risultato.** In BANC è troncato il lato sinistro: GRN delle setole cavo 155 / 293 µm, sinapsi in uscita 24 / 129; colpiti anche i tattili; LB3b 17 / 123 sinapsi. GRN delle zampe simmetrici.
-- **Conclusione.** Il deficit cambia lato da un animale all'altro e riguarda solo il labello: è un limite della ricostruzione, non biologia. Lato buono: sinistro in FAFB, destro in BANC.
-- **Prova.** commit a1ef512 → 921459f; workflow `explore.yml`; `benchmarks/t0_report.md`.
+### E5 · 2026-12-09 · Check on a second brain (BANC)
+- **Question.** Does BANC show the same asymmetry?
+- **Method.** BANC v888 metadata and edge list downloaded in Actions; left/right comparison of cable length, proofreading and outgoing synapses of labellar and leg neurons (`experiments/banc_side_check.py`).
+- **Result.** In BANC the left side is truncated: bristle GRNs cable 155 / 293 µm, outgoing synapses 24 / 129; tactile neurons are affected too; LB3b 17 / 123 synapses. Leg GRNs are symmetric.
+- **Conclusion.** The deficit changes side from one animal to the other and concerns only the labellum: it is a limit of the reconstruction, not biology. Good side: left in FAFB, right in BANC.
+- **Evidence.** commit a1ef512 → 921459f; workflow `explore.yml`; `benchmarks/t0_report.md`.
 
-### E6 · 2026-12-10 · Il motore PyTorch (per GPU) è lo stesso modello?
-- **Domanda.** Il nuovo motore in PyTorch (`flystate/engine_torch.py`), pensato per girare su GPU, dà gli stessi risultati del motore NumPy e di Brian2? La singola precisione basta?
-- **Metodo.**
-  - Rete casuale di 300 neuroni con stimolo, spinta tonica, soglie e guadagni diversi per neurone, ingresso di Poisson estratto con lo stesso generatore NumPy: confronto spike per spike con `run_dense` (`tests/test_engine_torch.py`, in CI a ogni push).
-  - Cervello intero, protocollo B0 (20 GRN di Shiu, 1000 ms), 0/25/50/100/200 Hz, 30 trial per condizione: NumPy, PyTorch float32, PyTorch float64 (generatore casuale di torch, quindi trial diversi) e Brian2 originale. Config `configs/e6_torch.yaml`, PyTorch su CPU in GitHub Actions.
-- **Risultato.**
-  - Rete piccola: spike identici uno per uno, anche con neuroni silenziati e stimolo ritardato.
-  - Cervello intero, MN9: nessuna differenza significativa fra PyTorch e NumPy (float32: p da 0,16 a 0,56; float64: p da 0,06 a 0,87). PyTorch float32 a 100 Hz: 47,6 / 62,2 Hz contro NumPy 48,8 / 60,6 e Brian2 47,5 / 61,9.
-  - Tutto il cervello: r da 0,9994 a 0,9998 fra 50 e 200 Hz, con un numero di neuroni attivi simile (100 Hz: 388 contro 395).
-  - A 25 Hz r = 0,998 ma meno neuroni attivi (67 contro 89 di NumPy e 90 di Brian2): sono neuroni con rate quasi nulli, quindi eventi rari. Da ricontrollare con più trial sulla GPU.
-  - float32 e float64 non si distinguono.
-  - Tempi su CPU: PyTorch è circa 12 volte più lento del motore NumPy sparso (12,5 contro 1,1 s per trial), come atteso. Aggiorna ogni neurone a ogni passo, cosa che conviene solo su GPU.
-- **Conclusione.** Il motore PyTorch è lo stesso modello, verificato per costruzione su rete piccola e statisticamente sul cervello intero. Basta la singola precisione. Manca la misura dei tempi su GPU.
-- **Prova.** commit 8b55ee9; run [48578270049](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48578270049); test in CI run 48578287797. Per la GPU: `notebooks/gpu_e6.ipynb` (Colab o Kaggle), che esegue `experiments/gpu_check.py`.
+### E6 · 2026-12-10 · Is the PyTorch engine (for GPU) the same model?
+- **Question.** Does the new PyTorch engine (`flystate/engine_torch.py`), meant to run on GPU, give the same results as the NumPy engine and Brian2? Is single precision enough?
+- **Method.**
+  - Random network of 300 neurons with stimulus, tonic drive, per-neuron thresholds and gains, Poisson input drawn with the same NumPy generator: spike-for-spike comparison with `run_dense` (`tests/test_engine_torch.py`, in CI on every push).
+  - Whole brain, B0 protocol (Shiu's 20 GRNs, 1000 ms), 0/25/50/100/200 Hz, 30 trials per condition: NumPy, PyTorch float32, PyTorch float64 (torch random generator, hence different trials) and the original Brian2. Config `configs/e6_torch.yaml`, PyTorch on CPU in GitHub Actions.
+- **Result.**
+  - Small network: identical spikes one by one, also with silenced neurons and a delayed stimulus.
+  - Whole brain, MN9: no significant difference between PyTorch and NumPy (float32: p from 0.16 to 0.56; float64: p from 0.06 to 0.87). PyTorch float32 at 100 Hz: 47.6 / 62.2 Hz against NumPy 48.8 / 60.6 and Brian2 47.5 / 61.9.
+  - Whole brain: r from 0.9994 to 0.9998 between 50 and 200 Hz, with a similar number of active neurons (100 Hz: 388 against 395).
+  - At 25 Hz r = 0.998 but fewer active neurons (67 against 89 for NumPy and 90 for Brian2): these are neurons with near-zero rates, hence rare events. To be re-checked with more trials on the GPU.
+  - float32 and float64 cannot be told apart.
+  - CPU times: PyTorch is about 12 times slower than the sparse NumPy engine (12.5 against 1.1 s per trial), as expected. It updates every neuron at every step, which only pays off on a GPU.
+- **Conclusion.** The PyTorch engine is the same model, verified by construction on a small network and statistically on the whole brain. Single precision is enough. GPU timings are missing.
+- **Evidence.** commit 8b55ee9; run [48578270049](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48578270049); tests in CI run 48578287797. For the GPU: `notebooks/gpu_e6.ipynb` (Colab or Kaggle), which runs `experiments/gpu_check.py`.
 
-### E7 · 2026-12-10 · Il motore PyTorch su una GPU vera (Tesla T4, Colab)
-- **Domanda.** Su GPU il motore resta lo stesso modello? Quanto è veloce?
-- **Metodo.** `notebooks/gpu_e6.ipynb` su Colab, lanciato da Simone (Tesla T4, torch 2.14.1). Rete piccola con generatore NumPy; cervello intero B0, 30 trial per intensità, float32, generatore torch, confronto con la base NumPy di T0; tempi a 100 Hz con batch di 10, 30, 100 trial.
-- **Risultato.**
-  - Rete piccola: 9.433 spike su 9.433 identici al motore NumPy, anche su GPU.
-  - Cervello intero, MN9: nessuna differenza dalla base (p da 0,12 a 0,94). A 100 Hz 46,8 / 61,6 Hz contro 48,8 / 60,6.
-  - Tempi per trial di 1 s: 1,97 s (batch 10), 1,28 s (batch 30), 1,04 s (batch 100). Il motore NumPy sparso su un runner di Actions impiega 1,07 s.
-- **Conclusione.** Correttezza confermata anche su GPU. Velocità: così com'è, una T4 vale quanto un singolo job di Actions, e Actions ne fa girare 20 in parallelo gratis. Oggi la GPU non conviene per gli sweep. Il collo di bottiglia è l'aggiornamento denso di tutti i 138.639 neuroni per ogni trial a ogni passo (circa 10 ms per passo con 100 trial) più il costo fisso per passo (circa 2 ms con 10 trial).
-- **Prova.** `benchmarks/e6_gpu/` (report, tempi, trial).
+### E7 · 2026-12-10 · The PyTorch engine on a real GPU (Tesla T4, Colab)
+- **Question.** On a GPU, is the engine still the same model? How fast is it?
+- **Method.** `notebooks/gpu_e6.ipynb` on Colab, run by Simone (Tesla T4, torch 2.14.1). Small network with the NumPy generator; whole-brain B0, 30 trials per intensity, float32, torch generator, compared with the NumPy baseline of T0; timings at 100 Hz with batches of 10, 30, 100 trials.
+- **Result.**
+  - Small network: 9,433 of 9,433 spikes identical to the NumPy engine, on GPU too.
+  - Whole brain, MN9: no difference from the baseline (p from 0.12 to 0.94). At 100 Hz 46.8 / 61.6 Hz against 48.8 / 60.6.
+  - Time per 1 s trial: 1.97 s (batch 10), 1.28 s (batch 30), 1.04 s (batch 100). The sparse NumPy engine on an Actions runner takes 1.07 s.
+- **Conclusion.** Correctness confirmed on GPU too. Speed: as it is, a T4 is worth a single Actions job, and Actions runs 20 of them in parallel for free. Today the GPU does not pay off for sweeps. The bottleneck is the dense update of all 138,639 neurons for each trial at each step (about 10 ms per step with 100 trials) plus the fixed cost per step (about 2 ms with 10 trials).
+- **Evidence.** `benchmarks/e6_gpu/` (report, timings, trials).
 
-### E8 · 2026-12-10 · Pre-analisi: quanto sono collegati al PER i neuroni che sentono lo stato?
-- **Domanda.** I neuroni sensori dello stato metabolico (Hugin, DH44, CN, IPC) possono influenzare MN9 attraverso le sinapsi del connettoma?
-- **Metodo.** Distanza minima (in passi sinaptici) da ciascun neurone a MN9 e sinapsi chimiche in uscita, su FAFB v783.
-- **Risultato.** Distanza 2-3 passi, come i GRN. Ma le sinapsi in uscita sono pochissime (mediana: Hugin 3, IPC 8, DH44 10, CN 44, contro 172 dei GRN zucchero). Le sinapsi verso i neuroni a 1-2 passi da MN9 hanno segno netto eccitatorio, anche per Hugin.
-- **Conclusione.** Questi neuroni agiscono soprattutto con peptidi e ormoni, che il connettoma non rappresenta. La sola via sinaptica dovrebbe dare effetti piccoli o di segno sbagliato. Questo orienta il disegno di X1 (`docs/esperimento_1.md`): confrontare la via sinaptica con quella neuromodulatoria.
-- **Prova.** Analisi in sessione sul grafo v783; tabella in `docs/esperimento_1.md`.
+### E8 · 2026-12-10 · Pre-analysis: how connected to the PER are the neurons that sense the state?
+- **Question.** Can the metabolic-state sensor neurons (Hugin, DH44, CN, IPC) influence MN9 through the synapses of the connectome?
+- **Method.** Minimum distance (in synaptic steps) from each neuron to MN9 and outgoing chemical synapses, on FAFB v783.
+- **Result.** Distance 2-3 steps, like the GRNs. But the outgoing synapses are very few (median: Hugin 3, IPC 8, DH44 10, CN 44, against 172 for sugar GRNs). The synapses onto neurons 1-2 steps from MN9 have a net excitatory sign, Hugin included.
+- **Conclusion.** These neurons act mostly through peptides and hormones, which the connectome does not represent. The synaptic route alone should give small effects or effects of the wrong sign. This shapes the design of X1 (`docs/esperimento_1.md`): compare the synaptic route with the neuromodulatory one.
+- **Evidence.** In-session analysis on the v783 graph; table in `docs/esperimento_1.md`.
 
-### X1 · 2026-12-10 · Esperimento 1: la fame cambia il PER? Per quale via?
-- **Disegno.** `docs/esperimento_1.md`, approvato da Simone con tutti i bracci (A controllo, B via rete, C via neuromodulazione, D dissociazioni e calibrazione). Previsioni P1-P4 scritte prima dei dati.
-- **Metodo.** Config `configs/x1_hunger.yaml`: 45 condizioni, 90 job, 2.700 trial; regole degli strati H e B_h in `coupling.yaml`. Lettura primaria: media di MN9 sinistro e destro per trial.
-- **Nota di trasparenza.** Prima del lancio ho fatto una prova del codice con 4 trial su 5 condizioni. Ha solo confermato che il braccio C agisce come costruito; non è un risultato.
-- **Risultato** (MN9 in Hz, media; Δ fra h = 1 e h = 0; 30 trial).
-  - **B, via rete.** Zucchero 50 Hz: da 32,0 a 29,6 (Δ −2,4, p 0,046). Zucchero 100 Hz: Δ +0,1 (p 0,89). Miscele: Δ fra −1,6 e +1,2. Tutti gli effetti sono sotto la soglia di rilevabilità (4 Hz) e, dove appena significativi, di segno opposto all'atteso: la sazietà aumenta di poco il PER. Lo stato cambia l'attività di 109 neuroni (più di 1 Hz), soprattutto i sensori stessi, ma non arriva a MN9.
-  - **C, neuromodulazione.** Zucchero 50 Hz: 30,4 → 40,8 → 49,3 → 51,1 → 52,0 lungo h = 0 … 1 (Δ +21,6, p < 0,001), con saturazione da h = 0,5. Zucchero 100 Hz: Δ +9,6. Miscela zucchero 100 + amaro 100 Hz: da 8,0 a 49,9 (Δ +41,8). Cambiano 296 neuroni.
-  - **D, dissociazione.** Con solo zucchero la componente zucchero spiega l'effetto (+17,9 a 50 Hz); la componente amaro non agisce senza amaro (+0,3). Nella miscela 100 + 100 Hz le due componenti contribuiscono quasi in parti uguali e si sommano (+23,4 e +22,6 contro +41,8 insieme).
-  - **D, calibrazione.** L'effetto della fame a zucchero 50 Hz è +7,6 con w_syn −20%, +21,6 col valore nominale, +11,0 con +20%. La direzione è sempre la stessa, l'ampiezza cambia di quasi tre volte.
-- **Previsioni.**
-  - P1 (C monotono, almeno 4 Hz a h = 1): **confermata**, ma è per costruzione.
-  - P2 (l'amaro perde efficacia solo ad h ≥ 0,75): **non confermata**. Il rapporto miscela/zucchero (100 + 50 Hz) cresce gradualmente: 0,59; 0,70; 0,78; 0,83; 0,87. L'aumento del guadagno dello zucchero basta da solo a vincere parte dell'amaro, quindi i due tempi imposti ai neuroni gustativi non si leggono su MN9.
-  - P3 (B sotto soglia o di segno sbagliato): **confermata**, entrambe le cose.
-  - P4 (effetto confrontabile con l'incertezza di w_syn): **confermata per l'ampiezza**. Gli effetti di stato vanno riportati come direzione e ordine, non come valori in Hz.
-- **Conclusione.** Nel modello la sola rete sinaptica del connettoma non porta la fame al PER: i sensori di nutrienti cambiano stato ma le loro poche sinapsi non raggiungono il circuito motore. La fame funziona solo se entra come neuromodulazione sui neuroni gustativi, cioè fuori dal connettoma. Per il progetto vuol dire che lo strato M2 deve essere neuromodulatorio, e che parametri come gmax e K vanno calibrati su dati comportamentali (curve di PER di mosche sazie e digiune), non scelti.
-- **Prova.** commit 1e36d18 e seguenti; run [48600848130](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48600848130); `benchmarks/x1_report.md`.
+### X1 · 2026-12-10 · Experiment 1: does hunger change the PER? Through which route?
+- **Design.** `docs/esperimento_1.md`, approved by Simone with all arms (A control, B network route, C neuromodulation route, D dissociations and calibration). Predictions P1-P4 written before the data.
+- **Method.** Config `configs/x1_hunger.yaml`: 45 conditions, 90 jobs, 2,700 trials; rules of layers H and B_h in `coupling.yaml`. Primary readout: mean of left and right MN9 per trial.
+- **Transparency note.** Before the launch I ran a code check with 4 trials on 5 conditions. It only confirmed that arm C acts as built; it is not a result.
+- **Result** (MN9 in Hz, mean; Δ between h = 1 and h = 0; 30 trials).
+  - **B, network route.** Sugar 50 Hz: from 32.0 to 29.6 (Δ −2.4, p 0.046). Sugar 100 Hz: Δ +0.1 (p 0.89). Mixtures: Δ between −1.6 and +1.2. All effects are below the detection threshold (4 Hz) and, where barely significant, of the opposite sign to the expected one: satiety slightly increases the PER. The state changes the activity of 109 neurons (by more than 1 Hz), mostly the sensors themselves, but does not reach MN9.
+  - **C, neuromodulation.** Sugar 50 Hz: 30.4 → 40.8 → 49.3 → 51.1 → 52.0 along h = 0 … 1 (Δ +21.6, p < 0.001), saturating from h = 0.5. Sugar 100 Hz: Δ +9.6. Mixture sugar 100 + bitter 100 Hz: from 8.0 to 49.9 (Δ +41.8). 296 neurons change.
+  - **D, dissociation.** With sugar alone the sugar component explains the effect (+17.9 at 50 Hz); the bitter component does nothing without bitter (+0.3). In the 100 + 100 Hz mixture the two components contribute almost equally and add up (+23.4 and +22.6 against +41.8 together).
+  - **D, calibration.** The hunger effect at sugar 50 Hz is +7.6 with w_syn −20%, +21.6 at the nominal value, +11.0 with +20%. The direction is always the same, the amplitude changes almost threefold.
+- **Predictions.**
+  - P1 (C monotonic, at least 4 Hz at h = 1): **confirmed**, but by construction.
+  - P2 (bitter loses efficacy only at h ≥ 0.75): **not confirmed**. The mixture/sugar ratio (100 + 50 Hz) grows gradually: 0.59; 0.70; 0.78; 0.83; 0.87. The increase in sugar gain is enough by itself to overcome part of the bitter, so the two time courses imposed on the gustatory neurons cannot be read on MN9.
+  - P3 (B below threshold or of the wrong sign): **confirmed**, both.
+  - P4 (effect comparable with the uncertainty of w_syn): **confirmed for the amplitude**. State effects must be reported as direction and order, not as values in Hz.
+- **Conclusion.** In the model the synaptic network of the connectome alone does not carry hunger to the PER: the nutrient sensors change state but their few synapses do not reach the motor circuit. Hunger works only if it enters as neuromodulation of the gustatory neurons, that is, outside the connectome. For the project this means that the M2 layer must be neuromodulatory, and that parameters such as gmax and K must be calibrated on behavioural data (PER curves of fed and starved flies), not chosen.
+- **Evidence.** commit 1e36d18 and following; run [48600848130](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48600848130); `benchmarks/x1_report.md`.
 
-### X1b · 2026-12-11 · Rete e neuromodulazione interagiscono?
-- **Domanda** (di Simone). In X1 la via rete (B) e la neuromodulazione (C) sono state provate solo separatamente. La rete conta quando la neuromodulazione è attiva?
-- **Metodo.** Disegno fattoriale per ogni livello di fame: nessuna via (A), solo rete (B), solo neuromodulazione (C), entrambe (E). Zucchero 50 e 100 Hz, da solo o con amaro 50 Hz, 30 trial. Interazione = (E − C) − (B − A). Config `configs/x1b_interazione.yaml`. A, B e C hanno gli stessi nomi e quindi gli stessi semi di X1: riproducono X1 identici (controllo di determinismo, non una replica indipendente).
-- **Risultato.**
-  - Interazione sempre piccola: fra −4,8 e +0,6 Hz, quasi sempre sotto 2 Hz in valore assoluto. Due p sotto 0,05 su 20 confronti (h = 0,25 con zucchero 50 Hz: −4,8 Hz, p 0,028; h = 0 con miscela 50 + 50 Hz: −0,8 Hz su rate di circa 2 Hz, p 0,020), cioè quanti se ne aspettano per caso.
-  - Con zucchero 50 Hz la curva di E coincide con quella di C: 30,4 / 38,1 / 49,4 / 50,8 / 52,0 contro 30,4 / 40,8 / 49,3 / 51,1 / 52,0.
-  - Correzione a X1: a h = 0, E e B sono la stessa condizione (neuromodulazione nulla) con semi diversi, e danno 30,4 e 32,0 Hz. La differenza B − A di X1 (+3 Hz a h = 0, −2,4 Hz fra h = 1 e h = 0, p 0,046) è quindi dello stesso ordine del rumore fra due ripetizioni: non va letta come effetto.
-- **Conclusione.** Nessuna interazione rilevabile: la via rete non aggiunge nulla anche quando la neuromodulazione è attiva. Con 30 trial il contrasto di interazione esclude effetti oltre circa 5 Hz (2,8 × sd × √(4/30), sd ≈ 5 Hz). Rafforza la conclusione di X1: nel modello la fame arriva al PER solo per via neuromodulatoria.
-- **Prova.** commit c65d756; run [48864221713](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48864221713); `benchmarks/x1b_report.md`.
+### X1b · 2026-12-11 · Do network and neuromodulation interact?
+- **Question** (Simone's). In X1 the network route (B) and neuromodulation (C) were tested only separately. Does the network matter when neuromodulation is active?
+- **Method.** Factorial design at each hunger level: no route (A), network only (B), neuromodulation only (C), both (E). Sugar 50 and 100 Hz, alone or with bitter 50 Hz, 30 trials. Interaction = (E − C) − (B − A). Config `configs/x1b_interazione.yaml`. A, B and C have the same names and therefore the same seeds as in X1: they reproduce X1 exactly (a determinism check, not an independent replicate).
+- **Result.**
+  - The interaction is always small: between −4.8 and +0.6 Hz, almost always below 2 Hz in absolute value. Two p below 0.05 out of 20 comparisons (h = 0.25 with sugar 50 Hz: −4.8 Hz, p 0.028; h = 0 with mixture 50 + 50 Hz: −0.8 Hz on rates of about 2 Hz, p 0.020), as many as expected by chance.
+  - With sugar 50 Hz the E curve coincides with the C curve: 30.4 / 38.1 / 49.4 / 50.8 / 52.0 against 30.4 / 40.8 / 49.3 / 51.1 / 52.0.
+  - Correction to X1: at h = 0, E and B are the same condition (no neuromodulation) with different seeds, and give 30.4 and 32.0 Hz. The B − A difference of X1 (+3 Hz at h = 0, −2.4 Hz between h = 1 and h = 0, p 0.046) is therefore of the same order as the noise between two repetitions: it must not be read as an effect.
+- **Conclusion.** No detectable interaction: the network route adds nothing even when neuromodulation is active. With 30 trials the interaction contrast excludes effects above about 5 Hz (2.8 × sd × √(4/30), sd ≈ 5 Hz). This strengthens the conclusion of X1: in the model hunger reaches the PER only through the neuromodulatory route.
+- **Evidence.** commit c65d756; run [48864221713](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48864221713); `benchmarks/x1b_report.md`.
 
-### E9 · 2026-12-11 · X2, passo 0: fattibilità della via peptidergica
-- **Nota del 12/12.** La conclusione "dalla rete non arriva nulla ai produttori" vale per i sensori di sazietà scelti, non in generale: vedi E10.
-- **Domanda.** Si può derivare la modulazione della fame da sensori → peptidi → recettori con i dati che abbiamo?
-- **Metodo.** Testo completo di Inagaki 2014; ingressi dei GRN per neurotrasmettitore e contatti dei produttori di peptidi in FlyWire v783 (annotazioni Schlegel 2024); simulazione di 5 prove per condizione con sola sazietà, solo amaro, solo zucchero. Dettaglio in `docs/x2_passo0.md`.
-- **Risultato.**
-  - Meccanismo in letteratura: zucchero ↑ via dNPF → dopamina → DopEcR sui GRN zucchero (prime ore); amaro ↓ via AKH → sNPF delle LNC → sNPFR su neuroni GABA → inibizione dei GRN amaro (dopo circa 24 ore).
-  - Connettoma: i GRN zucchero ricevono pochissime sinapsi dopaminergiche (0,3%); i GRN amaro ricevono il 72% degli ingressi da neuroni GABA, soprattutto tre coppie (CB0159, CB0860, CB0211). I produttori di peptidi (LNC CRZ/sNPF, NPFL1-I, lNSC) non hanno sinapsi su questi bersagli.
-  - Simulazione: accendere i sensori di sazietà non attiva nessun altro neurone; i neuroni GABA dei GRN amaro si accendono con l'amaro (47,5 Hz), i dopaminergici CB0573 con lo zucchero (51,9 Hz).
-- **Conclusione.** Nel modello attuale (muto senza ingressi) l'attività dei produttori è quella imposta: la fase "dalla rete ai peptidi" sarebbe circolare. Resta un test non banale: far agire l'sNPF sui neuroni GABA del connettoma invece che sui GRN amaro.
-- **Correzione.** Avevo attribuito l'aumento dello zucchero all'sNPF e la riduzione dell'amaro alla tachichinina. È sbagliato (vedi sopra). Corretti `coupling.yaml` e la pagina illustrata; i risultati di X1 restano validi come direzione.
-- **Prova.** `docs/x2_passo0.md`; analisi in sessione su FlyWire v783.
+### E9 · 2026-12-11 · X2, step 0: feasibility of the peptidergic route
+- **Note of 12/12.** The conclusion "nothing from the network reaches the producers" holds for the satiety sensors that were chosen, not in general: see E10.
+- **Question.** Can hunger modulation be derived from sensors → peptides → receptors with the data we have?
+- **Method.** Full text of Inagaki 2014; GRN inputs by neurotransmitter and contacts of the peptide producers in FlyWire v783 (Schlegel 2024 annotations); simulation of 5 trials per condition with satiety alone, bitter alone, sugar alone. Details in `docs/x2_passo0.md`.
+- **Result.**
+  - Mechanism in the literature: sugar ↑ via dNPF → dopamine → DopEcR on the sugar GRNs (first hours); bitter ↓ via AKH → sNPF of the LNCs → sNPFR on GABA neurons → inhibition of the bitter GRNs (after about 24 hours).
+  - Connectome: sugar GRNs receive very few dopaminergic synapses (0.3%); bitter GRNs receive 72% of their input from GABA neurons, mostly three pairs (CB0159, CB0860, CB0211). The peptide producers (CRZ/sNPF LNCs, NPFL1-I, lNSC) have no synapses on these targets.
+  - Simulation: switching on the satiety sensors activates no other neuron; the GABA neurons of the bitter GRNs switch on with bitter (47.5 Hz), the dopaminergic CB0573 with sugar (51.9 Hz).
+- **Conclusion.** In the current model (silent without input) the activity of the producers is the imposed one: the "from network to peptides" stage would be circular. A non-trivial test remains: let sNPF act on the GABA neurons of the connectome instead of on the bitter GRNs.
+- **Correction.** I had attributed the sugar increase to sNPF and the bitter decrease to tachykinin. This is wrong (see above). `coupling.yaml` and the illustrated page were corrected; the results of X1 remain valid as a direction.
+- **Evidence.** `docs/x2_passo0.md`; in-session analysis on FlyWire v783.
 
-### X2r · 2026-12-12 · Il freno GABA del connettoma riproduce la perdita di sensibilità all'amaro?
-- **Disegno.** `docs/esperimento_2.md`, scelto da Simone dopo il passo 0. Previsioni Q1-Q5 scritte prima del lancio.
-- **Emendamento prima del lancio.** Nel modello di Shiu i neuroni stimolati sparano a ogni evento di Poisson (68,75 mV, nessun periodo refrattario), quindi l'inibizione sui GRN amaro stimolati non può agire. Aggiunto uno stimolo amaro "morbido" (4 mV per evento, refrattarietà normale) come seconda famiglia di bracci. Nuova opzione `weight_mv` di `Stimulus` in entrambi i motori; i test di equivalenza con Brian2 passano invariati. Una prova pilota da 6 prove aveva già indicato la direzione: Q1, Q2 e Q5 non sono del tutto cieche.
-- **Metodo.** Config `configs/x2_gaba.yaml`, generata da `experiments/make_x2_config.py` (bersagli casuali con seme fisso fra 1.038 neuroni GABA centrali con uscita simile). 114 job, 3.420 prove, 30 per condizione.
-- **Risultato** (MN9 in Hz, media dei due lati; zucchero 100 Hz sempre).
-  - **Stimolo standard, amaro 100 Hz.** G3 (guadagno dei 6 GABA fino a ×4): da 8,2 a 12,2 a fame 1 (+4,0, p < 0,001). I GRN amaro restano a 99 Hz: l'effetto passa dalle altre uscite dei neuroni GABA. Le 5 scelte casuali: da −1,9 a +0,2. Riferimento X1 (guadagno ridotto direttamente sui GRN amaro): +22,4.
-  - **Stimolo morbido, amaro 200 Hz.** G3: da 28,1 a 43,2 (+15,1, p < 0,001), con salita graduale lungo la fame (29,8; 33,9; 41,4; 43,2). I GRN amaro scendono da 65,8 a 55,7 Hz. Le 5 scelte casuali: da −2,1 a +2,4, GRN amaro invariati. Con amaro morbido a 100 Hz l'effetto è piccolo (+1,1): conta di più quando l'amaro è forte, perché i neuroni GABA sono più attivi.
-  - **Solo zucchero.** G3 non cambia MN9 (−0,1 standard, +1,0 morbido).
-  - **Lesione** (modello completo contro modello senza sNPFR, fame 1). Standard 100 + 100 Hz: +3,7 (p 0,006). Morbido 100 + 200 Hz: +7,5 (p < 0,001), e senza sNPFR i GRN amaro tornano a 66 Hz. Solo zucchero: −1,3 e +2,0.
-  - **Variante a soglia (T).** Abbassare di 3 mV la soglia dei 6 neuroni GABA non ha effetto (da −1,1 a −0,2): conta la forza delle loro sinapsi in uscita, non la loro eccitabilità.
-  - Due scelte casuali (R3, R4) riducono MN9 di circa 2 Hz anche con solo zucchero (p 0,02-0,03): effetti aspecifici piccoli dell'inibizione aggiunta a caso.
-- **Previsioni.**
-  - Q1 (effetto ≥ 4 Hz e GRN amaro più bassi): standard al limite per MN9 (+4,0) e smentita per i GRN amaro, come atteso dal limite del modello; **confermata** con lo stimolo morbido (+15,1, GRN amaro −10 Hz).
-  - Q2 (nessun effetto con solo zucchero): **confermata** in entrambe le famiglie.
-  - Q3 (i bersagli veri battono tutte le scelte casuali): **confermata** in entrambe (+4,0 contro al massimo +0,2; +15,1 contro al massimo +2,4).
-  - Q4 (lesione ≥ 4 Hz con l'amaro, < 4 Hz senza): standard non raggiunta (+3,7, significativa); **confermata** con lo stimolo morbido (+7,5).
-  - Q5 (GRN amaro più bassi solo con lo stimolo morbido): **confermata**.
-- **Conclusione.** Nel connettoma esiste un freno GABA specifico per l'amaro: 6 neuroni che ricevono dai GRN amaro e li inibiscono. Potenziarne le uscite, come farebbe l'sNPF secondo Inagaki 2014, riduce l'effetto dell'amaro sul PER senza toccare lo zucchero, e 5 insiemi di neuroni GABA presi a caso non lo fanno. È la prima parte del modello in cui il connettoma decide dove e quanto arriva un segnale di stato che noi diffondiamo in modo generico. Però funziona pienamente solo se i GRN stimolati possono essere inibiti, cosa che lo stimolo standard di Shiu impedisce. Per gli esperimenti di stato lo stimolo standard è quindi inadatto, e lo stimolo morbido va validato da solo (curva B0, confronto col paper) prima di diventare quello di riferimento.
-- **Limiti.** Stimolo morbido solo sull'amaro (lo zucchero resta standard, e anche i GRN zucchero ricevono il 71% degli ingressi da neuroni GABA, finora ignorati). Segno ed entità dell'azione di sNPFR sui neuroni GABA sono ipotesi. 4 mV per evento scelti senza calibrazione.
-- **Prova.** commit aeb341d (disegno), b865994 e seguenti; run [48951946003](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48951946003); `benchmarks/x2_report.md`.
+### X2r · 2026-12-12 · Does the GABA brake of the connectome reproduce the loss of bitter sensitivity?
+- **Design.** `docs/esperimento_2.md`, chosen by Simone after step 0. Predictions Q1-Q5 written before the launch.
+- **Amendment before the launch.** In the Shiu model the stimulated neurons fire at every Poisson event (68.75 mV, no refractory period), so inhibition of the stimulated bitter GRNs cannot act. A "soft" bitter stimulus (4 mV per event, normal refractoriness) was added as a second family of arms. New option `weight_mv` of `Stimulus` in both engines; the Brian2 equivalence tests pass unchanged. A 6-trial pilot had already shown the direction: Q1, Q2 and Q5 are not fully blind.
+- **Method.** Config `configs/x2_gaba.yaml`, generated by `experiments/make_x2_config.py` (random targets with a fixed seed among 1,038 central GABA neurons with similar output). 114 jobs, 3,420 trials, 30 per condition.
+- **Result** (MN9 in Hz, mean of the two sides; sugar always 100 Hz).
+  - **Standard stimulus, bitter 100 Hz.** G3 (gain of the 6 GABA neurons up to ×4): from 8.2 to 12.2 at hunger 1 (+4.0, p < 0.001). The bitter GRNs stay at 99 Hz: the effect passes through the other outputs of the GABA neurons. The 5 random choices: from −1.9 to +0.2. X1 reference (gain reduced directly on the bitter GRNs): +22.4.
+  - **Soft stimulus, bitter 200 Hz.** G3: from 28.1 to 43.2 (+15.1, p < 0.001), with a gradual rise along hunger (29.8; 33.9; 41.4; 43.2). The bitter GRNs fall from 65.8 to 55.7 Hz. The 5 random choices: from −2.1 to +2.4, bitter GRNs unchanged. With soft bitter at 100 Hz the effect is small (+1.1): it matters more when bitter is strong, because the GABA neurons are more active.
+  - **Sugar alone.** G3 does not change MN9 (−0.1 standard, +1.0 soft).
+  - **Lesion** (full model against model without sNPFR, hunger 1). Standard 100 + 100 Hz: +3.7 (p 0.006). Soft 100 + 200 Hz: +7.5 (p < 0.001), and without sNPFR the bitter GRNs go back to 66 Hz. Sugar alone: −1.3 and +2.0.
+  - **Threshold variant (T).** Lowering the threshold of the 6 GABA neurons by 3 mV has no effect (from −1.1 to −0.2): what matters is the strength of their outgoing synapses, not their excitability.
+  - Two random choices (R3, R4) reduce MN9 by about 2 Hz even with sugar alone (p 0.02-0.03): small non-specific effects of inhibition added at random.
+- **Predictions.**
+  - Q1 (effect ≥ 4 Hz and lower bitter GRNs): borderline for MN9 with the standard stimulus (+4.0) and refuted for the bitter GRNs, as expected from the model's limit; **confirmed** with the soft stimulus (+15.1, bitter GRNs −10 Hz).
+  - Q2 (no effect with sugar alone): **confirmed** in both families.
+  - Q3 (the real targets beat all random choices): **confirmed** in both (+4.0 against at most +0.2; +15.1 against at most +2.4).
+  - Q4 (lesion ≥ 4 Hz with bitter, < 4 Hz without): not reached with the standard stimulus (+3.7, significant); **confirmed** with the soft stimulus (+7.5).
+  - Q5 (lower bitter GRNs only with the soft stimulus): **confirmed**.
+- **Conclusion.** The connectome contains a GABA brake specific to bitter: 6 neurons that receive from the bitter GRNs and inhibit them. Strengthening their outputs, as sNPF would do according to Inagaki 2014, reduces the effect of bitter on the PER without touching sugar, and 5 sets of GABA neurons taken at random do not. It is the first part of the model in which the connectome decides where and how much a state signal, which we broadcast generically, arrives. However it works fully only if the stimulated GRNs can be inhibited, which Shiu's standard stimulus prevents. For state experiments the standard stimulus is therefore unsuitable, and the soft stimulus must be validated on its own (B0 curve, comparison with the paper) before it becomes the reference.
+- **Limits.** Soft stimulus only on bitter (sugar stays standard, and the sugar GRNs also receive 71% of their input from GABA neurons, ignored so far). Sign and size of the action of sNPFR on the GABA neurons are hypotheses. 4 mV per event chosen without calibration.
+- **Evidence.** commit aeb341d (design), b865994 and following; run [48951946003](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48951946003); `benchmarks/x2_report.md`.
 
-### C1 · 2026-12-12 · Calibrazione dello stimolo morbido
-- **Domanda.** Quanti mV per evento deve valere lo stimolo morbido (finora 4, a occhio)? Richiesta di Simone: serve a tutto il progetto per far agire la modulazione sui neuroni stimolati.
-- **Disegno.** `docs/esperimento_3.md`, scritto prima delle simulazioni principali. Lo stimolo morbido rappresenta la corrente del recettore; al limite w → 0 è una corrente continua. Pesi confrontati a parità di frequenza dei GRN (Shiu definisce lo stimolo come frequenza del GRN). Regola: R1, senza modulazione MN9 entro 4 Hz dallo standard (S50, S100); R2, effetti dell'inibizione entro ±20% del limite (w = 0,25 mV); scegliere il w più grande che rispetta entrambe, altrimenti il più piccolo provato.
-- **Metodo.** Fase A (locale): curva ingresso → uscita dei GRN zucchero e amaro sinistri per w = 0,25; 0,5; 1; 2; 4; 6; 8 mV (`experiments/calib_transfer.py`, `benchmarks/calib/transfer.csv`); per ogni w la λ che dà 50 e 100 Hz. Fase B: 8 pesi (standard compreso) × 8 condizioni × 30 prove, zucchero e amaro morbidi con lo stesso w (`configs/c1_calibrazione.yaml`, `experiments/report_calib.py`).
-- **Risultato** (zucchero 100 Hz salvo dove detto, Δ in Hz, tutte p < 0,001 salvo dove detto).
-  - **Parità raggiunta:** GRN a 49,4–51,0 Hz e 99,5–102,8 Hz per tutti i pesi.
-  - **R2, convergenza:** a 0,5 mV tutti gli effetti sono entro il 10% del limite. A 1 mV ne esce uno (0,78); a 4 mV gli effetti su MN9 con amaro forte sono il 73% del limite (G3 con amaro 100: +16,0 contro +21,9). Lo standard ne mostra il 1-45%.
-  - **R1, equivalenza:** passa a S100 per tutti i pesi (Δ da −3,2 a +0,6), ma fallisce a S50 per tutti i pesi morbidi tranne 6 mV (da −3,7 a −13,9; con 0,25 mV MN9 16,1 contro 30,0). Il calo cresce al diminuire di w. Ipotesi: a parità di frequenza, i treni di spike morbidi sono più regolari di quelli di Poisson, e vicino alla soglia del PER conta la variabilità. Non è eliminabile scegliendo w.
-  - **Effetti dell'inibizione al limite (0,25 mV), che lo standard non vede:** G3 (sNPF sui 6 GABA, fame 1) +21,9 su MN9 con amaro 100 e GRN amaro −19,6 Hz (standard: +5,5 e −0,2); silenziare i 6 GABA alza i GRN amaro di 9,6 Hz e abbassa MN9 di 5,0; silenziare i 18 inibitori dei GRN zucchero alza i GRN zucchero di 16,6 Hz e MN9 di 10,0 (standard: +0,3 e +2,0).
-  - **Controllo con Chu et al. 2014:** l'amaro non riduce l'uscita dei GRN zucchero in nessun peso (da −0,4 a +0,4 Hz). Nel connettoma gli inibitori dei GRN zucchero sono quasi tutti diversi da quelli dei GRN amaro (1 su 18 in comune) e non sono accesi dall'amaro. Il modello riproduce il freno GABA sui GRN zucchero (Chu: GABA_B espande la gamma dinamica), non l'inibizione incrociata dall'amaro.
-- **Scelta.** Nessun peso rispetta R1 e R2 insieme, quindi per regola **w = 0,25 mV**. 0,5 mV darebbe gli stessi effetti entro il 10%, quindi la scelta è robusta. R1 fallisce solo a zucchero 50 Hz e per tutti i pesi morbidi: con lo stimolo morbido la curva del PER si sposta a destra nella parte bassa, e la curva B0 va rifatta con esso.
-- **Conseguenze per X2r.** Con 4 mV gli effetti erano sottostimati di circa il 20-30%: le conclusioni restano, l'ampiezza era conservativa.
-- **Prova.** commit a4f3a9e; run [49005995164](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49005995164); `benchmarks/c1_report.md`.
+### C1 · 2026-12-12 · Calibration of the soft stimulus
+- **Question.** How many mV per event should the soft stimulus be worth (so far 4, by eye)? Simone's request: the whole project needs it, so that modulation can act on the stimulated neurons.
+- **Design.** `docs/esperimento_3.md`, written before the main simulations. The soft stimulus represents the receptor current; in the limit w → 0 it is a continuous current. Weights compared at equal GRN frequency (Shiu defines the stimulus as GRN frequency). Rule: R1, without modulation MN9 within 4 Hz of standard (S50, S100); R2, effects of inhibition within ±20% of the limit (w = 0.25 mV); choose the largest w that satisfies both, otherwise the smallest tested.
+- **Method.** Phase A (local): input → output curve of the left sugar and bitter GRNs for w = 0.25; 0.5; 1; 2; 4; 6; 8 mV (`experiments/calib_transfer.py`, `benchmarks/calib/transfer.csv`); for each w the λ that gives 50 and 100 Hz. Phase B: 8 weights (standard included) × 8 conditions × 30 trials, sugar and bitter soft with the same w (`configs/c1_calibrazione.yaml`, `experiments/report_calib.py`).
+- **Result** (sugar 100 Hz unless stated, Δ in Hz, all p < 0.001 unless stated).
+  - **Parity reached:** GRNs at 49.4–51.0 Hz and 99.5–102.8 Hz for all weights.
+  - **R2, convergence:** at 0.5 mV all effects are within 10% of the limit. At 1 mV one falls outside (0.78); at 4 mV the effects on MN9 with strong bitter are 73% of the limit (G3 with bitter 100: +16.0 against +21.9). The standard stimulus shows 1-45% of them.
+  - **R1, equivalence:** passes at S100 for all weights (Δ from −3.2 to +0.6), but fails at S50 for all soft weights except 6 mV (from −3.7 to −13.9; with 0.25 mV MN9 16.1 against 30.0). The drop grows as w decreases. Hypothesis: at equal frequency, soft spike trains are more regular than Poisson ones, and near the PER threshold variability matters. It cannot be removed by choosing w.
+  - **Effects of inhibition at the limit (0.25 mV), invisible to the standard stimulus:** G3 (sNPF on the 6 GABA neurons, hunger 1) +21.9 on MN9 with bitter 100 and bitter GRNs −19.6 Hz (standard: +5.5 and −0.2); silencing the 6 GABA neurons raises the bitter GRNs by 9.6 Hz and lowers MN9 by 5.0; silencing the 18 inhibitors of the sugar GRNs raises the sugar GRNs by 16.6 Hz and MN9 by 10.0 (standard: +0.3 and +2.0).
+  - **Check against Chu et al. 2014:** bitter does not reduce the output of the sugar GRNs at any weight (from −0.4 to +0.4 Hz). In the connectome the inhibitors of the sugar GRNs are almost all different from those of the bitter GRNs (1 of 18 in common) and are not switched on by bitter. The model reproduces the GABA brake on the sugar GRNs (Chu: GABA_B expands the dynamic range), not cross-inhibition from bitter.
+- **Choice.** No weight satisfies R1 and R2 together, so by rule **w = 0.25 mV**. 0.5 mV would give the same effects within 10%, so the choice is robust. R1 fails only at sugar 50 Hz and for all soft weights: with the soft stimulus the PER curve shifts to the right in its lower part, and the B0 curve must be redone with it.
+- **Consequences for X2r.** With 4 mV the effects were underestimated by about 20-30%: the conclusions stand, the amplitude was conservative.
+- **Evidence.** commit a4f3a9e; run [49005995164](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49005995164); `benchmarks/c1_report.md`.
 
-### E10 · 2026-12-12 · La rete può accendere i produttori di peptide?
-- **Domanda.** Richiesta di Simone, per non trascurare nulla: al passo 0 (E9), accendere i sensori di sazietà non attivava nessun altro neurone. Esiste un'altra via con cui la rete accende i produttori di peptide?
-- **Disegno.** `docs/esperimento_3.md` (E10a-d), criteri fissati prima. Esplorativa.
-- **Metodo.** E10a: ingressi sinaptici delle 80 cellule neurosecretorie annotate più i 2 NPFL1-I (`experiments/explore_inputs.py`, `benchmarks/explore/inputs.md`). E10b-d: 39 gruppi di ingresso (23 sensoriali per classe e sottoclasse, più 16 tipi presinaptici principali dei produttori; `ids/fafb783_explore.csv`), attivati bilateralmente a 100 Hz con lo stimolo standard, senza e con attività di fondo (Poisson 200 Hz × 1 mV su ogni neurone: mediana circa 3 Hz, 72% dei neuroni attivi). 20 prove da 0,7 s, lettura sugli ultimi 500 ms, 79 job (`configs/e10_esplorativa.yaml`, `experiments/report_explore.py`).
-- **Risultato.**
-  - **Connettoma.** CRZ (le LNC che fanno sNPF), Hugin e le lNSC ricevono il 31-62% delle sinapsi da neuroni ascendenti, che portano segnali dal corpo attraverso il cordone ventrale. DH44, IPC, DH31 e NPFL1-I ricevono soprattutto da neuroni centrali. Quasi tutti i gruppi hanno un tipo presinaptico con abbastanza sinapsi da accenderli da solo; ITP non ha ingressi nel modello.
-  - **Sufficienza (E10c).** 14 dei 16 tipi presinaptici accendono il loro bersaglio anche senza fondo: per esempio CB3500 → DH44 27,7 Hz, CB4242 → CAPA 66,6, AN_multi_74 → Hugin 23,8, pC1d → NPFL1-I 10,2, CB0991 → IPC 9,2, AN_GNG_SAD_28 → CRZ 5,0.
-  - **Sensi (E10b, senza fondo).** I GRN dello zucchero e dell'acqua del labello non accendono nessun produttore. Li accendono: i neuroni ascendenti tutti insieme (CRZ 12,3, Hugin 21,4, NPFL1-I 16,1, lNSC 2,9 Hz); i meccanosensoriali non classificati (CAPA 59,4, CRZ 12,5); i sensoriali "unknown" (DMS 9,6, DH44 3,8); olfatto, termo e igrosensazione solo i NPFL1-I (3-8 Hz).
-  - **Con il fondo (E10d).** I produttori hanno un'attività spontanea (NPFL1-I 33,8 Hz, DH44 14,8, Hugin 14,3, CRZ 6,9, IPC 5,3). 53 effetti passano il criterio (|Δ| ≥ 1 Hz, Bonferroni su 429 confronti): soprattutto ascendenti (CRZ +14, Hugin +27, lNSC +18, NPFL1-I +11, IPC −5), sensoriali "unknown" (DH44 +39, DMS +28), faringei (DH44 +6, DMS +9), amaro (DMS +10, DH44 −4). Lo zucchero del labello resta senza effetto anche con il fondo (|Δ| ≤ 1 Hz ovunque).
-- **Conclusione.** La conclusione del passo 0 va corretta: era vera per i sensori di sazietà che avevamo scelto, non in generale. Nel connettoma esistono vie che accendono i produttori di peptide, ma non partono dal gusto dello zucchero sul labello. Partono soprattutto dal corpo (neuroni ascendenti, compresi quelli che arrivano alle LNC dell'sNPF), dalla faringe e da sensori interni non classificati. In un modello del solo cervello queste vie sono mute finché non le alimentiamo. Quindi lo stato metabolico può entrare nel modello come attività di neuroni ascendenti o faringei, oltre che imponendo i livelli dei peptidi; per farlo serve sapere quali ascendenti portano informazioni sui nutrienti, ed è una domanda di letteratura e di dati del cordone ventrale (BANC lo include).
-- **Limiti.** Attivare 1.736 ascendenti insieme non è fisiologico. Le classi sensoriali "unknown" e "mechanosensory" senza sottoclasse sono eterogenee. Stimolo standard per gli ingressi. Il fondo è una scelta (200 Hz × 1 mV), non calibrata su registrazioni.
-- **Prova.** commit b7ca4e0; run [49006764071](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49006764071); `benchmarks/e10_report.md`, `benchmarks/explore/inputs.md`.
+### E10 · 2026-12-12 · Can the network switch on the peptide producers?
+- **Question.** Simone's request, so as not to overlook anything: at step 0 (E9), switching on the satiety sensors activated no other neuron. Is there another route by which the network switches on the peptide producers?
+- **Design.** `docs/esperimento_3.md` (E10a-d), criteria fixed in advance. Exploratory.
+- **Method.** E10a: synaptic inputs of the 80 annotated neurosecretory cells plus the 2 NPFL1-I (`experiments/explore_inputs.py`, `benchmarks/explore/inputs.md`). E10b-d: 39 input groups (23 sensory by class and subclass, plus the 16 main presynaptic types of the producers; `ids/fafb783_explore.csv`), activated bilaterally at 100 Hz with the standard stimulus, without and with background activity (Poisson 200 Hz × 1 mV on every neuron: median about 3 Hz, 72% of neurons active). 20 trials of 0.7 s, readout over the last 500 ms, 79 jobs (`configs/e10_esplorativa.yaml`, `experiments/report_explore.py`).
+- **Result.**
+  - **Connectome.** CRZ (the LNCs that make sNPF), Hugin and the lNSC receive 31-62% of their synapses from ascending neurons, which carry signals from the body through the ventral nerve cord. DH44, IPC, DH31 and NPFL1-I receive mostly from central neurons. Almost all groups have one presynaptic type with enough synapses to switch them on by itself; ITP has no inputs in the model.
+  - **Sufficiency (E10c).** 14 of the 16 presynaptic types switch on their target even without background: for example CB3500 → DH44 27.7 Hz, CB4242 → CAPA 66.6, AN_multi_74 → Hugin 23.8, pC1d → NPFL1-I 10.2, CB0991 → IPC 9.2, AN_GNG_SAD_28 → CRZ 5.0.
+  - **Senses (E10b, without background).** The labellar sugar and water GRNs switch on no producer. Those that do: all ascending neurons together (CRZ 12.3, Hugin 21.4, NPFL1-I 16.1, lNSC 2.9 Hz); unclassified mechanosensory neurons (CAPA 59.4, CRZ 12.5); "unknown" sensory neurons (DMS 9.6, DH44 3.8); olfaction, thermo- and hygrosensation only the NPFL1-I (3-8 Hz).
+  - **With background (E10d).** The producers have spontaneous activity (NPFL1-I 33.8 Hz, DH44 14.8, Hugin 14.3, CRZ 6.9, IPC 5.3). 53 effects pass the criterion (|Δ| ≥ 1 Hz, Bonferroni over 429 comparisons): mostly ascending (CRZ +14, Hugin +27, lNSC +18, NPFL1-I +11, IPC −5), "unknown" sensory (DH44 +39, DMS +28), pharyngeal (DH44 +6, DMS +9), bitter (DMS +10, DH44 −4). Labellar sugar has no effect even with background (|Δ| ≤ 1 Hz everywhere).
+- **Conclusion.** The conclusion of step 0 must be corrected: it was true for the satiety sensors we had chosen, not in general. The connectome has routes that switch on the peptide producers, but they do not start from the taste of sugar on the labellum. They start mostly from the body (ascending neurons, including those reaching the sNPF LNCs), from the pharynx and from unclassified internal sensors. In a brain-only model these routes are silent until we feed them. So the metabolic state can enter the model as activity of ascending or pharyngeal neurons, besides imposing the peptide levels; for this we need to know which ascending neurons carry nutrient information, which is a question for the literature and for ventral nerve cord data (BANC includes it).
+- **Limits.** Activating 1,736 ascending neurons together is not physiological. The "unknown" and "mechanosensory" sensory classes without subclass are heterogeneous. Standard stimulus for the inputs. The background is a choice (200 Hz × 1 mV), not calibrated on recordings.
+- **Evidence.** commit b7ca4e0; run [49006764071](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49006764071); `benchmarks/e10_report.md`, `benchmarks/explore/inputs.md`.
 
-### B0m · 2026-12-12 · Curva base del PER con lo stimolo morbido calibrato
-- **Domanda.** Come cambia la curva base del PER passando dallo stimolo standard di Shiu a quello morbido a 0,25 mV (C1)?
-- **Metodo.** GRN zucchero sinistri a 10, 25, 35, 50, 60, 75, 100 e 150 Hz di uscita, standard (λ = frequenza) e morbido (λ dalla curva di `benchmarks/calib/transfer.csv`, da 1.190 a 7.446 Hz); 30 prove da 1,2 s, lettura sugli ultimi 1000 ms (`configs/b0_morbido.yaml`, `experiments/report_b0soft.py`). 150 Hz è il massimo raggiungibile con 0,25 mV a dt = 0,1 ms.
-- **Risultato.** Frequenza dei GRN centrata in tutti i punti (entro 1 Hz, 150,7 contro 147,6 a 150). Il massimo di MN9 è lo stesso (72,5 contro 71,2 Hz), ma la curva morbida si sposta a destra: metà del massimo a circa 65 Hz di GRN invece di 54. Differenze: 35 Hz −6,9; 50 Hz −11,9 (P(risposta) 0,30 contro 0,97); 60 Hz −12,6; 75 Hz −4,5; 100 Hz −2,2 (p 0,018); 150 Hz +1,3 (n.s.).
-- **Conclusione.** Con lo stimolo morbido il PER ha bisogno di circa 11 Hz di GRN in più per partire; sopra 75 Hz le due curve coincidono. Per gli esperimenti di stato con lo stimolo morbido, il punto di lavoro "a metà curva" va spostato da 50 a circa 65 Hz di GRN.
-- **Prova.** run [49019079145](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49019079145); `benchmarks/b0_morbido_report.md`.
+### B0m · 2026-12-12 · Baseline PER curve with the calibrated soft stimulus
+- **Question.** How does the baseline PER curve change when switching from Shiu's standard stimulus to the soft one at 0.25 mV (C1)?
+- **Method.** Left sugar GRNs at 10, 25, 35, 50, 60, 75, 100 and 150 Hz output, standard (λ = frequency) and soft (λ from the curve in `benchmarks/calib/transfer.csv`, from 1,190 to 7,446 Hz); 30 trials of 1.2 s, readout over the last 1000 ms (`configs/b0_morbido.yaml`, `experiments/report_b0soft.py`). 150 Hz is the maximum reachable with 0.25 mV at dt = 0.1 ms.
+- **Result.** GRN frequency on target at every point (within 1 Hz, 150.7 against 147.6 at 150). The MN9 maximum is the same (72.5 against 71.2 Hz), but the soft curve shifts to the right: half-maximum at about 65 Hz of GRN instead of 54. Differences: 35 Hz −6.9; 50 Hz −11.9 (P(response) 0.30 against 0.97); 60 Hz −12.6; 75 Hz −4.5; 100 Hz −2.2 (p 0.018); 150 Hz +1.3 (n.s.).
+- **Conclusion.** With the soft stimulus the PER needs about 11 Hz more GRN activity to start; above 75 Hz the two curves coincide. For state experiments with the soft stimulus, the "mid-curve" working point must be moved from 50 to about 65 Hz of GRN.
+- **Evidence.** run [49019079145](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49019079145); `benchmarks/b0_morbido_report.md`.
 
-### E11 · 2026-12-12 · Da dove arrivano i segnali di nutrienti ai produttori di peptide?
-- **Domanda.** Dopo E10: quali neuroni ascendenti o sensori interni portano informazioni sui nutrienti ai produttori di peptide?
-- **Letteratura** (via PubMed).
-  - Dus et al. 2015 ([doi:10.1016/j.neuron.2015.05.032](https://doi.org/10.1016/j.neuron.2015.05.032)): le 6 cellule DH44 sono accese direttamente dagli zuccheri nutritivi.
-  - Oh et al. 2021 ([doi:10.1016/j.neuron.2021.04.028](https://doi.org/10.1016/j.neuron.2021.04.028)): da sazi le DH44 sono spente dallo stiramento del gozzo (Piezo) e da neuroni Hugin del cordone ventrale accesi dal glucosio interno.
-  - Wang et al. 2020 ([doi:10.1016/j.neuron.2020.08.017](https://doi.org/10.1016/j.neuron.2020.08.017)): una parte delle IPC innerva il gozzo e sente il suo riempimento con Piezo.
-  - Jourjine et al. 2016 ([doi:10.1016/j.cell.2016.06.046](https://doi.org/10.1016/j.cell.2016.06.046)): 4 neuroni ISN sentono l'AKH e l'osmolalità dell'emolinfa e spostano il consumo fra zucchero e acqua.
-  - Cui et al. 2026 ([doi:10.1038/s41586-026-11315-8](https://doi.org/10.1038/s41586-026-11315-8)): neuroni sensoriali enterici dell'esofago (Gr43a) sentono lo zucchero ingerito ed eccitano IN1.
-  - Chen et al. 2023 ([doi:10.1038/s41593-023-01281-z](https://doi.org/10.1038/s41593-023-01281-z)): gli ascendenti studiati codificano soprattutto movimento e azioni, non nutrienti.
-- **BANC** (cervello più cordone ventrale; `experiments/banc_ascending.py`, workflow `explore-banc`, `benchmarks/explore/banc_e11.md`). Nelle cellule neurosecretorie del cervello:
-  - IPC: 11% degli ingressi diretti dai "neuroni sensoriali dell'aorta" (5 neuroni, 1.062 sinapsi), che in FAFB sono CB0991, e un ascendente molto forte (AN27X017, circa 1.000 sinapsi).
-  - DMS: 15% degli ingressi diretti da sensori del tratto digerente anteriore (gusto interno e multidendritici), che in FAFB sono gli ENS1-5.
-  - DH44: 92% da neuroni centrali; a 2-3 passaggi pesano gusto interno di esofago e faringe e sensori dell'addome (circa 3% ciascuno).
-  - CRZ (le LNC dell'sNPF): 36% da ascendenti (AN05B101_b, AN05B096, AN05B100, ANXXX139), che ricevono soprattutto da interneuroni del cordone; 14% da neuroni orfani dell'antenna.
-  - Hugin del SEZ: 49% da ascendenti (AN06A030 = AN_multi_74 in FAFB).
-  - I "sensori di nutrienti dell'emolinfa" annotati in BANC sono gli ISN (con Ilp3) e SLP444.
-- **Simulazioni nel modello FAFB** (100 Hz, stimolo standard, 5 prove, senza fondo; `benchmarks/explore/candidati_fafb.csv`):
-  - CB0991 (aorta) → IPC 8,9 Hz.
-  - ENS1-5 (esofago) → DMS 11,4 Hz e DH44 4,3 Hz; nessun tipo ENS basta da solo.
-  - AN_multi_74 → Hugin 28,0 Hz.
-  - AN_multi_92 → CRZ 2,2 Hz.
-  - ISN → nessun produttore; le corrispondenze FAFB di AN27X017 → nessuno (in FAFB gli ascendenti sono tagliati e le corrispondenze sono incerte).
-- **Conclusione.** I segnali di nutrienti arrivano ai produttori soprattutto per via ormonale (glucosio, AKH, peptidi intestinali agiscono direttamente sulle cellule). Le vie nervose individuate sono quattro, tutte presenti nel modello FAFB: sensori del tratto digerente anteriore verso DMS e DH44; neuroni dell'aorta (CB0991) verso le IPC; ascendenti verso Hugin e verso le LNC dell'sNPF. Lo zucchero sul labello non è fra queste. Per i dati dei pazienti la conseguenza è pratica: il glucosio può entrare nel modello come azione diretta sulle cellule che lo sentono (DH44, IPC) e come attività dei sensori dell'esofago durante il pasto, invece di una "fame" generica.
-- **Limiti.** Le corrispondenze BANC → FAFB degli ascendenti sono ambigue (un tipo BANC corrisponde a 4-5 tipi FAFB). L'influenza a più passaggi è strutturale, non dinamica. Funzione degli ascendenti verso CRZ sconosciuta.
+### E11 · 2026-12-12 · Where do nutrient signals to the peptide producers come from?
+- **Question.** After E10: which ascending neurons or internal sensors carry nutrient information to the peptide producers?
+- **Literature** (via PubMed).
+  - Dus et al. 2015 ([doi:10.1016/j.neuron.2015.05.032](https://doi.org/10.1016/j.neuron.2015.05.032)): the 6 DH44 cells are switched on directly by nutritive sugars.
+  - Oh et al. 2021 ([doi:10.1016/j.neuron.2021.04.028](https://doi.org/10.1016/j.neuron.2021.04.028)): in fed flies the DH44 cells are switched off by crop stretch (Piezo) and by Hugin neurons of the ventral nerve cord switched on by internal glucose.
+  - Wang et al. 2020 ([doi:10.1016/j.neuron.2020.08.017](https://doi.org/10.1016/j.neuron.2020.08.017)): a subset of IPCs innervates the crop and senses its filling with Piezo.
+  - Jourjine et al. 2016 ([doi:10.1016/j.cell.2016.06.046](https://doi.org/10.1016/j.cell.2016.06.046)): 4 ISN neurons sense AKH and haemolymph osmolality and shift consumption between sugar and water.
+  - Cui et al. 2026 ([doi:10.1038/s41586-026-11315-8](https://doi.org/10.1038/s41586-026-11315-8)): enteric sensory neurons of the oesophagus (Gr43a) sense ingested sugar and excite IN1.
+  - Chen et al. 2023 ([doi:10.1038/s41593-023-01281-z](https://doi.org/10.1038/s41593-023-01281-z)): the ascending neurons studied mostly encode movement and actions, not nutrients.
+- **BANC** (brain plus ventral nerve cord; `experiments/banc_ascending.py`, workflow `explore-banc`, `benchmarks/explore/banc_e11.md`). In the neurosecretory cells of the brain:
+  - IPC: 11% of direct input from the "aorta sensory neurons" (5 neurons, 1,062 synapses), which in FAFB are CB0991, and one very strong ascending neuron (AN27X017, about 1,000 synapses).
+  - DMS: 15% of direct input from foregut sensors (internal taste and multidendritic), which in FAFB are ENS1-5.
+  - DH44: 92% from central neurons; at 2-3 steps, internal taste of oesophagus and pharynx and abdominal sensors weigh in (about 3% each).
+  - CRZ (the sNPF LNCs): 36% from ascending neurons (AN05B101_b, AN05B096, AN05B100, ANXXX139), which receive mostly from interneurons of the nerve cord; 14% from orphan antennal neurons.
+  - SEZ Hugin: 49% from ascending neurons (AN06A030 = AN_multi_74 in FAFB).
+  - The "haemolymph nutrient sensors" annotated in BANC are the ISNs (with Ilp3) and SLP444.
+- **Simulations in the FAFB model** (100 Hz, standard stimulus, 5 trials, no background; `benchmarks/explore/candidati_fafb.csv`):
+  - CB0991 (aorta) → IPC 8.9 Hz.
+  - ENS1-5 (oesophagus) → DMS 11.4 Hz and DH44 4.3 Hz; no single ENS type is enough on its own.
+  - AN_multi_74 → Hugin 28.0 Hz.
+  - AN_multi_92 → CRZ 2.2 Hz.
+  - ISN → no producer; the FAFB matches of AN27X017 → none (in FAFB the ascending neurons are cut and the matches are uncertain).
+- **Conclusion.** Nutrient signals reach the producers mostly by hormonal routes (glucose, AKH, gut peptides act directly on the cells). The neural routes found are four, all present in the FAFB model: foregut sensors to DMS and DH44; aorta neurons (CB0991) to the IPCs; ascending neurons to Hugin and to the sNPF LNCs. Sugar on the labellum is not among them. For patient data the practical consequence is that glucose can enter the model as a direct action on the cells that sense it (DH44, IPC) and as activity of the oesophageal sensors during the meal, rather than as a generic "hunger".
+- **Limits.** BANC → FAFB matches of the ascending neurons are ambiguous (one BANC type matches 4-5 FAFB types). Multi-step influence is structural, not dynamic. Function of the ascending neurons onto CRZ unknown.
 
-### X1m · 2026-12-12 · X1 con lo stimolo morbido: quanto può spostare la curva il guadagno dei GRN?
-- **Domanda.** X1 regge con lo stimolo morbido calibrato (C1)? Quanto margine di spostamento dà la neuromodulazione dei GRN, in vista di M1 v0?
-- **Metodo.** Come X1 (`configs/x1m_morbido.yaml`, stessi bracci, regole e semi), con 0,25 mV per evento; zucchero a 65 e 100 Hz di GRN (λ 3.148,5 e 4.723,8), amaro a 0, 50 e 100 Hz di GRN (λ 0, 2.598,8, 4.715); 30 trial, 90 job.
-- **Risultato** (MN9, Hz; Δ fra h = 1 e h = 0).
-  - B, via rete: Δ fra −0,2 e +0,6 ovunque (n.s.). Come in X1, la rete non porta la fame al PER.
-  - C, neuromodulazione: zucchero 65 Hz da 37,8 a 54,6 (Δ +16,8), saturo da h = 0,5; zucchero 100 Hz Δ +9,7. Miscele più sensibili che in X1: 65 + 50 Hz da 6,6 a 43,6 (Δ +37,0); 65 + 100 Hz da 0,0 a 25,9.
-  - D: con zucchero solo agisce solo la componente zucchero (+13,9 a 65 Hz; amaro +1,7 n.s.). Nella miscela 65 + 100 Hz le due componenti da sole danno +3,5 e +1,8 ma insieme +25,9: con lo stimolo morbido si **sinergizzano** (in X1 standard si sommavano).
-  - D, w_syn ±20%: Δ +26,5 (−20%), +16,8 (nominale), +7,0 (+20%). La direzione è stabile, l'ampiezza no.
-  - **Margine di spostamento.** Letto sulla curva B0m, il guadagno massimo dei GRN zucchero (gmax 0,5, cioè ×1,5 sulle uscite) equivale a portare i GRN da 65 a circa 87 Hz e da 100 a circa 132 Hz: circa ×1,33 sulla frequenza dei GRN.
-- **Conclusione.** Le conclusioni di X1 reggono con lo stimolo morbido. La neuromodulazione dei GRN sposta la curva di un fattore circa 1,3 in frequenza; se basti per lo spostamento di 4,6× in concentrazione di Inagaki dipende dalla curva concentrazione → frequenza dei GRN, che M1 v0 deve introdurre. Con stimoli inibibili le due vie di Inagaki interagiscono nelle miscele, quindi vanno calibrate insieme sulle miscele, non solo separatamente.
-- **Prova.** commit 43413cf; run [49022463389](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49022463389); `benchmarks/x1m_report.md`.
+### X1m · 2026-12-12 · X1 with the soft stimulus: how far can GRN gain shift the curve?
+- **Question.** Does X1 hold with the calibrated soft stimulus (C1)? How much shifting room does GRN neuromodulation give, in view of M1 v0?
+- **Method.** As X1 (`configs/x1m_morbido.yaml`, same arms, rules and seeds), with 0.25 mV per event; sugar at 65 and 100 Hz of GRN (λ 3,148.5 and 4,723.8), bitter at 0, 50 and 100 Hz of GRN (λ 0, 2,598.8, 4,715); 30 trials, 90 jobs.
+- **Result** (MN9, Hz; Δ between h = 1 and h = 0).
+  - B, network route: Δ between −0.2 and +0.6 everywhere (n.s.). As in X1, the network does not carry hunger to the PER.
+  - C, neuromodulation: sugar 65 Hz from 37.8 to 54.6 (Δ +16.8), saturating from h = 0.5; sugar 100 Hz Δ +9.7. Mixtures more sensitive than in X1: 65 + 50 Hz from 6.6 to 43.6 (Δ +37.0); 65 + 100 Hz from 0.0 to 25.9.
+  - D: with sugar alone only the sugar component acts (+13.9 at 65 Hz; bitter +1.7 n.s.). In the 65 + 100 Hz mixture the two components alone give +3.5 and +1.8 but together +25.9: with the soft stimulus they **synergise** (in standard X1 they added up).
+  - D, w_syn ±20%: Δ +26.5 (−20%), +16.8 (nominal), +7.0 (+20%). The direction is stable, the amplitude is not.
+  - **Shifting room.** Read on the B0m curve, the maximum gain of the sugar GRNs (gmax 0.5, i.e. ×1.5 on the outputs) is equivalent to bringing the GRNs from 65 to about 87 Hz and from 100 to about 132 Hz: about ×1.33 in GRN frequency.
+- **Conclusion.** The conclusions of X1 hold with the soft stimulus. GRN neuromodulation shifts the curve by a factor of about 1.3 in frequency; whether this is enough for Inagaki's 4.6× shift in concentration depends on the concentration → GRN frequency curve, which M1 v0 must introduce. With inhibitable stimuli the two Inagaki routes interact in mixtures, so they must be calibrated together on mixtures, not only separately.
+- **Evidence.** commit 43413cf; run [49022463389](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49022463389); `benchmarks/x1m_report.md`.
 
-### M1c · 2026-12-12 · M1 v0 e v1: quanto guadagno serve sulle due vie di Inagaki?
-- **Disegno.** `docs/esperimento_4.md` (scritto prima dei dati). Config `configs/m1_calibrazione.yaml`, rapporto `experiments/report_m1.py`; stimolo morbido 0,25 mV, 30 prove, 70 job.
-- **v0, via dopamina** (guadagno g sulle uscite dei GRN zucchero; S50 = GRN a cui MN9 arriva a metà del massimo del controllo, 36 Hz).
-  - S50: 62,2 Hz (g = 0), 43,7 (g = 0,5; spostamento 1,42×), 31,1 (g = 1; 2,00×); con g = 2 e 4 MN9 supera la soglia già a 25 Hz, il più basso testato (spostamento > 2,5×).
-  - Il guadagno alza anche il massimo: MN9 a 150 Hz da 72,0 (g = 0) a 99,2 (g = 4).
-  - I GRN misurati a 65 Hz scendono un poco con g (65,0 → 59,6 a g = 2): l'inibizione presinaptica viene reclutata.
-- **v1, via AKH → sNPF** (guadagno g sulle uscite dei 6 neuroni GABA presinaptici ai GRN amaro; zucchero 65 Hz; B50 = GRN amaro a cui MN9 scende a metà del valore senza amaro).
-  - B50: 35,7 Hz (g = 0), 43,4 (1,22×), 53,9 (g = 3; 1,51×), 67,8 (g = 6; 1,90×), 81,4 (g = 10; 2,28×). Crescita sempre più lenta.
-  - MN9 senza amaro invariato (38,4-38,8 Hz a ogni g): la via è specifica per l'amaro.
-  - Frequenza misurata dei GRN amaro a 100 Hz obiettivo: 100 → 91 → 77 → 66 → 59 con g: l'effetto passa dall'inibizione presinaptica.
-- **Previsioni.** P1 (S50 monotono, circa 1,3× a g = 0,5): **confermata** (1,42×). P2 (saturazione oltre g = 2): **smentita**, lo spostamento continua a crescere e il massimo si alza. P3 (B50 monotono, MN9 senza amaro invariato): **confermata**. P4 (GRN amaro misurati scendono con g): **confermata**.
-- **Conclusione.** Entrambe le vie spostano la curva nella direzione giusta e in modo specifico. La via dopamina ha margine ampio (oltre 2,5× in frequenza), ma con guadagni alti cambia anche il massimo, cosa che nei dati comportamentali (frazione di PER) non si vede: conviene restare a g ≤ 1. La via GABA6 ha margine limitato (2,3× a g = 10, con rendimento decrescente). Se 4,8× in concentrazione equivalgano a più di circa 2× in frequenza dipende dalla curva concentrazione → frequenza dei GRN amaro: se sì, la sola via GABA6 non basta e serve un secondo bersaglio dell'sNPF. La scelta di g resta aperta fino a quella conversione (criterio in `docs/esperimento_4.md`).
-- **Prova.** commit 0b9ac8e; run [49025953686](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49025953686); `benchmarks/m1_report.md`.
+### M1c · 2026-12-12 · M1 v0 and v1: how much gain do the two Inagaki routes need?
+- **Design.** `docs/esperimento_4.md` (written before the data). Config `configs/m1_calibrazione.yaml`, report `experiments/report_m1.py`; soft stimulus 0.25 mV, 30 trials, 70 jobs.
+- **v0, dopamine route** (gain g on the outputs of the sugar GRNs; S50 = GRN frequency at which MN9 reaches half of the control maximum, 36 Hz).
+  - S50: 62.2 Hz (g = 0), 43.7 (g = 0.5; shift 1.42×), 31.1 (g = 1; 2.00×); with g = 2 and 4 MN9 crosses threshold already at 25 Hz, the lowest tested (shift > 2.5×).
+  - The gain also raises the maximum: MN9 at 150 Hz from 72.0 (g = 0) to 99.2 (g = 4).
+  - The GRNs measured at 65 Hz drop slightly with g (65.0 → 59.6 at g = 2): presynaptic inhibition is recruited.
+- **v1, AKH → sNPF route** (gain g on the outputs of the 6 GABA neurons presynaptic to the bitter GRNs; sugar 65 Hz; B50 = bitter GRN frequency at which MN9 falls to half of its value without bitter).
+  - B50: 35.7 Hz (g = 0), 43.4 (1.22×), 53.9 (g = 3; 1.51×), 67.8 (g = 6; 1.90×), 81.4 (g = 10; 2.28×). Growth gets slower and slower.
+  - MN9 without bitter unchanged (38.4-38.8 Hz at every g): the route is specific to bitter.
+  - Measured frequency of the bitter GRNs at a 100 Hz target: 100 → 91 → 77 → 66 → 59 with g: the effect passes through presynaptic inhibition.
+- **Predictions.** P1 (S50 monotonic, about 1.3× at g = 0.5): **confirmed** (1.42×). P2 (saturation beyond g = 2): **refuted**, the shift keeps growing and the maximum rises. P3 (B50 monotonic, MN9 without bitter unchanged): **confirmed**. P4 (measured bitter GRNs drop with g): **confirmed**.
+- **Conclusion.** Both routes shift the curve in the right direction and specifically. The dopamine route has ample room (over 2.5× in frequency), but at high gains it also changes the maximum, which is not seen in behavioural data (PER fraction): it is better to stay at g ≤ 1. The GABA6 route has limited room (2.3× at g = 10, with diminishing returns). Whether 4.8× in concentration equals more than about 2× in frequency depends on the concentration → frequency curve of the bitter GRNs: if so, the GABA6 route alone is not enough and a second sNPF target is needed. The choice of g stays open until that conversion (criterion in `docs/esperimento_4.md`).
+- **Evidence.** commit 0b9ac8e; run [49025953686](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49025953686); `benchmarks/m1_report.md`.
 
-### M2 · 2026-12-13 · Primi clamp sulla mosca virtuale
-- **Disegno.** `docs/esperimento_5.md`, approvato da Simone. Tabella di riferimento: curva del PER (GRN zucchero 25-150 Hz, stimolo morbido, 30 prove) per 12 valori della manopola zucchero g_s (`configs/m2_clamp.yaml`, 96 job); le condizioni di clamp si leggono sulla tabella (`experiments/report_m2.py`). g_s = −ln(x)/ln 4 fra −0,9 e 1, con x = DILP (H-insulina) o G (H-glucosio).
-- **Tabella.** Lato fame come in M1c (g_s = 1: S50 31,2 Hz, 2,0×). Lato sazietà molto ripido: S50 76,3 (g_s −0,25), 103,4 (−0,5), 144,2 (−0,66), oltre 150 Hz da −0,75. A 65 Hz di GRN, MN9 va da 38,7 (g_s 0) a 17,2 (−0,25) e a 0 già a −0,5.
-- **Clamp** (S50 in Hz di GRN / MN9 a 65 Hz).
-  - Euglicemico iperinsulinemico: H-insulina, DILP 2 → 103,4 / 0,0, DILP 4 → PER assente fino a 150 Hz; H-glucosio, invariato (63,1 / 38,7). È la condizione che separa le ipotesi.
-  - Iperglicemico (K = 2): con entrambe le ipotesi il PER crolla già fra G 1,5 e 2 (H-glucosio: 81,7 / 11,6 a G 1,5; 103,4 / 0 a G 2). I gradini da 3 a 6 sono tutti al pavimento.
-  - Secrezione ridotta (K = 4) con H-insulina: a glicemia normale la mosca è "affamata" (32,6 / 58,7, come a 24 h di digiuno in M1c) e torna al basale solo a G 2. Con H-glucosio identica alla normale.
-  - Variante resistenza (manopola a metà per x > 1): la risposta si distribuisce sui 6 gradini (G 1,5 → 74,3; G 3 → 97,6; G 6 → 114,2).
-  - Trealosio clampato: invariato (per costruzione, nessuna via propria).
-- **Conclusione.** Il clamp euglicemico è il test che decide fra insulina e glucosio come motore della via dopamina; con la secrezione ridotta le due ipotesi danno fenotipi opposti a glicemia normale. Il lato sazietà del modello è molto ripido: senza dati per calibrarlo, i clamp iperglicemici saturano ai primi gradini, e solo la variante a metà pendenza dà una curva graduata. Tutto dipende dalla legge stato → manopola, che non è calibrata sul lato sazietà: sono previsioni di ipotesi, non risultati sulla biologia.
-- **Prova.** commit 77eb102; run [49098078146](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49098078146); `benchmarks/m2_report.md`.
+### M2 · 2026-12-13 · First clamps on the virtual fly
+- **Design.** `docs/esperimento_5.md`, approved by Simone. Reference table: PER curve (sugar GRNs 25-150 Hz, soft stimulus, 30 trials) for 12 values of the sugar knob g_s (`configs/m2_clamp.yaml`, 96 jobs); the clamp conditions are read off the table (`experiments/report_m2.py`). g_s = −ln(x)/ln 4 between −0.9 and 1, with x = DILP (H-insulin) or G (H-glucose).
+- **Table.** Hunger side as in M1c (g_s = 1: S50 31.2 Hz, 2.0×). Satiety side very steep: S50 76.3 (g_s −0.25), 103.4 (−0.5), 144.2 (−0.66), beyond 150 Hz from −0.75. At 65 Hz of GRN, MN9 goes from 38.7 (g_s 0) to 17.2 (−0.25) and to 0 already at −0.5.
+- **Clamps** (S50 in Hz of GRN / MN9 at 65 Hz).
+  - Euglycaemic hyperinsulinaemic: H-insulin, DILP 2 → 103.4 / 0.0, DILP 4 → no PER up to 150 Hz; H-glucose, unchanged (63.1 / 38.7). This is the condition that separates the hypotheses.
+  - Hyperglycaemic (K = 2): with both hypotheses the PER collapses already between G 1.5 and 2 (H-glucose: 81.7 / 11.6 at G 1.5; 103.4 / 0 at G 2). Steps 3 to 6 are all at the floor.
+  - Reduced secretion (K = 4) with H-insulin: at normal glycaemia the fly is "hungry" (32.6 / 58.7, as after 24 h of starvation in M1c) and returns to baseline only at G 2. With H-glucose identical to normal.
+  - Resistance variant (knob at half slope for x > 1): the response spreads over the 6 steps (G 1.5 → 74.3; G 3 → 97.6; G 6 → 114.2).
+  - Trehalose clamped: unchanged (by construction, no route of its own).
+- **Conclusion.** The euglycaemic clamp is the test that decides between insulin and glucose as the driver of the dopamine route; with reduced secretion the two hypotheses give opposite phenotypes at normal glycaemia. The satiety side of the model is very steep: without data to calibrate it, hyperglycaemic clamps saturate at the first steps, and only the half-slope variant gives a graded curve. Everything depends on the state → knob law, which is not calibrated on the satiety side: these are predictions of hypotheses, not results about biology.
+- **Evidence.** commit 77eb102; run [49098078146](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49098078146); `benchmarks/m2_report.md`.
 
-### L1 · 2026-12-13 · M2 a confronto con la letteratura
-- **Metodo.** Ricerca su PubMed (PER e sensibilità allo zucchero con dieta zuccherina, insulina, iperglicemia); dei due lavori chiave ho letto i passaggi pertinenti estratti per parola chiave dal testo completo, non l'articolo intero; i valori numerici sono nelle figure e non sono stati estratti.
-- **Insulina sui GRN zucchero** (Arntsen et al. 2026, [doi:10.1016/j.isci.2026.117524](https://doi.org/10.1016/j.isci.2026.117524)). Il recettore dell'insulina (InR) è espresso nei GRN zucchero. Bloccarlo (InR dominante negativo o RNAi) aumenta il PER a tutte le concentrazioni di saccarosio, ma solo da sazi, non dopo 24 h di digiuno. InR costitutivamente attivo riduce le risposte di calcio dei GRN al saccarosio, ma non cambia il PER né l'assunzione in mosche a digiuno da 6 o 24 h. Non c'è effetto sui GRN delle zampe.
-- **Zucchero cronico sui GRN** (May et al. 2019, [doi:10.1016/j.celrep.2019.04.027](https://doi.org/10.1016/j.celrep.2019.04.027)). Dieta con 30% di saccarosio: PER e risposte presinaptiche dei GRN invariate dopo 1 giorno, poi in calo progressivo fino a 7-10 giorni; le mosche rispondono ancora al 30% di saccarosio. Funzionano anche glucosio e fruttosio, non dolcificanti né grassi; non dipende dall'obesità né dai livelli di trascritto delle DILP. Meccanismo: OGT, sensore del metabolismo del glucosio, dentro i GRN. Correggere il deficit gustativo previene l'iperalimentazione e l'obesità. Seguono effetti centrali (May et al. 2020, [doi:10.7554/eLife.54530](https://doi.org/10.7554/eLife.54530)) e una riprogrammazione epigenetica in parte permanente (Vaziri et al. 2020, [doi:10.1126/sciadv.abc8492](https://doi.org/10.1126/sciadv.abc8492)).
-- **Confronto con M2.**
-  - Direzione: confermata per entrambe le ipotesi. Più insulina e più zucchero riducono la sensibilità allo zucchero, e agiscono proprio sui GRN zucchero, dove il modello mette la manopola.
-  - Le due ipotesi non sono alternative ma lavorano su **scale di tempo diverse**: l'insulina agisce sui GRN in ore e soprattutto da sazi (H-insulina, rapida); il glucosio agisce attraverso OGT in giorni (H-glucosio, cronica). Il clamp a stato stazionario di M2 corrisponde solo alla prima.
-  - Entità: il lato sazietà del modello è **troppo ripido**. Nei dati il PER si riduce ma non si spegne (dieta) e l'InR iperattivo non cambia il PER se la mosca è affamata; nel modello DILP 2 o G 2 spengono il PER a metà curva. La variante a metà pendenza è più vicina ai dati.
-  - Interazione con la fame: nei dati la fame prevale sull'insulina (effetto di InR solo da sazi). Nel modello la manopola è una sola e somma tutto: le vie vanno separate (dopamina in su, InR in giù, con InR efficace solo da sazi).
-- **Conclusione.** Il confronto qualitativo è favorevole e cambia il modello in tre punti: (1) due componenti della manopola, dopamina e InR, con la fame che prevale; (2) una componente lenta del glucosio (OGT, giorni), fuori dal clamp a stato stazionario; (3) lato sazietà meno ripido. Per calibrare l'entità servono i valori delle figure di Arntsen 2026 e May 2019 (PER per concentrazione).
+### L1 · 2026-12-13 · M2 compared with the literature
+- **Method.** PubMed search (PER and sugar sensitivity with sugar diet, insulin, hyperglycaemia); of the two key papers I read the relevant passages extracted by keyword from the full text, not the whole article; the numerical values are in the figures and were not extracted.
+- **Insulin on the sugar GRNs** (Arntsen et al. 2026, [doi:10.1016/j.isci.2026.117524](https://doi.org/10.1016/j.isci.2026.117524)). The insulin receptor (InR) is expressed in the sugar GRNs. Blocking it (dominant-negative InR or RNAi) increases the PER at all sucrose concentrations, but only in fed flies, not after 24 h of starvation. Constitutively active InR reduces the calcium responses of the GRNs to sucrose, but changes neither the PER nor intake in flies starved for 6 or 24 h. No effect on leg GRNs.
+- **Chronic sugar on the GRNs** (May et al. 2019, [doi:10.1016/j.celrep.2019.04.027](https://doi.org/10.1016/j.celrep.2019.04.027)). Diet with 30% sucrose: PER and presynaptic GRN responses unchanged after 1 day, then progressively lower up to 7-10 days; the flies still respond to 30% sucrose. Glucose and fructose also work, sweeteners and fats do not; it does not depend on obesity nor on DILP transcript levels. Mechanism: OGT, a sensor of glucose metabolism, inside the GRNs. Correcting the taste deficit prevents overfeeding and obesity. Central effects follow (May et al. 2020, [doi:10.7554/eLife.54530](https://doi.org/10.7554/eLife.54530)) and a partly permanent epigenetic reprogramming (Vaziri et al. 2020, [doi:10.1126/sciadv.abc8492](https://doi.org/10.1126/sciadv.abc8492)).
+- **Comparison with M2.**
+  - Direction: confirmed for both hypotheses. More insulin and more sugar reduce sugar sensitivity, and they act precisely on the sugar GRNs, where the model puts the knob.
+  - The two hypotheses are not alternatives but work on **different time scales**: insulin acts on the GRNs within hours and mostly in fed flies (H-insulin, fast); glucose acts through OGT over days (H-glucose, chronic). The steady-state clamp of M2 corresponds only to the former.
+  - Size: the satiety side of the model is **too steep**. In the data the PER decreases but does not switch off (diet), and hyperactive InR does not change the PER if the fly is hungry; in the model DILP 2 or G 2 switch off the PER at mid-curve. The half-slope variant is closer to the data.
+  - Interaction with hunger: in the data hunger prevails over insulin (InR effect only in fed flies). In the model there is a single knob that sums everything: the routes must be separated (dopamine up, InR down, with InR effective only in fed flies).
+- **Conclusion.** The qualitative comparison is favourable and changes the model in three points: (1) two components of the knob, dopamine and InR, with hunger prevailing; (2) a slow glucose component (OGT, days), outside the steady-state clamp; (3) a less steep satiety side. To calibrate the size we need the values in the figures of Arntsen 2026 and May 2019 (PER per concentration).
 
-### L2 · 2026-12-13 · Valori dalle figure: insulina, digiuno e dieta zuccherina
-- **Fonte.** PDF forniti da Simone: Arntsen et al. 2026 ([doi:10.1016/j.isci.2026.117524](https://doi.org/10.1016/j.isci.2026.117524)), Fig. 2; May et al. 2019 ([doi:10.1016/j.celrep.2019.04.027](https://doi.org/10.1016/j.celrep.2019.04.027)), Fig. 1 e 3. Valori letti a occhio dalle barre e dai punti (incertezza circa ±3 punti percentuali), in `benchmarks/literatura/valori_figure.csv`. S50 per interpolazione log-lineare fra concentrazioni.
-- **Insulina (Arntsen, femmine).** S50 al saccarosio: sazie WT 638 mM; sazie con InR bloccato (DN) 230 mM (2,8× più sensibili); digiuno 24 h WT 85 mM (7,5× rispetto alle sazie, coerente con il 4,6× di Inagaki). InR iperattivo (CA) da sazie: 871 contro 820 mM del controllo, nessun effetto (p 0,41).
-  - Lettura: da sazie c'è già un freno insulinico attivo, che spiega circa metà dello spostamento del digiuno (in scala logaritmica, ln 2,8 / ln 7,5 ≈ 0,5). **Più insulina del normale non abbassa ulteriormente il PER**: il freno è già al massimo nella mosca nutrita.
-- **Dieta zuccherina (May).** Calcio presinaptico dei GRN zucchero al 30% di saccarosio: 1,00 / 0,97 / 0,79 / 0,69 del controllo ai giorni 0 / 1 / 3 / 7 (curva c(d) = 1 − 0,31 · (1 − e^−(d−1)/1,8) per d > 1). PER a 7 giorni (mosche a digiuno 18-24 h): 0,74 / 0,54 / 0,38 contro 1,00 / 0,93 / 0,82 al 30 / 5 / 1%. Il deficit c'è **anche da affamate**: la fame non lo cancella.
-- **Ponte concentrazione → frequenza dei GRN (assunzione dichiarata).** Si fa coincidere la forma della curva psicometrica: nelle mosche il PER va dal 10% al 90% in circa 1,5 decadi di concentrazione (Arntsen, sazie); nel modello MN9 va dal 10% al 90% del massimo fra circa 42 e 120 Hz di GRN (B0m). Ne segue frequenza ∝ concentrazione^0,3. Uno spostamento F in concentrazione vale F^0,3 in frequenza: digiuno 7,5× → 1,85×; Inagaki 4,6× → 1,59×; InR bloccato 2,8× → 1,37×; amaro 4,8× → 1,61×.
-- **Conseguenze per il modello** (da tabelle M1c e M2): fame totale g ≈ 0,9 (M2: g 0,88 dà 1,94×), di cui circa g ≈ 0,4 dal rilascio del freno insulinico e il resto dalla dopamina; via amaro g_GABA6 ≈ 4 (M1c: 3 dà 1,51×, 6 dà 1,90×), cioè la sola via GABA6 basta; stato cronico: GRN a 0,79 e 0,69 della risposta a 3 e 7 giorni.
-- **Cosa cambia per M2.** Il lato "più sazio del nutrito" del modello va reso **piatto**: oltre DILP = 1 l'insulina non agisce più. Nei clamp acuti (euglicemico iperinsulinemico, iperglicemico) il PER dovrebbe quindi cambiare poco con entrambe le ipotesi; le differenze vere stanno sul lato basso (insulina bassa, digiuno, secrezione ridotta) e nella componente cronica del glucosio (giorni).
+### L2 · 2026-12-13 · Values from the figures: insulin, starvation and sugar diet
+- **Source.** PDFs provided by Simone: Arntsen et al. 2026 ([doi:10.1016/j.isci.2026.117524](https://doi.org/10.1016/j.isci.2026.117524)), Fig. 2; May et al. 2019 ([doi:10.1016/j.celrep.2019.04.027](https://doi.org/10.1016/j.celrep.2019.04.027)), Fig. 1 and 3. Values read by eye from bars and points (uncertainty about ±3 percentage points), in `benchmarks/literatura/valori_figure.csv`. S50 by log-linear interpolation between concentrations.
+- **Insulin (Arntsen, females).** S50 to sucrose: fed WT 638 mM; fed with blocked InR (DN) 230 mM (2.8× more sensitive); 24 h starved WT 85 mM (7.5× relative to fed, consistent with Inagaki's 4.6×). Hyperactive InR (CA) in fed flies: 871 against 820 mM for the control, no effect (p 0.41).
+  - Reading: in fed flies an insulin brake is already active, which explains about half of the starvation shift (on a log scale, ln 2.8 / ln 7.5 ≈ 0.5). **More insulin than normal does not lower the PER further**: the brake is already at its maximum in the fed fly.
+- **Sugar diet (May).** Presynaptic calcium of the sugar GRNs to 30% sucrose: 1.00 / 0.97 / 0.79 / 0.69 of control at days 0 / 1 / 3 / 7 (curve c(d) = 1 − 0.31 · (1 − e^−(d−1)/1.8) for d > 1). PER at 7 days (flies starved 18-24 h): 0.74 / 0.54 / 0.38 against 1.00 / 0.93 / 0.82 at 30 / 5 / 1%. The deficit is there **in starved flies too**: hunger does not cancel it.
+- **Concentration → GRN frequency bridge (stated assumption).** The shape of the psychometric curve is matched: in flies the PER goes from 10% to 90% over about 1.5 decades of concentration (Arntsen, fed); in the model MN9 goes from 10% to 90% of its maximum between about 42 and 120 Hz of GRN (B0m). It follows that frequency ∝ concentration^0.3. A shift F in concentration is worth F^0.3 in frequency: starvation 7.5× → 1.85×; Inagaki 4.6× → 1.59×; blocked InR 2.8× → 1.37×; bitter 4.8× → 1.61×.
+- **Consequences for the model** (from the M1c and M2 tables): total hunger g ≈ 0.9 (M2: g 0.88 gives 1.94×), of which about g ≈ 0.4 from the release of the insulin brake and the rest from dopamine; bitter route g_GABA6 ≈ 4 (M1c: 3 gives 1.51×, 6 gives 1.90×), so the GABA6 route alone is enough; chronic state: GRNs at 0.79 and 0.69 of the response at 3 and 7 days.
+- **What changes for M2.** The "more fed than fed" side of the model must be made **flat**: beyond DILP = 1 insulin no longer acts. In acute clamps (euglycaemic hyperinsulinaemic, hyperglycaemic) the PER should therefore change little under both hypotheses; the real differences lie on the low side (low insulin, starvation, reduced secretion) and in the chronic glucose component (days).
 
-### M2b · 2026-12-13 · Stato cronico dei GRN zucchero e H-energia
-- **Disegno.** `docs/esperimento_6.md`. Soglia dei GRN zucchero alzata di dv = 1-4 mV (stato cronico, OGT) × manopola veloce g = −0,5, 0, 1; pesi globali × 0,9 e × 0,8 (H-energia). 112 job, 30 prove (`configs/m2b_cronico.yaml`, `experiments/report_m2b.py`).
-- **Risultato** (S50 in Hz obiettivo di GRN; controllo dv 0, g 0: 63,1 Hz da M2).
-  - Frequenza misurata dei GRN allo stimolo da 65 Hz: 64,8 / 55,9 / 48,5 / 41,8 / 36,1 Hz per dv 0-4 mV (0,86 / 0,75 / 0,65 / 0,56 del controllo). S50 con g = 0: 73,3 / 82,4 / 90,6 / 98,0.
-  - La fame compensa la dieta: con g = 1, S50 = 39,6 / 46,3 / 54,2 / 59,2 per dv 1-4, sempre sotto il controllo nutrito; con g = −0,5 il PER resta spento fino a 100 Hz.
-  - H-energia: w × 0,9 → S50 79,1 Hz; w × 0,8 → 105,6 Hz.
-- **Previsioni.** P1 (spostamento graduale con dv): **confermata**. P2 (g = 1 compensa dv = 2): **confermata**, anzi sovracompensa (46,3 contro 63,1). P3 (w × 0,9 conta più di dv = 1): **confermata di poco** (79,1 contro 73,3). P4: limite già noto, riportato.
-- **Calibrazione con L2.** Il calcio dei GRN di May 2019 (0,79 a 3 giorni, 0,69 a 7) corrisponde a dv ≈ 1,7 e ≈ 2,6 mV. Con 7 giorni di dieta (dv ≈ 2,6 mV) e fame (g ≈ 0,9) S50 ≈ 50 Hz, contro ≈ 31 Hz della mosca affamata a dieta normale: il deficit resta anche da affamate, come in May 2019 (Fig. 1C).
-- **Prova.** run [49113025619](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49113025619); `benchmarks/m2b_report.md`, `benchmarks/m2b_summary.csv`.
+### M2b · 2026-12-13 · Chronic state of the sugar GRNs and H-energy
+- **Design.** `docs/esperimento_6.md`. Threshold of the sugar GRNs raised by dv = 1-4 mV (chronic state, OGT) × fast knob g = −0.5, 0, 1; global weights × 0.9 and × 0.8 (H-energy). 112 jobs, 30 trials (`configs/m2b_cronico.yaml`, `experiments/report_m2b.py`).
+- **Result** (S50 in target Hz of GRN; control dv 0, g 0: 63.1 Hz from M2).
+  - Measured GRN frequency for the 65 Hz stimulus: 64.8 / 55.9 / 48.5 / 41.8 / 36.1 Hz for dv 0-4 mV (0.86 / 0.75 / 0.65 / 0.56 of control). S50 with g = 0: 73.3 / 82.4 / 90.6 / 98.0.
+  - Hunger compensates for the diet: with g = 1, S50 = 39.6 / 46.3 / 54.2 / 59.2 for dv 1-4, always below the fed control; with g = −0.5 the PER stays off up to 100 Hz.
+  - H-energy: w × 0.9 → S50 79.1 Hz; w × 0.8 → 105.6 Hz.
+- **Predictions.** P1 (graded shift with dv): **confirmed**. P2 (g = 1 compensates dv = 2): **confirmed**, in fact it overcompensates (46.3 against 63.1). P3 (w × 0.9 matters more than dv = 1): **confirmed narrowly** (79.1 against 73.3). P4: already known limit, reported.
+- **Calibration with L2.** The GRN calcium of May 2019 (0.79 at 3 days, 0.69 at 7) corresponds to dv ≈ 1.7 and ≈ 2.6 mV. With 7 days of diet (dv ≈ 2.6 mV) and hunger (g ≈ 0.9) S50 ≈ 50 Hz, against ≈ 31 Hz for the hungry fly on a normal diet: the deficit remains in starved flies too, as in May 2019 (Fig. 1C).
+- **Evidence.** run [49113025619](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49113025619); `benchmarks/m2b_report.md`, `benchmarks/m2b_summary.csv`.
 
-### M3 · 2026-12-13 · Modello unico: sottocircuito fedele, rete modulatoria e curve dal vivo
-- **Domanda (Simone).** Un solo modello in stile app PR #2: stimoli dolce e amaro, stato interno completo (ormoni, zuccheri, rete che modula, dopamina, fame), firing e curve dose-risposta dalla stessa rete.
-- **2 · Sottocircuito contro cervello intero.** Il motore JS dell'app (620 neuroni, 33.742 sinapsi) è stato fatto girare sulle 182 condizioni di M1c (v0, v1) e M2b, con gli stessi λ, 8 prove ciascuna (`experiments/sub_vs_brain/`, `benchmarks/sub_vs_brain.csv`).
-  - Con lo stimolo morbido (0,25 mV, come gli sweep): v0 r = 0,998, errore medio 1,2 Hz; v1 r = 0,996, 1,0 Hz; M2b r = 0,999, 0,7 Hz; errore massimo 4,5 Hz. Anche i GRN sparano come nel cervello intero.
-  - Con lo stimolo standard di Shiu (quello della prima app): v1 r = −0,70, M2b errore medio 12,7 Hz. Lo scarto visto nell'app (digiuno 58 contro 38 Hz) era dovuto allo stimolo, non a neuroni mancanti: i GRN stimolati con lo stimolo standard non possono essere inibiti (C1).
-  - **Conclusione:** con lo stimolo morbido i 620 neuroni sono un emulatore fedele del cervello intero su tutte le manopole provate. Non serve una sweep nuova.
-- **3 · Rete modulatoria nel connettoma** (annotazioni FlyWire, Schlegel et al. 2024).
-  - Dopamina: gli unici neuroni dopaminergici con sinapsi dirette sui GRN zucchero sono i due **CB0573** (sinistro 6 sinapsi, destro 7), già fra i 620. Trovato inatteso: nel modello CB0573 è acceso dallo zucchero stesso (11-51 Hz con GRN 50-100 Hz). Se fosse il neurone della fame di Inagaki/Marella (TH-VUM) ci sarebbe un anello zucchero → dopamina → guadagno: ipotesi da verificare, non usata.
-  - IPC: le 18 cellule dell'insulina sono aggiunte alla rete con le loro 90 sinapsi verso e dai 620 (`app/clamp_live/build_mod.py`).
-  - sNPF: nessun neurone sNPF annotato è presinaptico ai 6 GABA; AKH viene dai corpi cardiaci, fuori dal connettoma. Restano un serbatoio ormonale.
-  - **Regole (assunzioni):** IPC spinte a 5 Hz × DILP bersaglio; DILP in emolinfa = rate delle IPC / 5, filtrata con τ = 1 s; fame h = clip(−ln DILP / ln 4); CB0573 spinti a 2 + 28·h Hz; guadagno dopamina 0,36·h e freno InR 0,4·clip(−ln DILP/ln 4), come in L2. Il guadagno segue la spinta della fame, non il rate misurato di CB0573, per non introdurre l'anello non verificato.
-  - Effetto veloce delle loro sinapsi su MN9: IPC a 20 Hz −3 Hz vicino alla soglia, CB0573 a 30 Hz +1,5 Hz.
-- **1 · Curve dal vivo.** L'app calcola le curve dose-risposta (8 dosi di zucchero, 6 di amaro con zucchero a 65 Hz, 4 prove da 1,2 s) sulla stessa rete e nello stesso stato, in un worker del browser.
-  - Controlli: nutrita S50 64 Hz (0,99×); digiuno 24 h 31 Hz (2,01×, cervello intero 1,95×); euglicemico DILP 4× 0,99×; dieta 7 giorni 89 Hz (0,71×, May 2019 0,72).
-- **Limite.** Per l'amaro sotto fame il cervello intero non ha la tabella con guadagno zucchero e freno GABA insieme: lì la curva dal vivo non ha riferimento.
-- **App.** `app/clamp_live/`, [Clamp sulla mosca virtuale (dal vivo)](https://claude.ai/artifact/HaShgERsUpkvgWN7nJrdvp).
+### M3 · 2026-12-13 · Single model: faithful sub-circuit, modulatory network and live curves
+- **Question (Simone).** A single model in the style of the PR #2 app: sweet and bitter stimuli, full internal state (hormones, sugars, modulating network, dopamine, hunger), firing and dose-response curves from the same network.
+- **2 · Sub-circuit against whole brain.** The JS engine of the app (620 neurons, 33,742 synapses) was run on the 182 conditions of M1c (v0, v1) and M2b, with the same λ, 8 trials each (`experiments/sub_vs_brain/`, `benchmarks/sub_vs_brain.csv`).
+  - With the soft stimulus (0.25 mV, as in the sweeps): v0 r = 0.998, mean error 1.2 Hz; v1 r = 0.996, 1.0 Hz; M2b r = 0.999, 0.7 Hz; maximum error 4.5 Hz. The GRNs also fire as in the whole brain.
+  - With Shiu's standard stimulus (the one used by the first app): v1 r = −0.70, M2b mean error 12.7 Hz. The gap seen in the app (starvation 58 against 38 Hz) was due to the stimulus, not to missing neurons: GRNs stimulated with the standard stimulus cannot be inhibited (C1).
+  - **Conclusion:** with the soft stimulus the 620 neurons are a faithful emulator of the whole brain on all the knobs tested. No new sweep is needed.
+- **3 · Modulatory network in the connectome** (FlyWire annotations, Schlegel et al. 2024).
+  - Dopamine: the only dopaminergic neurons with direct synapses on the sugar GRNs are the two **CB0573** (left 6 synapses, right 7), already among the 620. Unexpected finding: in the model CB0573 is switched on by sugar itself (11-51 Hz with GRNs at 50-100 Hz). If it were the hunger neuron of Inagaki/Marella (TH-VUM) there would be a loop sugar → dopamine → gain: a hypothesis to be checked, not used.
+  - IPC: the 18 insulin cells are added to the network with their 90 synapses to and from the 620 (`app/clamp_live/build_mod.py`).
+  - sNPF: no annotated sNPF neuron is presynaptic to the 6 GABA neurons; AKH comes from the corpora cardiaca, outside the connectome. They remain a hormonal reservoir.
+  - **Rules (assumptions):** IPCs driven at 5 Hz × target DILP; DILP in haemolymph = IPC rate / 5, filtered with τ = 1 s; hunger h = clip(−ln DILP / ln 4); CB0573 driven at 2 + 28·h Hz; dopamine gain 0.36·h and InR brake 0.4·clip(−ln DILP/ln 4), as in L2. The gain follows the hunger drive, not the measured CB0573 rate, so as not to introduce the unverified loop.
+  - Fast effect of their synapses on MN9: IPC at 20 Hz −3 Hz near threshold, CB0573 at 30 Hz +1.5 Hz.
+- **1 · Live curves.** The app computes the dose-response curves (8 sugar doses, 6 bitter doses with sugar at 65 Hz, 4 trials of 1.2 s) on the same network and in the same state, in a browser worker.
+  - Controls: fed S50 64 Hz (0.99×); 24 h starvation 31 Hz (2.01×, whole brain 1.95×); euglycaemic DILP 4× 0.99×; 7-day diet 89 Hz (0.71×, May 2019 0.72).
+- **Limit.** For bitter under hunger the whole brain has no table with sugar gain and GABA brake together: there the live curve has no reference.
+- **App.** `app/clamp_live/`, [Clamp on the virtual fly (live)](https://claude.ai/artifact/HaShgERsUpkvgWN7nJrdvp).
 
-## 4. Cosa è dimostrato e cosa no
+## 4. What is proven and what is not
 
-**Dimostrato.**
-1. Il nostro motore riproduce il modello pubblicato di Shiu (spike per spike su reti piccole, r ≥ 0,9995 sul cervello intero).
-2. Il baseline del PER senza stato è caratterizzato con 30 trial: curva, soglia, rumore, potenza statistica.
-3. Il protocollo con 200 ms di pre-stimolo è neutro.
-4. Il lato sinistro di FAFB è quello da usare per gli stimoli gustativi; il destro ha un difetto di ricostruzione confermato indirettamente su BANC.
-5. Il motore PyTorch riproduce il motore NumPy spike per spike su rete piccola e statisticamente sul cervello intero, su CPU (E6) e su GPU T4 (E7).
-6. Nel modello la sola rete sinaptica non trasmette la fame al PER, nemmeno insieme alla neuromodulazione (nessuna interazione oltre circa 5 Hz); la neuromodulazione dei GRN sì, con direzione robusta e ampiezza dipendente da w_syn (X1, X1b).
-7. Un freno GABA del connettoma (6 neuroni presinaptici ai GRN amaro) trasforma un aumento generico di guadagno in un effetto specifico sull'amaro, se i GRN stimolati possono essere inibiti (X2r).
-8. Lo stimolo morbido è calibrato: a 0,25-0,5 mV per evento gli effetti dell'inibizione sui GRN non dipendono più dal peso scelto. Con esso compare anche un freno GABA endogeno sui GRN zucchero, invisibile con lo stimolo standard (C1).
-9. Nel connettoma i produttori di peptide possono essere accesi dalla rete: soprattutto da neuroni ascendenti dal corpo, dalla faringe e da sensori interni, mai dal gusto dello zucchero sul labello (E10). Corregge la conclusione generale del passo 0.
-10. Le vie nervose verso i produttori che la letteratura lega ai nutrienti esistono nel modello FAFB e funzionano: esofago → DMS e DH44, neuroni dell'aorta → IPC, ascendenti → Hugin e LNC dell'sNPF (E11). Con lo stimolo morbido la curva base del PER si sposta di circa 11 Hz verso destra (B0m).
-11. Le conclusioni di X1 reggono con lo stimolo morbido; il guadagno massimo dei GRN zucchero sposta la curva di circa ×1,3 in frequenza, e nelle miscele le vie zucchero e amaro si sinergizzano (X1m).
-12. Le due vie di Inagaki funzionano nel modello in modo specifico: il guadagno dei GRN zucchero sposta S50 (2× a g = 1) senza limite evidente; il guadagno dei 6 neuroni GABA sposta B50 fino a 2,3× (g = 10), con rendimento decrescente, senza toccare la risposta allo zucchero (M1c).
+**Proven.**
+1. Our engine reproduces Shiu's published model (spike for spike on small networks, r ≥ 0.9995 on the whole brain).
+2. The PER baseline without state is characterised with 30 trials: curve, threshold, noise, statistical power.
+3. The protocol with a 200 ms pre-stimulus is neutral.
+4. The left side of FAFB is the one to use for gustatory stimuli; the right side has a reconstruction defect, confirmed indirectly on BANC.
+5. The PyTorch engine reproduces the NumPy engine spike for spike on a small network and statistically on the whole brain, on CPU (E6) and on a T4 GPU (E7).
+6. In the model the synaptic network alone does not transmit hunger to the PER, not even together with neuromodulation (no interaction beyond about 5 Hz); GRN neuromodulation does, with a robust direction and an amplitude that depends on w_syn (X1, X1b).
+7. A GABA brake of the connectome (6 neurons presynaptic to the bitter GRNs) turns a generic gain increase into an effect specific to bitter, if the stimulated GRNs can be inhibited (X2r).
+8. The soft stimulus is calibrated: at 0.25-0.5 mV per event the effects of inhibition on the GRNs no longer depend on the chosen weight. With it an endogenous GABA brake on the sugar GRNs also appears, invisible with the standard stimulus (C1).
+9. In the connectome the peptide producers can be switched on by the network: mostly by ascending neurons from the body, from the pharynx and from internal sensors, never by the taste of sugar on the labellum (E10). This corrects the general conclusion of step 0.
+10. The neural routes to the producers that the literature links to nutrients exist in the FAFB model and work: oesophagus → DMS and DH44, aorta neurons → IPC, ascending neurons → Hugin and the sNPF LNCs (E11). With the soft stimulus the baseline PER curve shifts by about 11 Hz to the right (B0m).
+11. The conclusions of X1 hold with the soft stimulus; the maximum gain of the sugar GRNs shifts the curve by about ×1.3 in frequency, and in mixtures the sugar and bitter routes synergise (X1m).
+12. The two Inagaki routes work specifically in the model: the gain of the sugar GRNs shifts S50 (2× at g = 1) with no evident limit; the gain of the 6 GABA neurons shifts B50 up to 2.3× (g = 10), with diminishing returns, without touching the response to sugar (M1c).
+13. With the soft stimulus the 620-neuron sub-circuit reproduces the whole brain on all the knobs of M1c and M2b (182 conditions, r ≥ 0.996, mean error about 1 Hz): it can be the live model (M3).
 
-13. Con lo stimolo morbido il sottocircuito di 620 neuroni riproduce il cervello intero su tutte le manopole di M1c e M2b (182 condizioni, r ≥ 0,996, errore medio circa 1 Hz): può essere il modello dal vivo (M3).
+**Not proven.**
+1. No effect of biochemical quantities (glucose, trehalose, insulin): X1 uses a generic hunger. The neuromodulation parameters are not yet calibrated on behavioural data.
+2. No biological validation of our own: the correspondence between MN9 activity in the model and the PER in the animal rests on Shiu's work, not on our own comparison with behavioural data.
+3. The absolute values of the rates have no physiological meaning (they depend strongly on w_syn).
 
-**Non dimostrato.**
-1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
-2. Nessuna validazione biologica propria: la corrispondenza fra attività di MN9 nel modello e PER nell'animale si basa sul lavoro di Shiu, non su un nostro confronto con dati comportamentali.
-3. I valori assoluti dei rate non hanno significato fisiologico (dipendono fortemente da w_syn).
+## 5. Known limits
+- The LIF model has no neuromodulation, plasticity, gap junctions or slow dynamics: metabolic effects can enter only as current, threshold or gain.
+- Synaptic signs inferred from the predicted neurotransmitter.
+- Strong sensitivity to w_syn: a state effect equal to a 20% gain change cannot be told apart from a calibration error.
+- Right gustatory side of FAFB incomplete.
 
-## 5. Limiti noti
-- Il modello LIF non ha neuromodulazione, plasticità, giunzioni elettriche né dinamiche lente: gli effetti metabolici possono entrare solo come corrente, soglia o guadagno.
-- Segni sinaptici dedotti dal neurotrasmettitore predetto.
-- Sensibilità forte a w_syn: un effetto di stato pari a un cambio di guadagno del 20% è indistinguibile da un errore di calibrazione.
-- Lato gustativo destro di FAFB incompleto.
-
-## 6. Decisioni
-| Data | Decisione | Motivo |
+## 6. Decisions
+| Date | Decision | Reason |
 | --- | --- | --- |
-| 2026-12-08 | Ripartire nello stesso repo, su un branch nuovo | Scelta di Simone |
-| 2026-12-08 | PER come primo comportamento; condizionamento appetitivo nei corpi fungini rimandato al traguardo 1 | Prima blindare la piattaforma |
-| 2026-12-08 | Sweep su GitHub Actions, GPU in seguito | Repo pubblico, minuti gratuiti |
-| 2026-12-09 | Esperimenti di stato su FAFB con GRN annotati del lato sinistro; lista di Shiu come riferimento | E3, E4, E5 |
-| 2026-12-09 | BANC solo come controllo, non come secondo modello | Un solo connettoma finché non serve una replica |
-| 2026-12-09 | Effetti riportati come differenza dal controllo, a 50 e 100 Hz, 30 trial | E3 |
-| 2026-12-10 | Motore GPU in PyTorch accanto a quello NumPy, stessa interfaccia | Scelta di Simone; E6 |
-| 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
-| 2026-12-12 | Integrare gli zuccheri con un bagno interno con bersagli (strategia S2) | Scelta di Simone; documento "M1 · Strategia S2" |
-| 2026-12-12 | Primo uso del bagno: clamp classici a gradini (basale, iperinsulinemico euglicemico, iperglicemico a 6 gradini con sensibilità al glucosio delle DILP scelta); rampa rimandata | Scelta di Simone: gli stati stazionari si adattano al test PER di 1 s |
-| 2026-12-13 | Modello unico nell'app: 640 neuroni con stimolo morbido, IPC e CB0573 come neuroni modulatori, curve dose-risposta dalla stessa rete; cervello intero come riferimento | Scelta di Simone; M3 |
-| 2026-12-12 | Stimolo morbido di riferimento: 0,25 mV per evento, λ dalla curva di `benchmarks/calib/transfer.csv` | C1, regola fissata prima |
+| 2026-12-08 | Restart in the same repository, on a new branch | Simone's choice |
+| 2026-12-08 | PER as the first behaviour; appetitive conditioning in the mushroom bodies postponed to milestone 1 | Harden the platform first |
+| 2026-12-08 | Sweeps on GitHub Actions, GPU later | Public repository, free minutes |
+| 2026-12-09 | State experiments on FAFB with annotated left-side GRNs; Shiu's list as reference | E3, E4, E5 |
+| 2026-12-09 | BANC only as a check, not as a second model | A single connectome until a replicate is needed |
+| 2026-12-09 | Effects reported as difference from control, at 50 and 100 Hz, 30 trials | E3 |
+| 2026-12-10 | PyTorch GPU engine next to the NumPy one, same interface | Simone's choice; E6 |
+| 2026-12-10 | Sweeps stay on GitHub Actions (NumPy engine); GPU in reserve | E7: a T4 is worth one Actions job |
+| 2026-12-12 | Integrate sugars with an internal bath with targets (strategy S2) | Simone's choice; document "M1 · Strategy S2" |
+| 2026-12-12 | First use of the bath: classic stepped clamps (baseline, euglycaemic hyperinsulinaemic, hyperglycaemic in 6 steps with a chosen glucose sensitivity of DILP secretion); ramp postponed | Simone's choice: steady states fit the 1 s PER test |
+| 2026-12-13 | Single model in the app: 640 neurons with soft stimulus, IPC and CB0573 as modulatory neurons, dose-response curves from the same network; whole brain as reference | Simone's choice; M3 |
+| 2026-12-12 | Reference soft stimulus: 0.25 mV per event, λ from the curve in `benchmarks/calib/transfer.csv` | C1, rule fixed in advance |
+| 2026-12-13 | Everything on GitHub is written in English; the conversation stays in Italian | Simone's choice |
 
-## 7. Prossimi passi
-0. ~~Rifare X1 con lo stimolo morbido~~ fatto (X1m).
-0a. M1 v0: via dopamina sui GRN zucchero calibrata sullo spostamento di S50 a 6 h (Inagaki 2014), con curva concentrazione → frequenza dei GRN.
-0c. M1 v1: via AKH → sNPF → GABA6 calibrata su B50 a 24 h, verificata sulle miscele.
-0d. M2: clamp a gradini (basale, iperinsulinemico euglicemico, iperglicemico a 6 gradini).
-0b. Modulo M1 con due ingressi del glucosio coerenti con E11: azione diretta su DH44 e IPC (sensori di glucosio) e attività dei sensori dell'esofago durante il pasto.
-1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
-1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
-2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
-2b. M3, seguiti: tabella del cervello intero con guadagno zucchero e freno GABA insieme; mappa MN9 (Hz) → probabilità di PER; verificare se CB0573 è il neurone della fame (TH-VUM); corpo con il tempo (equazioni per G, T, DILP, AKH, ore dal pasto).
-3. Scelta fra mappatura per percentili e modello fisiologico per tradurre i dati umani (domanda aperta nel documento di piano).
+## 7. Next steps
+0. ~~Redo X1 with the soft stimulus~~ done (X1m).
+0a. M1 v0: dopamine route on the sugar GRNs calibrated on the S50 shift at 6 h (Inagaki 2014), with a concentration → GRN frequency curve.
+0c. M1 v1: AKH → sNPF → GABA6 route calibrated on B50 at 24 h, checked on mixtures.
+0d. M2: stepped clamps (baseline, euglycaemic hyperinsulinaemic, hyperglycaemic in 6 steps).
+0b. M1 module with two glucose inputs consistent with E11: direct action on DH44 and IPC (glucose sensors) and activity of the oesophageal sensors during the meal.
+1. Calibrate gmax and K of the neuromodulation on PER curves of fed and starved flies from the literature (B1).
+1b. Biochemical clamp: M1 module that brings G, T and insulin to h or directly to the gains.
+2. GPU: not needed for now (E7). Optimise it only if the milestone-1 sweeps become too large for Actions.
+2b. M3, follow-ups: whole-brain table with sugar gain and GABA brake together; map MN9 (Hz) → PER probability; check whether CB0573 is the hunger neuron (TH-VUM); a body with time (equations for G, T, DILP, AKH, hours since the meal).
+3. Choose between percentile mapping and a physiological model to translate human data (open question in the plan document).
