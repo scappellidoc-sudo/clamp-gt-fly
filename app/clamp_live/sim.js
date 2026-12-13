@@ -19,13 +19,25 @@
     const tgt = new Int32Array(m), w = new Float32Array(m), fill = ptr.slice(0, n);
     for (let k = 0; k < m; k++) { const j = fill[E.pre[k]]++; tgt[j] = E.post[k]; w[j] = E.w[k] * P.wsyn; }
     const sug = [], bit = [], nrfc = new Int32Array(n).fill(rfc);
-    D.neurons.forEach((u, i) => { if (u.st === 'S') sug.push(i); if (u.st === 'B') bit.push(i); if (u.st) nrfc[i] = -1; });
+    D.neurons.forEach((u, i) => { if (u.st === 'S') sug.push(i); if (u.st === 'B') bit.push(i); });
+    // stimolo: 'hard' = Shiu (68,75 mV per evento, stimolati senza refrattario); 'soft' = 0,25 mV per evento (C1)
+    const vth = new Float32Array(n).fill(P.vth);
+    let wstim = wpoi;
+    const setMode = mode => {
+      wstim = mode === 'soft' ? 0.25 : wpoi;
+      nrfc.fill(rfc); if (mode !== 'soft') for (const i of sug.concat(bit)) nrfc[i] = -1;
+    };
     const v = new Float32Array(n).fill(P.v0), g = new Float32Array(n), refr = new Int32Array(n);
     const ring = Array.from({ length: d }, () => new Float32Array(n)), closed = new Uint8Array(n);
     const gain = new Float32Array(n).fill(1);
     let s = (seed >>> 0) || 1;
     const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
-    const sim = { n, t: 0, step: 0, sugarHz: 0, bitterHz: 0, hunger: 0, ptr, tgt, w, sug, bit, v };
+    // neuroni modulatori (M3): spinta di Poisson forte, come lo stimolo di Shiu; rate lento stimato con tau
+    const MOD = { DA: [], IPC: [] };
+    D.neurons.forEach((u, i) => { if (u.mod) MOD[u.mod].push(i); });
+    const modOf = new Int8Array(n).fill(-1); MOD.DA.forEach(i => modOf[i] = 0); MOD.IPC.forEach(i => modOf[i] = 1);
+    const TAUM = 200, dm = Math.exp(-P.dt / TAUM);
+    const sim = { MOD, modHz: { DA: 0, IPC: 0 }, modRate: { DA: 0, IPC: 0 }, mode: 'hard', vth, n, t: 0, step: 0, sugarHz: 0, bitterHz: 0, hunger: 0, ptr, tgt, w, sug, bit, v };
 
     sim.setHunger = h => {
       sim.hunger = h;
@@ -39,6 +51,9 @@
       ws = wscale;
       D.neurons.forEach((u, i) => { gain[i] = (u.m === 's' ? 1 + g : G6.has(u.id) ? 1 + gb : 1) * ws; });
     };
+    sim.setMode = m => { sim.mode = m; setMode(m); };
+    // stato cronico: soglia dei GRN zucchero alzata di dv mV (M2b)
+    sim.setDv = dv => { D.neurons.forEach((u, i) => { vth[i] = P.vth + (u.m === 's' ? dv : 0); }); };
     sim.reset = () => { v.fill(P.v0); g.fill(0); refr.fill(0); ring.forEach(r => r.fill(0)); sim.t = 0; sim.step = 0; };
 
     // advance one dt; calls onSpike(i, tms) for each spike
@@ -49,19 +64,38 @@
           v[i] = P.v0 + (v[i] - P.v0) * a + g[i] * c;
           g[i] *= b;
           refr[i]--;
-          if (v[i] > P.vth) { spk.push(i); closed[i] = 1; } else closed[i] = 0;
+          if (v[i] > vth[i]) { spk.push(i); closed[i] = 1; } else closed[i] = 0;
         } else { refr[i]--; closed[i] = 1; }
       }
       for (let i = 0; i < n; i++) { if (R[i] !== 0) { if (!closed[i]) g[i] += R[i]; R[i] = 0; } }
       for (const i of spk) { const gi = gain[i]; for (let k = ptr[i]; k < ptr[i + 1]; k++) R[tgt[k]] += w[k] * gi; }
       const ps = sim.sugarHz * P.dt / 1000, pb = sim.bitterHz * P.dt / 1000;
-      if (ps > 0) for (const i of sug) if (rnd() < ps && !closed[i]) v[i] += wpoi;
-      if (pb > 0) for (const i of bit) if (rnd() < pb && !closed[i]) v[i] += wpoi;
+      if (ps > 0) for (const i of sug) if (rnd() < ps && !closed[i]) v[i] += wstim;
+      if (pb > 0) for (const i of bit) if (rnd() < pb && !closed[i]) v[i] += wstim;
+      const pd = sim.modHz.DA * P.dt / 1000, pi = sim.modHz.IPC * P.dt / 1000;
+      if (pd > 0) for (const i of MOD.DA) if (rnd() < pd && !closed[i]) v[i] += wpoi;
+      if (pi > 0) for (const i of MOD.IPC) if (rnd() < pi && !closed[i]) v[i] += wpoi;
+      sim.modRate.DA *= dm; sim.modRate.IPC *= dm;
+      for (const i of spk) { const k = modOf[i]; if (k === 0) sim.modRate.DA += 1000 / (TAUM * MOD.DA.length); else if (k === 1) sim.modRate.IPC += 1000 / (TAUM * MOD.IPC.length); }
       sim.step++; sim.t = sim.step * P.dt;
       for (const i of spk) { v[i] = P.vrst; g[i] = 0; refr[i] = nrfc[i]; if (onSpike) onSpike(i, sim.t); }
     };
-    sim.setKnobs(0, 0, 1);
+    sim.setMode('hard'); sim.setDv(0); sim.setKnobs(0, 0, 1);
     return sim;
   }
   root.FlySim = { make, P };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// Una prova del modello unico (stessa rete dell'animazione), per le curve dose-risposta:
+// stimolo morbido, 1200 ms, rate di MN9 (media dei due) fra 200 e 1200 ms, come gli sweep del cervello intero.
+(function (root) {
+  root.FlySim.trial = (D, p, lam, blam, seed) => {
+    const sim = root.FlySim.make(D, seed);
+    sim.setMode('soft'); sim.setDv(p.dv || 0); sim.setKnobs(p.g || 0, p.gb || 0, p.w || 1);
+    sim.modHz.DA = p.rDA || 0; sim.modHz.IPC = p.rIPC || 0;
+    const mn = []; D.neurons.forEach((u, i) => { if (u.g === 'mn9') mn.push(i); });
+    let c = 0; const on = i => { if (mn.includes(i)) c++; };
+    for (let k = 0; k < 12000; k++) { if (k === 2000) { sim.sugarHz = lam; sim.bitterHz = blam; } sim.tick(k >= 2000 ? on : null); }
+    return c / mn.length;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -315,6 +315,23 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Calibrazione con L2.** Il calcio dei GRN di May 2019 (0,79 a 3 giorni, 0,69 a 7) corrisponde a dv ≈ 1,7 e ≈ 2,6 mV. Con 7 giorni di dieta (dv ≈ 2,6 mV) e fame (g ≈ 0,9) S50 ≈ 50 Hz, contro ≈ 31 Hz della mosca affamata a dieta normale: il deficit resta anche da affamate, come in May 2019 (Fig. 1C).
 - **Prova.** run [49113025619](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49113025619); `benchmarks/m2b_report.md`, `benchmarks/m2b_summary.csv`.
 
+### M3 · 2026-12-13 · Modello unico: sottocircuito fedele, rete modulatoria e curve dal vivo
+- **Domanda (Simone).** Un solo modello in stile app PR #2: stimoli dolce e amaro, stato interno completo (ormoni, zuccheri, rete che modula, dopamina, fame), firing e curve dose-risposta dalla stessa rete.
+- **2 · Sottocircuito contro cervello intero.** Il motore JS dell'app (620 neuroni, 33.742 sinapsi) è stato fatto girare sulle 182 condizioni di M1c (v0, v1) e M2b, con gli stessi λ, 8 prove ciascuna (`experiments/sub_vs_brain/`, `benchmarks/sub_vs_brain.csv`).
+  - Con lo stimolo morbido (0,25 mV, come gli sweep): v0 r = 0,998, errore medio 1,2 Hz; v1 r = 0,996, 1,0 Hz; M2b r = 0,999, 0,7 Hz; errore massimo 4,5 Hz. Anche i GRN sparano come nel cervello intero.
+  - Con lo stimolo standard di Shiu (quello della prima app): v1 r = −0,70, M2b errore medio 12,7 Hz. Lo scarto visto nell'app (digiuno 58 contro 38 Hz) era dovuto allo stimolo, non a neuroni mancanti: i GRN stimolati con lo stimolo standard non possono essere inibiti (C1).
+  - **Conclusione:** con lo stimolo morbido i 620 neuroni sono un emulatore fedele del cervello intero su tutte le manopole provate. Non serve una sweep nuova.
+- **3 · Rete modulatoria nel connettoma** (annotazioni FlyWire, Schlegel et al. 2024).
+  - Dopamina: gli unici neuroni dopaminergici con sinapsi dirette sui GRN zucchero sono i due **CB0573** (sinistro 6 sinapsi, destro 7), già fra i 620. Trovato inatteso: nel modello CB0573 è acceso dallo zucchero stesso (11-51 Hz con GRN 50-100 Hz). Se fosse il neurone della fame di Inagaki/Marella (TH-VUM) ci sarebbe un anello zucchero → dopamina → guadagno: ipotesi da verificare, non usata.
+  - IPC: le 18 cellule dell'insulina sono aggiunte alla rete con le loro 90 sinapsi verso e dai 620 (`app/clamp_live/build_mod.py`).
+  - sNPF: nessun neurone sNPF annotato è presinaptico ai 6 GABA; AKH viene dai corpi cardiaci, fuori dal connettoma. Restano un serbatoio ormonale.
+  - **Regole (assunzioni):** IPC spinte a 5 Hz × DILP bersaglio; DILP in emolinfa = rate delle IPC / 5, filtrata con τ = 1 s; fame h = clip(−ln DILP / ln 4); CB0573 spinti a 2 + 28·h Hz; guadagno dopamina 0,36·h e freno InR 0,4·clip(−ln DILP/ln 4), come in L2. Il guadagno segue la spinta della fame, non il rate misurato di CB0573, per non introdurre l'anello non verificato.
+  - Effetto veloce delle loro sinapsi su MN9: IPC a 20 Hz −3 Hz vicino alla soglia, CB0573 a 30 Hz +1,5 Hz.
+- **1 · Curve dal vivo.** L'app calcola le curve dose-risposta (8 dosi di zucchero, 6 di amaro con zucchero a 65 Hz, 4 prove da 1,2 s) sulla stessa rete e nello stesso stato, in un worker del browser.
+  - Controlli: nutrita S50 64 Hz (0,99×); digiuno 24 h 31 Hz (2,01×, cervello intero 1,95×); euglicemico DILP 4× 0,99×; dieta 7 giorni 89 Hz (0,71×, May 2019 0,72).
+- **Limite.** Per l'amaro sotto fame il cervello intero non ha la tabella con guadagno zucchero e freno GABA insieme: lì la curva dal vivo non ha riferimento.
+- **App.** `app/clamp_live/`, [Clamp sulla mosca virtuale (dal vivo)](https://claude.ai/artifact/HaShgERsUpkvgWN7nJrdvp).
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -330,6 +347,8 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 10. Le vie nervose verso i produttori che la letteratura lega ai nutrienti esistono nel modello FAFB e funzionano: esofago → DMS e DH44, neuroni dell'aorta → IPC, ascendenti → Hugin e LNC dell'sNPF (E11). Con lo stimolo morbido la curva base del PER si sposta di circa 11 Hz verso destra (B0m).
 11. Le conclusioni di X1 reggono con lo stimolo morbido; il guadagno massimo dei GRN zucchero sposta la curva di circa ×1,3 in frequenza, e nelle miscele le vie zucchero e amaro si sinergizzano (X1m).
 12. Le due vie di Inagaki funzionano nel modello in modo specifico: il guadagno dei GRN zucchero sposta S50 (2× a g = 1) senza limite evidente; il guadagno dei 6 neuroni GABA sposta B50 fino a 2,3× (g = 10), con rendimento decrescente, senza toccare la risposta allo zucchero (M1c).
+
+13. Con lo stimolo morbido il sottocircuito di 620 neuroni riproduce il cervello intero su tutte le manopole di M1c e M2b (182 condizioni, r ≥ 0,996, errore medio circa 1 Hz): può essere il modello dal vivo (M3).
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -355,6 +374,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 | 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
 | 2026-12-12 | Integrare gli zuccheri con un bagno interno con bersagli (strategia S2) | Scelta di Simone; documento "M1 · Strategia S2" |
 | 2026-12-12 | Primo uso del bagno: clamp classici a gradini (basale, iperinsulinemico euglicemico, iperglicemico a 6 gradini con sensibilità al glucosio delle DILP scelta); rampa rimandata | Scelta di Simone: gli stati stazionari si adattano al test PER di 1 s |
+| 2026-12-13 | Modello unico nell'app: 640 neuroni con stimolo morbido, IPC e CB0573 come neuroni modulatori, curve dose-risposta dalla stessa rete; cervello intero come riferimento | Scelta di Simone; M3 |
 | 2026-12-12 | Stimolo morbido di riferimento: 0,25 mV per evento, λ dalla curva di `benchmarks/calib/transfer.csv` | C1, regola fissata prima |
 
 ## 7. Prossimi passi
@@ -366,4 +386,5 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 1. Calibrare gmax e K della neuromodulazione su curve di PER di mosche sazie e digiune dalla letteratura (B1).
 1b. Clamp biochimico: modulo M1 che porta G, T e insulina a h o direttamente ai guadagni.
 2. GPU: per ora non serve (E7). Ottimizzarla solo se gli sweep del traguardo 1 diventano troppo grandi per Actions.
+2b. M3, seguiti: tabella del cervello intero con guadagno zucchero e freno GABA insieme; mappa MN9 (Hz) → probabilità di PER; verificare se CB0573 è il neurone della fame (TH-VUM); corpo con il tempo (equazioni per G, T, DILP, AKH, ore dal pasto).
 3. Scelta fra mappatura per percentili e modello fisiologico per tradurre i dati umani (domanda aperta nel documento di piano).

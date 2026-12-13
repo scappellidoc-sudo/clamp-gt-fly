@@ -73,7 +73,7 @@ footer a{color:var(--inter)}
 <body>
 <header>
   <h1>Clamp sulla mosca virtuale</h1>
-  <p>Fissa glucosio, insulina, AKH e trealosio: le manopole neurali cambiano, 620 neuroni del gusto sparano in diretta e la curva del PER del cervello intero si sposta.</p>
+  <p>Fissa glucosio, insulina, AKH e trealosio: le cellule dell'insulina e la dopamina sparano, le manopole si muovono, 640 neuroni rispondono in diretta e le curve dose-risposta escono dalla stessa rete.</p>
 </header>
 <main>
   <div class="leftcol">
@@ -81,7 +81,7 @@ footer a{color:var(--inter)}
     <canvas id="brain" aria-label="Cervello della mosca visto di fronte, con i neuroni attivi che si accendono quando sparano"></canvas>
     <div class="hint">Trascina per ruotare, rotella per lo zoom, passa sopra un neurone per il nome</div>
     <div class="zoom"><button id="zin" aria-label="Ingrandisci">+</button><button id="zout" aria-label="Riduci">−</button></div>
-    <div class="rlab">Raster, ultimo mezzo secondo: una riga per neurone, dall'alto GRN zucchero, amaro, sensoriali, interneuroni, discendenti, MN9</div>
+    <div class="rlab">Raster, ultimo mezzo secondo: una riga per neurone, dall'alto GRN zucchero, amaro, sensoriali, modulatori, interneuroni, discendenti, MN9</div>
     <canvas id="raster" aria-label="Raster degli spike"></canvas>
     <div id="tip"></div>
     <div id="load">Carico il connettoma…</div>
@@ -105,16 +105,16 @@ footer a{color:var(--inter)}
       </div>
     <div class="col">
     <div class="card">
-          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Manopole neurali</h3>
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Rete modulatoria e manopole</h3><div class="mcap" style="margin-bottom:4px">Le IPC e i due dopaminergici CB0573 sparano nel cervello qui sopra (verde). Le manopole seguono con un ritardo di circa 1 s di tempo simulato.</div>
           <div id="knobs"></div>
         </div>
         <div class="card">
-          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Curva del PER, cervello intero</h3>
-          <div class="stats"><div><b id="s50v">63 Hz</b><span>soglia S50</span></div><div><b id="shv">1,00×</b><span>sensibilità</span></div><div><b id="mmv">638 mM</b><span>saccarosio, stima</span></div></div>
-          <svg id="curve" role="img" aria-label="MN9 in funzione della frequenza dei GRN zucchero, cervello intero"></svg>
-          <div class="mcap">Tratteggio: mosca nutrita. Stimolo morbido, 138.639 neuroni, tabelle M2 e M2b.</div>
-          <h3 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Amaro, con zucchero a 65 Hz</h3>
-          <svg id="bcurve" role="img" aria-label="MN9 con amaro crescente, cervello intero"></svg>
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Dose-risposta del modello</h3>
+          <div class="mcap" id="cstat" style="margin-bottom:6px"></div><div class="stats"><div><b id="s50v">63 Hz</b><span>soglia S50</span></div><div><b id="shv">1,00×</b><span>sensibilità</span></div><div><b id="mmv">638 mM</b><span>saccarosio, stima</span></div></div>
+          <svg id="curve" role="img" aria-label="MN9 in funzione della frequenza dei GRN zucchero"></svg>
+          <div class="mcap">MN9 (Hz) contro GRN zucchero (Hz). Linea piena e punti: la rete dal vivo nello stato attuale (media ± DS). Puntini bianchi: il cervello intero (138.639 neuroni) nello stesso stato, dalle tabelle M1c e M2b. Tratteggio: mosca nutrita.</div>
+          <h3 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Amaro, con zucchero a 65 Hz</h3><div class="mcap">Qui i puntini bianchi hanno solo il freno GABA: il cervello intero non ha ancora la tabella con guadagno zucchero e freno insieme.</div>
+          <svg id="bcurve" role="img" aria-label="MN9 con amaro crescente"></svg>
         </div>
     </div>
     </div>
@@ -140,6 +140,7 @@ footer a{color:var(--inter)}
       <span><i style="background:var(--sugar)"></i>GRN zucchero</span>
       <span><i style="background:var(--bitter)"></i>GRN amaro</span>
       <span><i style="background:var(--inter)"></i>interneuroni</span>
+      <span><i style="background:#5ee8a0"></i>modulatori (IPC, dopamina)</span>
       <span><i style="background:var(--out)"></i>discendenti e motori</span>
       <span><i style="background:var(--sens)"></i>altri sensoriali</span>
       <span><i style="background:#fff"></i>MN9</span>
@@ -147,17 +148,17 @@ footer a{color:var(--inter)}
   </aside>
 </main>
 <footer>
-  <p><b>Due livelli, stesso clamp.</b> In alto 620 neuroni del gusto (33.742 sinapsi di FAFB v783) simulati dal vivo con il LIF di Shiu et al. 2024; sotto, la curva del PER del cervello intero (138.639 neuroni, stimolo morbido), dalle tabelle degli esperimenti M1c, M2 e M2b e interpolata.</p>
-  <p><b>Le manopole.</b> Dopamina (fame, Inagaki 2014) e freno insulinico (recettore InR sui GRN, Arntsen 2026) cambiano il guadagno delle uscite dei GRN zucchero; il freno è già al massimo nella mosca nutrita, quindi sopra DILP 1 non agisce. La dieta zuccherina (OGT, May 2019) riduce quanto sparano i GRN allo stesso stimolo: dal vivo è applicata come zucchero ridotto. AKH → sNPF alza il guadagno dei 6 neuroni GABA sui GRN amaro. Il trealosio conta solo con l'ipotesi H-energia. Calibrazione: quaderno, voce L2.</p>
-  <p><b>Quanto è fedele il pannello dal vivo.</b> Il sottocircuito riproduce il cervello intero con lo stimolo standard e guadagni fra 1 e 1,5 (r = 0,998). Guadagni sotto 1, il freno GABA e la scala dei pesi sono fuori da quella verifica: per i numeri fa fede la curva del cervello intero.</p>
+  <p><b>Un modello unico.</b> 640 neuroni di FAFB v783 simulati dal vivo con il LIF di Shiu et al. 2024 e lo stimolo morbido (0,25 mV per evento): i 620 del circuito del gusto più le 18 cellule dell'insulina (IPC), con le loro sinapsi del connettoma. Le curve dose-risposta sono calcolate sulla stessa rete, nello stato che hai impostato.</p>
+  <p><b>La catena dello stato interno.</b> Il clamp fissa l'emolinfa. Il glucosio spinge le IPC; il loro rate dà le DILP in emolinfa. Le DILP basse sono il segnale di fame: spingono i due dopaminergici CB0573, gli unici neuroni a dopamina con sinapsi dirette sui GRN zucchero. Dopamina (Inagaki 2014) e freno insulinico (InR sui GRN, Arntsen 2026) danno il guadagno dei GRN zucchero; il freno è già al massimo nella mosca nutrita. AKH (dai corpi cardiaci, fuori dal connettoma) → sNPF alza il guadagno dei 6 neuroni GABA sui GRN amaro. La dieta zuccherina (OGT, May 2019) alza la soglia dei GRN zucchero. Il trealosio conta solo con l'ipotesi H-energia. Calibrazione: quaderno, voci L2 e M3.</p>
+  <p><b>Quanto è fedele.</b> Con lo stimolo morbido il sottocircuito riproduce il cervello intero su tutte le manopole provate (182 condizioni, r 0,996–0,999, errore medio circa 1 Hz). Le spinte di IPC e dopamina e le loro frequenze (5 Hz basali, 2–30 Hz) sono ipotesi del modello, non misure.</p>
   <p>Repo: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
 </footer>
 <script src="sim.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-const COL = { sugar:'#ffc53d', bitter:'#ff4f6e', inter:'#5fd0ff', out:'#9d8cff', sens:'#7f93ab', mn9:'#ffffff' };
-const ORDER = ['sugar','bitter','sens','inter','out','mn9'];
+const COL = { sugar:'#ffc53d', bitter:'#ff4f6e', inter:'#5fd0ff', mod:'#5ee8a0', out:'#9d8cff', sens:'#7f93ab', mn9:'#ffffff' };
+const ORDER = ['sugar','bitter','sens','mod','inter','out','mn9'];
 const SPEEDS = [0.02, 0.05, 0.25, 0.5, 1];
 const PRESETS = [
   ['Nutrita',{G:1,D:1,A:1,days:0,Dauto:false,Aauto:true}],
@@ -183,8 +184,8 @@ async function load() {
 
 function setup() {
   N = D.neurons.length;
-  C = [0, 0, 0]; D.neurons.forEach(u => { C[0] += u.x / N; C[1] += u.y / N; C[2] += u.z / N; }); C[1] -= 25;
-  sim = FlySim.make(D, Date.now() & 0xffff);
+  C = [0, 0, 0]; const core = D.neurons.filter(u => u.mod !== 'IPC'); core.forEach(u => { C[0] += u.x / core.length; C[1] += u.y / core.length; C[2] += u.z / core.length; }); C[1] -= 80;
+  sim = FlySim.make(D, Date.now() & 0xffff); sim.setMode('soft');
   flash = new Float32Array(N); proj = new Float32Array(N * 3);
   mn9 = D.neurons.map((u, i) => u.g === 'mn9' ? i : -1).filter(i => i >= 0);
   const idx = [...Array(N).keys()].sort((a, b) => ORDER.indexOf(D.neurons[a].g) - ORDER.indexOf(D.neurons[b].g) || D.neurons[a].y - D.neurons[b].y);
@@ -214,55 +215,110 @@ function curveAt(g, dv) { const lo = Math.floor(Math.min(dv, 3.999)), t = dv - l
 const HALF = 36.2;
 function s50(c) { for (let i = 0; i < c.length - 1; i++) if (c[i] < HALF && c[i + 1] >= HALF) return XS[i] + (XS[i + 1] - XS[i]) * (HALF - c[i]) / (c[i + 1] - c[i]); return c[0] >= HALF ? XS[0] : NaN; }
 const BASE = curveAt(0, 0), S0 = s50(BASE), toMM = hz => 638 * Math.pow(hz / S0, 1 / 0.305);
-const CHRON = [0, 1, 2, 3, 4].map(k => DATA.grn65[String(k)] / DATA.grn65['0']);
+// stimolo morbido: frequenza dei GRN (Hz) -> lambda di Poisson, dalla tabella di trasferimento C1 (benchmarks/calib/transfer.csv)
+const TR = { lam: [800, 1100, 1300, 1500, 2500, 3750, 5000, 6500, 8500, 9000],
+  sugar: [0, 6.1, 14.8, 22.2, 49.3, 79.6, 105.8, 134.9, 166.9, 174.1], bitter: [0, 4.8, 11.3, 18.2, 47.5, 78.9, 106.2, 135.0, 166.8, 173.9] };
+function lamFor(kind, hz) { if (hz <= 0) return 0; const y = TR[kind], x = TR.lam, n = y.length; if (hz >= y[n - 1]) return x[n - 1] + (hz - y[n - 1]) * (x[n - 1] - x[n - 2]) / (y[n - 1] - y[n - 2]); return interp(y, x, hz); }
 const dvDays = d => d <= 1 ? 0 : 2.6 * (1 - Math.exp(-(d - 1) / 1.8)) / (1 - Math.exp(-6 / 1.8));
+// regole del modello unico (calibrazione: quaderno, voci L2 e M3)
+const R0 = { IPC: 5, DA0: 2, DA1: 28 };   // Hz: IPC alla DILP basale; dopamina a riposo e in più con la fame piena
+const hunger = x => clip(-Math.log(x) / L4, 0, 1);
+const gInRof = dilp => 0.4 * hunger(dilp), gDAof = h => 0.36 * h, gbOf = a => 4 * clip(Math.log(a) / L4, 0, 1);
+let ST, X = { I: 1, D: 0, A: 1 }, KN = {};
 function state() {
   const G = +$('G').value; let D = +$('D').value, A = +$('A').value, T = +$('T').value;
   if ($('Dauto').checked) { D = 5 * G * G / (G * G + 4); $('D').value = D; }
   if ($('Aauto').checked) { A = 1 / G; $('A').value = A; }
   if ($('Tauto').checked) { T = G * Math.sqrt(1 / A); $('T').value = T; }
-  const days = +$('days').value, hx = $('Hglu').checked ? G : D;
-  const gInR = 0.4 * clip(-Math.log(D) / L4, 0, 1), gDA = 0.36 * clip(-Math.log(hx) / L4, 0, 1), g = (1 + gInR) * (1 + gDA) - 1;
-  const dv = dvDays(days), E = G + T, wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
-  const gb = 4 * clip(Math.log(A) / L4, 0, 1), chron = interp([0, 1, 2, 3, 4], CHRON, dv);
-  return { G, D, A, T, days, gInR, gDA, g, dv, wf, gb, chron };
+  const days = +$('days').value, Hglu = $('Hglu').checked, E = G + T;
+  const wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
+  return { G, D, A, T, days, Hglu, dv: dvDays(days), wf, rIPC: R0.IPC * D };
+}
+// stato stazionario delle manopole (quello verso cui va la parte lenta): serve alle curve
+function steady(st) {
+  const h = hunger(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
+  return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC };
+}
+// parte lenta: le IPC sparano, le DILP in emolinfa seguono il loro rate; dopamina e AKH -> sNPF con tau 1 s
+const TAU = 1000;
+function slow(dts) {
+  if (!ST || dts <= 0) return;
+  const k = 1 - Math.exp(-dts / TAU);
+  X.I += (Math.max(0.05, sim.modRate.IPC / R0.IPC) - X.I) * k;
+  const h = hunger(ST.Hglu ? ST.G : X.I);
+  sim.modHz.IPC = ST.rIPC; sim.modHz.DA = R0.DA0 + R0.DA1 * h;
+  X.D += (h - X.D) * k; X.A += (ST.A - X.A) * k;
+  const gInR = gInRof(X.I), gDA = gDAof(X.D);
+  KN = { gInR, gDA, g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(X.A) };
+  sim.setKnobs(KN.g, KN.gb, ST.wf);
+}
+function knobs() {
+  const K = [['IPC (insulina)', sim.modRate.IPC, 25, ' Hz'], ['DILP in emolinfa', X.I, 4, '×'], ['Dopamina CB0573', sim.modRate.DA, 60, ' Hz'],
+    ['Guadagno dopamina', KN.gDA || 0, 0.36, ''], ['Freno insulinico', KN.gInR || 0, 0.4, ''], ['Guadagno GRN', KN.g || 0, 1, ''],
+    ['Stato cronico', ST.dv, 4, ' mV'], ['AKH → sNPF → GABA', KN.gb || 0, 4, ''], ['Energia (pesi)', ST.wf - 1, 0.2, '']];
+  $('knobs').innerHTML = K.map(([n, v, mx, u]) => '<div class="knob"><span>' + n + '</span><div class="kb"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + Math.min(100, Math.abs(v) / mx * 100).toFixed(1) + '%"></i></div><em>' + fmt(v, u === ' Hz' ? 1 : 2) + u + '</em></div>').join('');
 }
 function read() {
-  const st = state();
-  sim.setKnobs(st.g, st.gb, st.wf);
-  sim.sugarHz = +$('sugar').value * st.chron; sim.bitterHz = +$('bitter').value;
-  $('sugarV').textContent = $('sugar').value + ' Hz' + (st.chron < 0.99 ? ' (→ ' + Math.round(sim.sugarHz) + ')' : ''); $('bitterV').textContent = sim.bitterHz + ' Hz';
-  for (const [k, v] of [['G', st.G], ['D', st.D], ['A', st.A], ['T', st.T]]) $(k + 'v').textContent = fmt(v) + '×';
-  $('daysv').textContent = st.days; $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
-  const K = [['Dopamina', st.gDA, 0.36, 1], ['Freno insulinico', st.gInR, 0.4, 1], ['Guadagno GRN', st.g, 1, 1], ['Stato cronico', st.dv, 4, 0], ['Freno GABA amaro', st.gb, 10, 0], ['Energia (pesi)', st.wf - 1, 0.2, 0]];
-  $('knobs').innerHTML = K.map(([n, v, mx, sg]) => '<div class="knob"><span>' + n + '</span><div class="kb"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + Math.min(100, Math.abs(v) / mx * 100).toFixed(1) + '%"></i></div><em>' + (v > 0 && sg ? '+' : '') + fmt(v) + (n === 'Stato cronico' ? ' mV' : '') + '</em></div>').join('');
-  drawCurve(st);
+  ST = state();
+  sim.setDv(ST.dv);
+  sim.sugarHz = lamFor('sugar', +$('sugar').value); sim.bitterHz = lamFor('bitter', +$('bitter').value);
+  $('sugarV').textContent = $('sugar').value + ' Hz'; $('bitterV').textContent = $('bitter').value + ' Hz';
+  for (const [k, v] of [['G', ST.G], ['D', ST.D], ['A', ST.A], ['T', ST.T]]) $(k + 'v').textContent = fmt(v) + '×';
+  $('daysv').textContent = ST.days; $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
+  slow(0.001); knobs(); requestCurve();
   const sv = {}; for (const k of ['sugar','bitter','speed','G','D','A','T','days']) sv[k] = +$(k).value; for (const k of ['Dauto','Aauto','Tauto','Hglu','Hen']) sv[k] = $(k).checked;
   try { localStorage.setItem('flyclamp', JSON.stringify(sv)); } catch (e) {}
 }
-function drawCurve(st) {
-  let c = curveAt(st.g, st.dv);
-  if (st.wf < 1) { const f = lerp(1, 1.674, (1 - st.wf) / 0.2); c = XS.map(x => interp(XS, c, x / f)); }
-  const S = s50(c);
+// curve dose-risposta dalla rete dal vivo (worker; se il browser non lo permette, a pezzi nella pagina)
+const BX = DATA.B, SEEDS = 4;
+let LIVE = null, wk = null, rt = 0, gen = 0;
+function requestCurve() { clearTimeout(rt); rt = setTimeout(startCurve, 400); }
+function startCurve() {
+  const p = steady(ST), my = ++gen;
+  LIVE = { p, s: XS.map(() => null), b: BX.map(() => null), n: 0 };
+  const jobs = XS.map((x, k) => ({ k, lam: lamFor('sugar', x), blam: 0 })).concat(BX.map((b, i) => ({ k: 100 + i, lam: lamFor('sugar', 65), blam: lamFor('bitter', b) })));
+  const got = m => { if (my !== gen || m.done) return; const v = m.r.reduce((a, b) => a + b, 0) / m.r.length, sd = Math.sqrt(m.r.reduce((a, b) => a + (b - v) ** 2, 0) / Math.max(1, m.r.length - 1));
+    if (m.k < 100) LIVE.s[m.k] = [v, sd]; else LIVE.b[m.k - 100] = [v, sd]; LIVE.n++; drawCurve(); };
+  if (wk) { wk.terminate(); wk = null; }
+  let ok = true;
+  try { wk = new Worker('worker.js'); wk.onmessage = e => got(e.data); wk.onerror = () => { wk = null; inPage(); }; wk.postMessage({ p, jobs, seeds: SEEDS }); } catch (e) { ok = false; }
+  if (!ok) inPage();
+  function inPage() { let j = 0, s = 0, r = []; const step = () => { if (my !== gen || j >= jobs.length) return; r.push(FlySim.trial(D, p, jobs[j].lam, jobs[j].blam, 1000 + s * 7919 + jobs[j].k * 13)); if (++s === SEEDS) { got({ k: jobs[j].k, r }); r = []; s = 0; j++; } setTimeout(step, 0); }; step(); }
+  drawCurve();
+}
+function drawCurve() {
+  if (!ST) return;
+  const p = LIVE ? LIVE.p : steady(ST);
+  let c = curveAt(p.g, p.dv);
+  if (p.w < 1) { const f = lerp(1, 1.674, (1 - p.w) / 0.2); c = XS.map(x => interp(XS, c, x / f)); }
+  const done = LIVE && LIVE.s.every(v => v), lv = done ? LIVE.s.map(v => v[0]) : null, S = s50(lv || c);
   $('s50v').textContent = isNaN(S) ? '> 150 Hz' : Math.round(S) + ' Hz';
   $('shv').textContent = isNaN(S) ? '< 0,42×' : fmt(S0 / S) + '×';
   $('mmv').textContent = isNaN(S) ? 'fuori scala' : Math.round(toMM(S)).toLocaleString('it-IT') + ' mM';
+  $('cstat').textContent = done ? 'dal vivo, ' + SEEDS + ' prove per punto' : LIVE ? 'calcolo dal vivo… ' + LIVE.n + '/' + (XS.length + BX.length) + ' (intanto: tabelle del cervello intero)' : '';
   const sv = $('curve'), w = sv.clientWidth, h = sv.clientHeight, m = { l: 30, r: 8, t: 8, b: 26 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
   const xs = x => m.l + (Math.log(x) - Math.log(25)) / (Math.log(150) - Math.log(25)) * iw, ys = y => m.t + ih - y / 100 * ih;
-  const path = a => a.map((y, i) => (i ? 'L' : 'M') + xs(XS[i]).toFixed(1) + ',' + ys(y).toFixed(1)).join('');
+  const path = (a, X0 = XS) => a.map((y, i) => (i ? 'L' : 'M') + xs(X0[i]).toFixed(1) + ',' + ys(y).toFixed(1)).join('');
   let o = '';
   for (const y of [0, 50, 100]) o += '<line x1="' + m.l + '" x2="' + (w - m.r) + '" y1="' + ys(y) + '" y2="' + ys(y) + '" stroke="#1c2638"/><text class="ax" x="' + (m.l - 6) + '" y="' + (ys(y) + 4) + '" text-anchor="end">' + y + '</text>';
   for (const x of [25, 50, 75, 100, 150]) o += '<text class="ax" x="' + xs(x) + '" y="' + (h - 8) + '" text-anchor="middle">' + x + '</text>';
   const sh = +$('sugar').value; if (sh >= 25) o += '<line x1="' + xs(Math.min(150, sh)) + '" x2="' + xs(Math.min(150, sh)) + '" y1="' + m.t + '" y2="' + (m.t + ih) + '" stroke="#ffc53d55"/>';
-  o += '<path d="' + path(BASE) + '" fill="none" stroke="#8d9ab0" stroke-width="1.5" stroke-dasharray="5 4"/><path d="' + path(c) + '" fill="none" stroke="#ffc53d" stroke-width="3"/>';
-  if (!isNaN(S)) o += '<circle cx="' + xs(S) + '" cy="' + ys(HALF) + '" r="5" fill="#ffc53d"/>';
+  o += '<path d="' + path(BASE) + '" fill="none" stroke="#8d9ab0" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  o += '<path d="' + path(c) + '" fill="none" stroke="#e8edf5" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/>';
+  if (LIVE) { const pts = LIVE.s.map((v, i) => v ? [i, v] : null).filter(Boolean);
+    if (pts.length > 1) o += '<path d="' + pts.map(([i, v], k) => (k ? 'L' : 'M') + xs(XS[i]).toFixed(1) + ',' + ys(v[0]).toFixed(1)).join('') + '" fill="none" stroke="#ffc53d" stroke-width="3"/>';
+    for (const [i, v] of pts) o += '<line x1="' + xs(XS[i]) + '" x2="' + xs(XS[i]) + '" y1="' + ys(Math.max(0, v[0] - v[1])) + '" y2="' + ys(v[0] + v[1]) + '" stroke="#ffc53d88" stroke-width="2"/><circle cx="' + xs(XS[i]) + '" cy="' + ys(v[0]) + '" r="3.5" fill="#ffc53d"/>'; }
+  if (!isNaN(S) && done) o += '<circle cx="' + xs(S) + '" cy="' + ys(HALF) + '" r="6" fill="none" stroke="#ffc53d" stroke-width="2"/>';
   sv.innerHTML = o;
-  const { gs, vs } = byNum(DATA.bitter), B = DATA.B, bc = B.map((_, i) => interp(gs, vs.map(v => v[i]), st.gb));
-  const bv = $('bcurve'), W2 = bv.clientWidth, H2 = bv.clientHeight, bx2 = x => m.l + x / 150 * (W2 - m.l - m.r), by = y => m.t + (H2 - m.t - m.b) - y / 50 * (H2 - m.t - m.b);
+  const { gs, vs } = byNum(DATA.bitter), B = BX, bc = B.map((_, i) => interp(gs, vs.map(v => v[i]), p.gb));
+  const bv = $('bcurve'), W2 = bv.clientWidth, H2 = bv.clientHeight, bx2 = x => m.l + x / 150 * (W2 - m.l - m.r), by = y => m.t + (H2 - m.t - m.b) - y / 60 * (H2 - m.t - m.b);
   const bp = a => a.map((y, i) => (i ? 'L' : 'M') + bx2(B[i]).toFixed(1) + ',' + by(y).toFixed(1)).join('');
-  let q = ''; for (const y of [0, 25, 50]) q += '<line x1="' + m.l + '" x2="' + (W2 - m.r) + '" y1="' + by(y) + '" y2="' + by(y) + '" stroke="#1c2638"/><text class="ax" x="' + (m.l - 6) + '" y="' + (by(y) + 4) + '" text-anchor="end">' + y + '</text>';
+  let q = ''; for (const y of [0, 30, 60]) q += '<line x1="' + m.l + '" x2="' + (W2 - m.r) + '" y1="' + by(y) + '" y2="' + by(y) + '" stroke="#1c2638"/><text class="ax" x="' + (m.l - 6) + '" y="' + (by(y) + 4) + '" text-anchor="end">' + y + '</text>';
   for (const x of B) q += '<text class="ax" x="' + bx2(x) + '" y="' + (H2 - 8) + '" text-anchor="middle">' + x + '</text>';
-  q += '<path d="' + bp(vs[0]) + '" fill="none" stroke="#8d9ab0" stroke-width="1.5" stroke-dasharray="5 4"/><path d="' + bp(bc) + '" fill="none" stroke="#ff4f6e" stroke-width="3"/>';
+  q += '<path d="' + bp(vs[0]) + '" fill="none" stroke="#8d9ab0" stroke-width="1.5" stroke-dasharray="5 4"/><path d="' + bp(bc) + '" fill="none" stroke="#e8edf5" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/>';
+  if (LIVE) { const pts = LIVE.b.map((v, i) => v ? [i, v] : null).filter(Boolean);
+    if (pts.length > 1) q += '<path d="' + pts.map(([i, v], k) => (k ? 'L' : 'M') + bx2(B[i]).toFixed(1) + ',' + by(v[0]).toFixed(1)).join('') + '" fill="none" stroke="#ff4f6e" stroke-width="3"/>';
+    for (const [i, v] of pts) q += '<circle cx="' + bx2(B[i]) + '" cy="' + by(v[0]) + '" r="3.5" fill="#ff4f6e"/>'; }
   bv.innerHTML = q;
 }
 
@@ -298,6 +354,11 @@ function drawBg() {
     D.neurons.forEach((u, i) => { if (u.g === g && u.st) { sx += proj[i * 3]; sy2 += proj[i * 3 + 1]; c++; my = Math.max(my, proj[i * 3 + 1]); } });
     if (c) { bx.fillStyle = COL[g]; bx.fillText(name, sx / c + (g === 'sugar' ? -48 : 48), my + 22); }
   }
+  for (const [md, name] of [['IPC', 'IPC (insulina)'], ['DA', 'dopamina CB0573']]) {
+    let sx = 0, sy2 = 0, c = 0, mn = 1e9;
+    D.neurons.forEach((u, i) => { if (u.mod === md) { sx += proj[i * 3]; sy2 += proj[i * 3 + 1]; c++; mn = Math.min(mn, proj[i * 3 + 1]); } });
+    if (c) { bx.fillStyle = COL.mod; if (md === 'IPC') { bx.textAlign = 'left'; bx.fillText(name, sx / c + 18, sy2 / c + 4); bx.textAlign = 'center'; } else bx.fillText(name, sx / c, sy2 / c - 16); }
+  }
   dirty = false;
 }
 
@@ -308,15 +369,16 @@ function onSpike(i, t) {
   if (bolts.length < 900 && Math.random() < 0.5) for (const [j, w] of D.top[i]) bolts.push(i, j, w > 0 ? 1 : -1, 1);
 }
 
-let last = performance.now(), acc = 0;
+let last = performance.now(), acc = 0, lastK = 0;
 function frame(now) {
   const dtw = Math.min(50, now - last); last = now;
   if (run) {
     acc += dtw * SPEEDS[+$('speed').value];
     let steps = Math.floor(acc / FlySim.P.dt); acc -= steps * FlySim.P.dt;
     steps = Math.min(steps, 4000);
-    for (let k = 0; k < steps; k++) sim.tick(onSpike);
+    const t0 = sim.t; for (let k = 0; k < steps; k++) sim.tick(onSpike); slow(sim.t - t0);
   }
+  if (now - lastK > 250 && ST) { knobs(); lastK = now; }
   const t = sim.t;
   // keep 500 ms of spikes for the raster, 300 ms of MN9 for the rate
   let cut = 0; while (cut < spikes.length && spikes[cut] < t - 500) cut += 2; if (cut) spikes.splice(0, cut);
@@ -385,7 +447,7 @@ cv.addEventListener('pointermove', e => {
   for (let i = 0; i < N; i++) { const dx = proj[i * 3] - mx, dy = proj[i * 3 + 1] - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
   hover = best; const tip = $('tip');
   if (best < 0) { tip.style.display = 'none'; return; }
-  const u = D.neurons[best], g = { sugar: 'GRN zucchero', bitter: 'GRN amaro', inter: 'interneurone', out: 'discendente o motore', sens: 'sensoriale', mn9: 'motoneurone della proboscide' }[u.g];
+  const u = D.neurons[best], g = { sugar: 'GRN zucchero', bitter: 'GRN amaro', inter: 'interneurone', mod: 'modulatore', out: 'discendente o motore', sens: 'sensoriale', mn9: 'motoneurone della proboscide' }[u.g];
   tip.textContent = '';
   const add = (txt, b) => { const d = document.createElement('div'); d.textContent = txt; if (b) d.style.fontWeight = 600; tip.appendChild(d); };
   add(u.t, true); add(g + (u.s ? ', ' + (u.s === 'left' ? 'sinistra' : u.s === 'right' ? 'destra' : u.s) : ''));
@@ -399,7 +461,7 @@ $('zout').onclick = () => { zoom = Math.max(0.4, zoom / 1.3); dirty = true; };
 cv.addEventListener('pointerleave', () => { hover = -1; $('tip').style.display = 'none'; });
 $('play').onclick = () => { run = !run; $('play').textContent = run ? 'Pausa' : 'Riprendi'; };
 $('reset').onclick = () => { sim.reset(); spikes = []; mnT = []; bolts = []; flash.fill(0); };
-const ro = new ResizeObserver(() => { resize(); if (sim) read(); }); ro.observe(cv); ro.observe($('curve'));
+const ro = new ResizeObserver(() => { resize(); if (sim) drawCurve(); }); ro.observe(cv); ro.observe($('curve'));
 
 load().then(d => { D = d; resize(); setup(); requestAnimationFrame(frame); })
   .catch(e => { $('load').textContent = 'Non riesco a caricare i dati: ' + e.message; });
