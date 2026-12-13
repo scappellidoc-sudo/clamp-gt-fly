@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fame, peptidi e PER</title>
-<meta name="claude:search" content="Pagina illustrata che spiega un esperimento in silico sul cervello di drosophila: come lo stato di fame raggiunge il riflesso di estensione della proboscide attraverso sinapsi oppure attraverso peptidi diffusi. Uno schema del cervello con un cursore della fame e tre modalità mostra la catena degli eventi, seguita da una linea dei tempi e dal confronto fra il primo e il secondo esperimento. Simile a una tavola didattica di neuroscienze.">
+<title>Hunger, peptides and the PER</title>
+<meta name="claude:search" content="Illustrated page explaining an in silico experiment on the Drosophila brain: how the hunger state reaches the proboscis extension reflex through synapses or through diffusing peptides. A brain diagram with a hunger slider and three modes shows the chain of events, followed by a timeline and a comparison between the first and the second experiment. Similar to a teaching plate in neuroscience.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -77,11 +77,11 @@ a{color:inherit}
 
 <section class="band hero">
 <div class="wrap">
-<h1>Come la fame arriva alla proboscide</h1>
-<p>Schema semplificato, non in scala, del cervello di drosophila visto di fronte. Muovi la fame e cambia modalità: in X1 abbiamo misurato le prime due, X2 vuole ricavare la terza.</p>
+<h1>How hunger reaches the proboscis</h1>
+<p>Simplified diagram, not to scale, of the Drosophila brain seen from the front. Move the hunger slider and change mode: in X1 we measured the first two, X2 aims to derive the third.</p>
 <div class="stage">
 <figure style="margin:0">
-<svg id="brain" viewBox="0 0 800 540" role="img" aria-label="Schema del cervello di drosophila: sensori di stato in alto, neuroni gustativi della proboscide in basso, collegati da sinapsi deboli oppure da una nube di peptidi.">
+<svg id="brain" viewBox="0 0 800 540" role="img" aria-label="Diagram of the Drosophila brain: state sensors at the top, gustatory neurons of the proboscis at the bottom, linked by weak synapses or by a cloud of peptides.">
 <defs>
 <radialGradient id="gs"><stop offset="0" stop-color="#4d8dff" stop-opacity=".75"/><stop offset="1" stop-color="#4d8dff" stop-opacity="0"/></radialGradient>
 <radialGradient id="gh"><stop offset="0" stop-color="#e0367f" stop-opacity=".75"/><stop offset="1" stop-color="#e0367f" stop-opacity="0"/></radialGradient>
@@ -89,7 +89,7 @@ a{color:inherit}
 <marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e0367f"/></marker>
 </defs>
 <rect width="800" height="540" fill="#0b2a30"/>
-<text x="20" y="30" fill="#7fa3a6" font-size="13">emolinfa (il "sangue" degli insetti, bagna tutto il corpo)</text>
+<text x="20" y="30" fill="#7fa3a6" font-size="13">haemolymph (the "blood" of insects, it bathes the whole body)</text>
 <!-- brain -->
 <g fill="#e9e3d6" stroke="#b9ae97" stroke-width="2">
 <ellipse cx="150" cy="215" rx="72" ry="108"/>
@@ -99,13 +99,13 @@ a{color:inherit}
 </g>
 <ellipse cx="400" cy="292" rx="20" ry="14" fill="#0b2a30"/>
 <g fill="#6b6152" font-size="12" text-anchor="middle">
-<text x="150" y="215">lobo ottico</text><text x="650" y="215">lobo ottico</text>
+<text x="150" y="215">optic lobe</text><text x="650" y="215">optic lobe</text>
 
 </g>
 <!-- proboscis -->
 <path d="M360 392 C356 440 352 470 345 500 L455 500 C448 470 444 440 440 392 Z" fill="#d8cfbd" stroke="#b9ae97" stroke-width="2"/>
 <ellipse cx="400" cy="505" rx="62" ry="18" fill="#cfc4ae" stroke="#b9ae97" stroke-width="2"/>
-<text x="480" y="512" fill="#c6d6d5" font-size="12">labello (neuroni gustativi)</text>
+<text x="480" y="512" fill="#c6d6d5" font-size="12">labellum (gustatory neurons)</text>
 <!-- clouds -->
 <circle id="cs" cx="400" cy="160" r="170" fill="url(#gs)" opacity="0"/>
 <circle id="ch" cx="400" cy="330" r="150" fill="url(#gh)" opacity="0"/>
@@ -113,7 +113,7 @@ a{color:inherit}
 <ellipse cx="620" cy="410" rx="34" ry="20" fill="#cfc4ae" stroke="#b9ae97" stroke-width="2"/>
 <text x="620" y="446" fill="#c6d6d5" font-size="12" text-anchor="middle">corpora cardiaca (AKH)</text>
 <path d="M412 122 C470 200 560 330 600 395" fill="none" stroke="#b9ae97" stroke-width="2" stroke-dasharray="5 5"/>
-<text x="512" y="236" fill="#6b6152" font-size="11">assoni IPC verso l'emolinfa</text><text x="500" y="384" fill="#c6d6d5" font-size="12">ganglio sottoesofageo</text>
+<text x="512" y="236" fill="#6b6152" font-size="11">IPC axons to the haemolymph</text><text x="500" y="384" fill="#c6d6d5" font-size="12">subesophageal ganglion</text>
 <!-- sensors -->
 <g id="sensors">
 <circle cx="386" cy="112" r="9" class="sen"/><circle cx="414" cy="112" r="9" class="sen"/>
@@ -122,7 +122,7 @@ a{color:inherit}
 <circle cx="368" cy="335" r="7" class="sen"/><circle cx="432" cy="335" r="7" class="sen"/>
 </g>
 <g font-size="12" fill="#3a352c">
-<text x="400" y="96" text-anchor="middle">IPC (insulina) e DH44</text>
+<text x="400" y="96" text-anchor="middle">IPC (insulin) and DH44</text>
 <text x="300" y="152" text-anchor="middle">CN (CRZ)</text>
 <text x="500" y="152" text-anchor="middle">CN (CRZ)</text>
 <text x="330" y="322" text-anchor="end">Hugin</text>
@@ -132,7 +132,7 @@ a{color:inherit}
 <path d="M368 142 C340 220 360 300 392 352"/>
 <path d="M432 142 C470 230 450 300 412 352"/>
 </g>
-<text id="wiretxt" x="250" y="250" fill="#6b6152" font-size="12">poche sinapsi (3-44)</text>
+<text id="wiretxt" x="250" y="250" fill="#6b6152" font-size="12">few synapses (3-44)</text>
 <!-- PER circuit -->
 <g>
 <path d="M400 495 L400 362" stroke="#13212a" stroke-width="3" marker-end="url(#ar)" id="grnline"/>
@@ -143,32 +143,32 @@ a{color:inherit}
 <path d="M356 399 L356 455" stroke="#e0367f" stroke-width="3" marker-end="url(#arh)"/>
 </g>
 <g font-size="12" fill="#13212a">
-<text x="470" y="492" fill="#f2c94c">GRN zucchero</text>
-<text x="414" y="350">interneuroni</text>
+<text x="470" y="492" fill="#f2c94c">sugar GRNs</text>
+<text x="414" y="350">interneurons</text>
 <text x="338" y="392" text-anchor="end" fill="#13212a" font-weight="600">MN9</text>
 </g>
-<text x="340" y="468" fill="#c6d6d5" font-size="12" text-anchor="end">verso i muscoli della proboscide</text>
+<text x="340" y="468" fill="#c6d6d5" font-size="12" text-anchor="end">to the proboscis muscles</text>
 <!-- receptor halos -->
 <circle id="halo" cx="400" cy="490" r="18" fill="none" stroke="#e0367f" stroke-width="3" opacity="0"/>
 <text id="halotxt" x="470" y="472" fill="#e0367f" font-size="12" opacity="0"></text>
 <!-- cloud labels -->
-<text id="lsat" x="520" y="70" fill="#9cc0ff" font-size="13" opacity="0">segnali di sazietà (insulina, Hugin)</text>
-<text id="lhun" x="560" y="300" fill="#ff9cc4" font-size="13" opacity="0">segnali di fame (dopamina, sNPF)</text>
+<text id="lsat" x="520" y="70" fill="#9cc0ff" font-size="13" opacity="0">satiety signals (insulin, Hugin)</text>
+<text id="lhun" x="560" y="300" fill="#ff9cc4" font-size="13" opacity="0">hunger signals (dopamine, sNPF)</text>
 </svg>
-<figcaption class="cap">Linee tratteggiate: le poche sinapsi chimiche dei sensori di stato. Nubi: peptidi e ormoni rilasciati fuori dalle sinapsi. Anello rosa: il recettore che cambia il guadagno del neurone gustativo.</figcaption>
+<figcaption class="cap">Dashed lines: the few chemical synapses of the state sensors. Clouds: peptides and hormones released outside the synapses. Pink ring: the receptor that changes the gain of the gustatory neuron.</figcaption>
 </figure>
 
 <div class="panel">
-<div class="modes" role="group" aria-label="Modalità">
-<button id="mB" aria-pressed="true">Solo sinapsi</button>
-<button id="mC" aria-pressed="false">Guadagno imposto</button>
-<button id="mX" aria-pressed="false">Bagno di peptidi</button>
+<div class="modes" role="group" aria-label="Mode">
+<button id="mB" aria-pressed="true">Synapses only</button>
+<button id="mC" aria-pressed="false">Imposed gain</button>
+<button id="mX" aria-pressed="false">Peptide bath</button>
 </div>
-<label for="h">Fame</label>
+<label for="h">Hunger</label>
 <input id="h" type="range" min="0" max="4" step="1" value="0">
-<div class="ticks"><span>sazia</span><span>0,25</span><span>0,5</span><span>0,75</span><span>digiuno</span></div>
+<div class="ticks"><span>fed</span><span>0,25</span><span>0,5</span><span>0,75</span><span>starved</span></div>
 <div class="meter">
-<div class="note" id="mlab">MN9 con zucchero a 50 Hz</div>
+<div class="note" id="mlab">MN9 with sugar at 50 Hz</div>
 <div class="big" id="val">32 Hz</div>
 <div class="bar"><div class="fill" id="fill" style="width:40%"></div></div>
 <p class="note" id="desc" style="margin-top:12px"></p>
@@ -180,54 +180,54 @@ a{color:inherit}
 
 <section class="band">
 <div class="wrap">
-<h2>Sinapsi o bagno? Bagno, di due tipi</h2>
-<p>Quando parlo di peptide non intendo un effetto sinaptico. Il peptide viene liberato da vescicole grandi fuori dalle sinapsi e agisce su qualunque neurone vicino che abbia il recettore. Negli insetti il liquido che bagna tutto è l'emolinfa (non l'endolinfa, che è dell'orecchio dei vertebrati).</p>
+<h2>Synapse or bath? Bath, of two kinds</h2>
+<p>When I speak of a peptide I do not mean a synaptic effect. The peptide is released from large vesicles outside the synapses and acts on any nearby neuron that has the receptor. In insects the fluid that bathes everything is the haemolymph (not the endolymph, which belongs to the vertebrate ear).</p>
 <div class="two">
-<div class="card syn"><h3>Sinapsi</h3><p>Da un neurone a uno preciso, attraverso un contatto.</p>
-<dl><dt>Portata</dt><dd>un bersaglio, meno di 1 µm</dd><dt>Tempo</dt><dd>millisecondi</dd><dt>Nel connettoma</dt><dd>sì, è ciò che il connettoma misura</dd><dt>In X1</dt><dd>braccio B: non porta la fame al PER</dd></dl></div>
-<div class="card par"><h3>Paracrino</h3><p>Il peptide diffonde nel tessuto nervoso intorno al punto di rilascio.</p>
-<dl><dt>Portata</dt><dd>decine di µm, molti neuroni</dd><dt>Tempo</dt><dd>secondi o minuti</dd><dt>Nel connettoma</dt><dd>no, si vede solo chi lo produce</dd><dt>Esempi</dt><dd>dopamina sui GRN zucchero; sNPF sui neuroni GABA che frenano i GRN amaro</dd></dl></div>
-<div class="card endo"><h3>Endocrino</h3><p>L'ormone entra nell'emolinfa e raggiunge tutto il corpo, cervello compreso.</p>
-<dl><dt>Portata</dt><dd>tutto l'animale</dd><dt>Tempo</dt><dd>minuti o ore</dd><dt>Nel connettoma</dt><dd>no</dd><dt>Esempi</dt><dd>insulina dalle IPC, AKH dai corpora cardiaca</dd></dl></div>
+<div class="card syn"><h3>Synapse</h3><p>From one neuron to a specific one, through a contact.</p>
+<dl><dt>Reach</dt><dd>one target, less than 1 µm</dd><dt>Time</dt><dd>milliseconds</dd><dt>In the connectome</dt><dd>yes, it is what the connectome measures</dd><dt>In X1</dt><dd>arm B: does not carry hunger to the PER</dd></dl></div>
+<div class="card par"><h3>Paracrine</h3><p>The peptide diffuses through the nervous tissue around the release site.</p>
+<dl><dt>Reach</dt><dd>tens of µm, many neurons</dd><dt>Time</dt><dd>seconds or minutes</dd><dt>In the connectome</dt><dd>no, only the producer is visible</dd><dt>Examples</dt><dd>dopamine on the sugar GRNs; sNPF on the GABA neurons that brake the bitter GRNs</dd></dl></div>
+<div class="card endo"><h3>Endocrine</h3><p>The hormone enters the haemolymph and reaches the whole body, brain included.</p>
+<dl><dt>Reach</dt><dd>the whole animal</dd><dt>Time</dt><dd>minutes or hours</dd><dt>In the connectome</dt><dd>no</dd><dt>Examples</dt><dd>insulin from the IPCs, AKH from the corpora cardiaca</dd></dl></div>
 </div>
-<div class="answer"><strong>In X2 entrambi i "bagni" diventano un livello di concentrazione.</strong> L'ormone endocrino ha lo stesso livello per tutti i neuroni. Il peptide paracrino, se serve, solo nelle regioni vicine a chi lo rilascia. Il livello dipende dall'attività simulata dei neuroni che lo producono; l'effetto c'è solo nei neuroni che hanno il recettore.</div>
+<div class="answer"><strong>In X2 both "baths" become a concentration level.</strong> The endocrine hormone has the same level for all neurons. The paracrine peptide, if needed, only in the regions near the cells that release it. The level depends on the simulated activity of the neurons that produce it; the effect is there only in the neurons that have the receptor.</div>
 </div>
 </section>
 
 <section class="band" style="background:light-dark(#f6f8f8,#111a1d)">
 <div class="wrap">
-<h2>Due mondi di velocità diverse: ecco perché il clamp regge</h2>
-<p>Ordini di grandezza indicativi, su scala logaritmica. Il circuito del PER lavora in millisecondi; peptidi, ormoni e stato metabolico in minuti o ore. Durante una prova di 1,2 secondi lo strato lento è di fatto fermo, ed è questo che teniamo bloccato.</p>
+<h2>Two worlds with different speeds: this is why the clamp holds</h2>
+<p>Indicative orders of magnitude, on a logarithmic scale. The PER circuit works in milliseconds; peptides, hormones and metabolic state in minutes or hours. During a 1.2-second trial the slow layer is effectively still, and this is what we hold clamped.</p>
 <div class="time" id="time"></div>
 </div>
 </section>
 
 <section class="band">
 <div class="wrap">
-<h2>La catena degli eventi: cosa cambia fra X1 e X2</h2>
+<h2>The chain of events: what changes between X1 and X2</h2>
 <div class="chain">
-<div><h3>X1, braccio C (fatto)</h3>
-<div class="flow"><div>Fame h<small>imposta, clamp</small></div><i>→</i><div class="hand">Guadagno dei GRN<small>scelto da noi</small></div><i>→</i><div>Circuito del connettoma<small>GRN → interneuroni → MN9</small></div><i>→</i><div>PER</div></div></div>
-<div><h3>X2 (proposto)</h3>
-<div class="flow"><div>Fame h<small>imposta, clamp</small></div><i>→</i><div>Sensori neuroendocrini<small>attività simulata nel connettoma</small></div><i>→</i><div class="new">Livello dei peptidi<small>∝ attività di chi li produce</small></div><i>→</i><div class="data">Recettori per tipo cellulare<small>atlanti di trascrittomica</small></div><i>→</i><div class="new">Guadagno o soglia<small>segno dalla famiglia del recettore</small></div><i>→</i><div>Circuito del connettoma</div><i>→</i><div>PER</div></div></div>
+<div><h3>X1, arm C (done)</h3>
+<div class="flow"><div>Hunger h<small>imposed, clamp</small></div><i>→</i><div class="hand">GRN gain<small>chosen by us</small></div><i>→</i><div>Connectome circuit<small>GRN → interneurons → MN9</small></div><i>→</i><div>PER</div></div></div>
+<div><h3>X2 (proposed)</h3>
+<div class="flow"><div>Hunger h<small>imposed, clamp</small></div><i>→</i><div>Neuroendocrine sensors<small>activity simulated in the connectome</small></div><i>→</i><div class="new">Peptide level<small>∝ activity of the producers</small></div><i>→</i><div class="data">Receptors per cell type<small>transcriptomic atlases</small></div><i>→</i><div class="new">Gain or threshold<small>sign from the receptor family</small></div><i>→</i><div>Connectome circuit</div><i>→</i><div>PER</div></div></div>
 </div>
-<p class="note" style="color:var(--soft);margin-top:12px">Giallo: parte scelta a mano. Azzurro: parte presa dai dati. Rosa: parte nuova del modello, con un solo parametro di ampiezza per peptide.</p>
+<p class="note" style="color:var(--soft);margin-top:12px">Yellow: part chosen by hand. Blue: part taken from data. Pink: new part of the model, with a single amplitude parameter per peptide.</p>
 
-<h2 style="margin-top:36px">Perché dovrebbe convincerci</h2>
+<h2 style="margin-top:36px">Why it should convince us</h2>
 <ul>
-<li><strong>X1 ha escluso la via sinaptica.</strong> I sensori di stato hanno 3-44 sinapsi in uscita contro 172 dei GRN zucchero, e il loro effetto su MN9 è indistinguibile dal rumore (anche insieme alla neuromodulazione, X1b).</li>
-<li><strong>La biologia dice che parlano col bagno.</strong> Sono cellule neurosecretorie con output sinaptico scarso (McKim et al. 2024, <a href="https://elifesciences.org/articles/102684">eLife</a>); la fame aumenta la risposta allo zucchero con la dopamina sui GRN zucchero, e riduce quella all'amaro con AKH → sNPF → neuroni GABA (Inagaki et al. 2014, <a href="https://doi.org/10.1016/j.neuron.2014.09.032">doi</a>).</li>
-<li><strong>È falsificabile.</strong> Si calibra l'ampiezza su una sola condizione e si prevedono le altre, comprese le lesioni genetiche note: senza recettore della dopamina DopEcR la fame non deve più aumentare il PER allo zucchero; senza recettore dell'sNPF nei neuroni GABA l'amaro non deve più indebolirsi. Un controllo con bersagli rimescolati dice se conta davvero la mappa dei recettori.</li>
+<li><strong>X1 ruled out the synaptic route.</strong> The state sensors have 3-44 outgoing synapses against 172 for the sugar GRNs, and their effect on MN9 cannot be told apart from noise (also together with neuromodulation, X1b).</li>
+<li><strong>Biology says they talk through the bath.</strong> They are neurosecretory cells with sparse synaptic output (McKim et al. 2024, <a href="https://elifesciences.org/articles/102684">eLife</a>); hunger increases the response to sugar through dopamine on the sugar GRNs, and reduces the response to bitter through AKH → sNPF → GABA neurons (Inagaki et al. 2014, <a href="https://doi.org/10.1016/j.neuron.2014.09.032">doi</a>).</li>
+<li><strong>It is falsifiable.</strong> The amplitude is calibrated on a single condition and the others are predicted, including the known genetic lesions: without the dopamine receptor DopEcR hunger must no longer increase the PER to sugar; without the sNPF receptor in the GABA neurons bitter must no longer weaken. A shuffled-target control tells whether the receptor map really matters.</li>
 </ul>
 
-<h2 style="margin-top:36px">Cosa ci direbbe ogni esito</h2>
+<h2 style="margin-top:36px">What each outcome would tell us</h2>
 <div class="outs">
-<div class="card pos"><h3>Positivo</h3><p>Lo strato stato → neuroni diventa un meccanismo, non una scelta. Si apre il clamp biochimico: basterà far leggere glucosio, trealosio e insulina ai sensori.</p></div>
-<div class="card par"><h3>Nessun effetto o verso sbagliato</h3><p>I segnali che contano vengono da fuori del cervello (AKH, intestino, corpo grasso). Il modello deve includere la fisiologia periferica.</p></div>
-<div class="card endo"><h3>Effetto giusto, lesioni sbagliate</h3><p>La mappa dei recettori è incompleta o errata: va corretta prima di andare avanti.</p></div>
-<div class="card syn"><h3>Funzionano anche i bersagli casuali</h3><p>Il PER è troppo semplice per distinguere le ipotesi: serve un comportamento più ricco, per esempio nei corpi fungini.</p></div>
+<div class="card pos"><h3>Positive</h3><p>The state → neuron layer becomes a mechanism, not a choice. The biochemical clamp opens up: it will be enough to let the sensors read glucose, trehalose and insulin.</p></div>
+<div class="card par"><h3>No effect or wrong direction</h3><p>The signals that matter come from outside the brain (AKH, gut, fat body). The model must include peripheral physiology.</p></div>
+<div class="card endo"><h3>Right effect, wrong lesions</h3><p>The receptor map is incomplete or wrong: it must be corrected before going on.</p></div>
+<div class="card syn"><h3>Random targets work too</h3><p>The PER is too simple to distinguish the hypotheses: a richer behaviour is needed, for example in the mushroom bodies.</p></div>
 </div>
-<p class="note" style="color:var(--soft);margin-top:18px">Valori di MN9 nello schema: risultati misurati di X1 (zucchero 50 Hz, 30 prove per livello). La modalità "bagno di peptidi" non è ancora stata simulata.</p>
+<p class="note" style="color:var(--soft);margin-top:18px">MN9 values in the diagram: measured results of X1 (sugar 50 Hz, 30 trials per level). The "peptide bath" mode has not been simulated yet.</p>
 </div>
 </section>
 
@@ -237,9 +237,9 @@ const B=[32.0,31.1,29.9,30.8,29.6],C=[30.4,40.8,49.3,51.1,52.0],H=[0,.25,.5,.75,
 const $=id=>document.getElementById(id);
 let mode='B';
 const txt={
-B:'Solo sinapsi (X1, braccio B): la sazietà accende i sensori, ma le loro poche sinapsi non arrivano al circuito. MN9 non cambia.',
-C:'Guadagno imposto (X1, braccio C): abbiamo aumentato a mano la forza con cui i GRN zucchero trasmettono. MN9 sale e satura a metà fame.',
-X:'Bagno di peptidi (X2): i sensori liberano peptidi nel tessuto e nell\'emolinfa; i GRN con il recettore cambiano guadagno. Da simulare: l\'obiettivo è ritrovare l\'andamento del guadagno imposto senza sceglierlo a mano.'};
+B:'Synapses only (X1, arm B): satiety switches on the sensors, but their few synapses do not reach the circuit. MN9 does not change.',
+C:'Imposed gain (X1, arm C): we increased by hand the strength with which the sugar GRNs transmit. MN9 rises and saturates at half hunger.',
+X:'Peptide bath (X2): the sensors release peptides into the tissue and the haemolymph; the GRNs with the receptor change gain. To be simulated: the aim is to recover the course of the imposed gain without choosing it by hand.'};
 function draw(){
 const i=+$('h').value,h=H[i],sat=1-h;
 document.querySelectorAll('.sen').forEach(c=>{c.setAttribute('fill',`rgba(77,141,255,${.25+.75*sat})`);c.setAttribute('stroke','#2b4f8f');c.setAttribute('stroke-width','2')});
@@ -252,12 +252,12 @@ $('wiretxt').setAttribute('opacity',mode==='B'?1:.4);
 const g=mode==='B'?0:h;
 $('halo').setAttribute('opacity',mode==='B'?0:(.2+.8*Math.min(1,g*2)).toFixed(2));
 $('halotxt').setAttribute('opacity',mode==='B'?0:1);
-$('halotxt').textContent=mode==='C'?'guadagno scelto a mano':mode==='X'?'recettore: guadagno dal peptide':'';
+$('halotxt').textContent=mode==='C'?'gain chosen by hand':mode==='X'?'receptor: gain from the peptide':'';
 $('grnline').setAttribute('stroke-width',(3+(mode==='B'?0:4*Math.min(1,g*2))).toFixed(1));
 let v=mode==='B'?B[i]:C[i];
-$('val').textContent=mode==='X'?'da misurare':v.toFixed(1).replace('.',',')+' Hz';
+$('val').textContent=mode==='X'?'to be measured':v.toFixed(1)+' Hz';
 $('fill').style.width=(mode==='X'?0:v/60*100)+'%';
-$('mlab').textContent=mode==='X'?'MN9 con zucchero a 50 Hz (X2 non ancora simulato)':'MN9 con zucchero a 50 Hz (misurato in X1)';
+$('mlab').textContent=mode==='X'?'MN9 with sugar at 50 Hz (X2 not yet simulated)':'MN9 with sugar at 50 Hz (measured in X1)';
 $('mn9').setAttribute('r',mode==='X'?11:(9+v/10).toFixed(1));
 $('desc').textContent=txt[mode];
 }
@@ -265,15 +265,15 @@ for(const [id,m] of [['mB','B'],['mC','C'],['mX','X']])$(id).addEventListener('c
 $('h').addEventListener('input',draw);
 draw();
 const T=[
-['Circuito del PER, una sinapsi',1,50,'#13212a'],
-['Prova simulata (clamp)',1000,1500,'#e0367f'],
-['Peptide paracrino: rilascio e diffusione',1e3,3e5,'#e0367f'],
-['Effetto sul recettore (GPCR)',1e3,1.8e6,'#9b5de5'],
-['Ormoni nell\'emolinfa',6e4,3.6e6,'#4d8dff'],
-['Stato metabolico (fame)',3.6e6,8.64e7,'#1e9e6a']];
+['PER circuit, one synapse',1,50,'#13212a'],
+['Simulated trial (clamp)',1000,1500,'#e0367f'],
+['Paracrine peptide: release and diffusion',1e3,3e5,'#e0367f'],
+['Effect on the receptor (GPCR)',1e3,1.8e6,'#9b5de5'],
+['Hormones in the haemolymph',6e4,3.6e6,'#4d8dff'],
+['Metabolic state (hunger)',3.6e6,8.64e7,'#1e9e6a']];
 const L=x=>Math.log10(x)/Math.log10(8.64e7)*100;
 $('time').innerHTML=T.map(([n,a,b,c])=>`<div class="row"><span>${n}</span><div class="track"><div class="seg" style="left:${L(a)}%;width:${Math.max(1.2,L(b)-L(a))}%;background:${c}"></div></div></div>`).join('')+
-`<div class="scale"><span></span><div>${[[1,'1 ms'],[1e3,'1 s'],[6e4,'1 min'],[3.6e6,'1 h'],[8.64e7,'1 giorno']].map(([x,t])=>`<b style="left:${Math.min(94,Math.max(4,L(x)))}%">${t}</b>`).join('')}</div></div>`;
+`<div class="scale"><span></span><div>${[[1,'1 ms'],[1e3,'1 s'],[6e4,'1 min'],[3.6e6,'1 h'],[8.64e7,'1 day']].map(([x,t])=>`<b style="left:${Math.min(94,Math.max(4,L(x)))}%">${t}</b>`).join('')}</div></div>`;
 }
 </script>
 </body>
