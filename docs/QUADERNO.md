@@ -273,6 +273,18 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Conclusione.** Entrambe le vie spostano la curva nella direzione giusta e in modo specifico. La via dopamina ha margine ampio (oltre 2,5× in frequenza), ma con guadagni alti cambia anche il massimo, cosa che nei dati comportamentali (frazione di PER) non si vede: conviene restare a g ≤ 1. La via GABA6 ha margine limitato (2,3× a g = 10, con rendimento decrescente). Se 4,8× in concentrazione equivalgano a più di circa 2× in frequenza dipende dalla curva concentrazione → frequenza dei GRN amaro: se sì, la sola via GABA6 non basta e serve un secondo bersaglio dell'sNPF. La scelta di g resta aperta fino a quella conversione (criterio in `docs/esperimento_4.md`).
 - **Prova.** commit 0b9ac8e; run [49025953686](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49025953686); `benchmarks/m1_report.md`.
 
+### M2 · 2026-12-13 · Primi clamp sulla mosca virtuale
+- **Disegno.** `docs/esperimento_5.md`, approvato da Simone. Tabella di riferimento: curva del PER (GRN zucchero 25-150 Hz, stimolo morbido, 30 prove) per 12 valori della manopola zucchero g_s (`configs/m2_clamp.yaml`, 96 job); le condizioni di clamp si leggono sulla tabella (`experiments/report_m2.py`). g_s = −ln(x)/ln 4 fra −0,9 e 1, con x = DILP (H-insulina) o G (H-glucosio).
+- **Tabella.** Lato fame come in M1c (g_s = 1: S50 31,2 Hz, 2,0×). Lato sazietà molto ripido: S50 76,3 (g_s −0,25), 103,4 (−0,5), 144,2 (−0,66), oltre 150 Hz da −0,75. A 65 Hz di GRN, MN9 va da 38,7 (g_s 0) a 17,2 (−0,25) e a 0 già a −0,5.
+- **Clamp** (S50 in Hz di GRN / MN9 a 65 Hz).
+  - Euglicemico iperinsulinemico: H-insulina, DILP 2 → 103,4 / 0,0, DILP 4 → PER assente fino a 150 Hz; H-glucosio, invariato (63,1 / 38,7). È la condizione che separa le ipotesi.
+  - Iperglicemico (K = 2): con entrambe le ipotesi il PER crolla già fra G 1,5 e 2 (H-glucosio: 81,7 / 11,6 a G 1,5; 103,4 / 0 a G 2). I gradini da 3 a 6 sono tutti al pavimento.
+  - Secrezione ridotta (K = 4) con H-insulina: a glicemia normale la mosca è "affamata" (32,6 / 58,7, come a 24 h di digiuno in M1c) e torna al basale solo a G 2. Con H-glucosio identica alla normale.
+  - Variante resistenza (manopola a metà per x > 1): la risposta si distribuisce sui 6 gradini (G 1,5 → 74,3; G 3 → 97,6; G 6 → 114,2).
+  - Trealosio clampato: invariato (per costruzione, nessuna via propria).
+- **Conclusione.** Il clamp euglicemico è il test che decide fra insulina e glucosio come motore della via dopamina; con la secrezione ridotta le due ipotesi danno fenotipi opposti a glicemia normale. Il lato sazietà del modello è molto ripido: senza dati per calibrarlo, i clamp iperglicemici saturano ai primi gradini, e solo la variante a metà pendenza dà una curva graduata. Tutto dipende dalla legge stato → manopola, che non è calibrata sul lato sazietà: sono previsioni di ipotesi, non risultati sulla biologia.
+- **Prova.** commit 77eb102; run [49098078146](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49098078146); `benchmarks/m2_report.md`.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
