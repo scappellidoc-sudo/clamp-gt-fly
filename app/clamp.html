@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clamp sulla mosca virtuale</title>
+<meta name="claude:search" content="Strumento interattivo per fare un clamp metabolico su una mosca virtuale: cursori per glucosio, insulina (DILP), AKH, trealosio e giorni di dieta zuccherina spostano le manopole neurali e la curva del riflesso di estensione della proboscide. Le curve vengono da simulazioni del connettoma intero di Drosophila. Stile da tavola scientifica, con grafico dose-risposta e manopole a barre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9edf3);--dim:light-dark(#5b6472,#9aa4b4);--rule:light-dark(#e3e6ec,#262c36);--car:light-dark(#c1121f,#ff5a64);--pru:light-dark(#0b4f8a,#6fb3ff);--card:light-dark(#f6f7f9,#161a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font-weight:600;font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--dim)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);max-width:1240px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative}
+svg{display:block;width:100%;overflow:visible}
+#chart{height:clamp(320px,72vh,660px)}
+#bchart{height:200px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:10px 0 4px}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:600}
+.stat span{color:var(--dim);font-size:14px}
+.stat.hot b{color:var(--car)}
+fieldset{border:0;border-top:1px solid var(--rule);padding:12px 0 4px;margin:0}
+legend{font-weight:600;padding:0 6px 0 0}
+label{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-top:6px}
+label output{color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--pru)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;justify-content:flex-start}
+.chk input{width:22px;height:22px;accent-color:var(--car)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+button{font:500 15px Literata,Georgia,serif;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:8px 12px;cursor:pointer}
+button.on{border-color:var(--car);color:var(--car)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pru);outline-offset:2px}
+.knobs{display:grid;gap:8px;margin-top:6px}
+.knob{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;align-items:center;gap:10px;font-size:15px}
+.bar{position:relative;height:12px;background:var(--card);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;background:var(--pru)}
+.bar i.neg{background:var(--car)}
+.bar s{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--dim)}
+.knob em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+.note{font-size:14px;color:var(--dim);max-width:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(16px,3vw,36px);max-width:1240px;border-top:1px solid var(--rule)}
+ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
+.ax{font:13px Literata,Georgia,serif;fill:var(--dim)}
+.cap{font:600 14px Literata,Georgia,serif}
+@media (prefers-reduced-motion:no-preference){path.cur{transition:d .25s}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <h1>Clamp sulla mosca virtuale</h1>
+  <p class="lede">Fissa lo stato dell'emolinfa e guarda come cambia il riflesso della proboscide (PER). Le curve vengono dal connettoma intero (138.639 neuroni), simulato su GitHub e qui interpolato.</p>
+</header>
+<main class="band grid">
+  <section class="fig" aria-label="Curva dose-risposta del PER">
+    <div class="stats">
+      <div class="stat hot"><b id="s50">63 Hz</b><span>soglia S50 (GRN zucchero)</span></div>
+      <div class="stat"><b id="shift">1,00×</b><span>sensibilità rispetto al basale</span></div>
+      <div class="stat"><b id="mm">638 mM</b><span>S50 in saccarosio, stima</span></div>
+    </div>
+    <svg id="chart" role="img" aria-label="Risposta di MN9 in funzione della frequenza dei neuroni gustativi dello zucchero"></svg>
+    <p class="note">Linea tratteggiata: mosca nutrita di riferimento. Asse sotto: frequenza dei neuroni del gusto dello zucchero (Hz); asse sopra: saccarosio equivalente, con il ponte frequenza ∝ concentrazione^0,3 (quaderno, L2).</p>
+  </section>
+  <aside>
+    <h2>Stato dell'emolinfa</h2>
+    <div class="presets" id="presets"></div>
+    <fieldset><legend>Variabili clampate (× basale)</legend>
+      <label for="G">Glucosio G <output id="Gv"></output></label><input id="G" type="range" min="0.25" max="6" step="0.05" value="1">
+      <label for="D">DILP (insulina) <output id="Dv"></output></label><input id="D" type="range" min="0.1" max="6" step="0.05" value="1">
+      <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP segue il glucosio (sensibilità fissa)</label></div>
+      <label for="A">AKH <output id="Av"></output></label><input id="A" type="range" min="0.25" max="6" step="0.05" value="1">
+      <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH segue il glucosio (1/G)</label></div>
+      <label for="T">Trealosio T <output id="Tv"></output></label><input id="T" type="range" min="0.1" max="4" step="0.05" value="1">
+      <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trealosio in equilibrio con G</label></div>
+    </fieldset>
+    <fieldset><legend>Storia</legend>
+      <label for="days">Giorni di dieta zuccherina <output id="daysv"></output></label><input id="days" type="range" min="0" max="10" step="1" value="0">
+      <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">La dopamina segue G invece delle DILP</label></div>
+      <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Ipotesi H-energia (G + T sotto soglia)</label></div>
+    </fieldset>
+    <h2 style="margin-top:14px">Manopole neurali</h2>
+    <div class="knobs" id="knobs"></div>
+  </aside>
+</main>
+<section class="band two">
+  <div>
+    <h2>Amaro: freno GABA sui neuroni dell'amaro</h2>
+    <svg id="bchart" role="img" aria-label="Risposta di MN9 allo zucchero a 65 Hz con amaro crescente"></svg>
+    <p class="note">Zucchero fisso a 65 Hz, amaro crescente. Mossa da AKH → sNPF → 6 neuroni GABA (tabella M1c). Non combinata con le manopole dello zucchero.</p>
+  </div>
+  <div>
+    <h2>Come leggere le manopole</h2>
+    <ul>
+      <li><b>Dopamina</b> (fame, Inagaki 2014) e <b>freno insulinico</b> (InR sui GRN, Arntsen 2026) cambiano quanto pesano le uscite dei neuroni del gusto. Il freno è già al massimo nella mosca nutrita: sopra DILP 1 non agisce più.</li>
+      <li><b>Stato cronico</b> (OGT, May 2019): dopo giorni di zucchero i neuroni del gusto sparano meno allo stesso stimolo (−21% a 3 giorni, −31% a 7).</li>
+      <li><b>Trealosio</b>: nessuna via propria verso i neuroni; conta solo con H-energia, quando G + T scende sotto metà del basale.</li>
+    </ul>
+    <p class="note">Tabelle: M1c, M2, M2b, calibrazione L2 (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Le combinazioni fra le tabelle sono interpolate; H-energia è applicata come spostamento della soglia.</p>
+  </div>
+</section>
+<script>
+{
+const DATA={"X":[25,35,50,60,65,75,100,150],"sweet":{"0":{"-0.9":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.79":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.75":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1],"-0.66":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,41.0],"-0.5":[0.0,0.0,0.0,0.0,0.0,0.3,34.7,57.4],"-0.42":[0.0,0.0,0.0,0.0,0.3,5.8,44.7,60.8],"-0.29":[0.0,0.0,0.1,2.6,11.8,30.8,51.8,64.4],"-0.25":[0.0,0.0,0.2,6.6,17.2,35.4,52.0,65.0],"0.0":[0.0,0.1,15.0,32.1,38.7,49.0,58.8,72.4],"0.5":[3.6,21.3,46.3,52.0,55.4,56.6,68.1,81.0],"0.88":[19.0,41.6,52.7,57.3,58.6,62.4,70.1,85.6],"1.0":[20.9,45.4,52.8,58.6,61.1,64.2,72.4,85.3]},"1":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,13.8,55.7],"0.0":[0.0,0.0,4.3,21.3,27.2,38.0,57.1,68.5],"1.0":[5.0,29.4,51.5,54.0,57.4,60.9,69.2,80.9]},"2":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,1.7,50.9],"0.0":[0.0,0.0,0.2,6.3,16.5,29.8,51.4,65.8],"1.0":[0.4,13.5,43.5,49.8,54.6,57.1,65.7,79.7]},"3":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,47.4],"0.0":[0.0,0.0,0.0,0.9,4.9,20.4,45.8,65.2],"1.0":[0.0,2.7,29.1,46.1,49.1,54.2,62.6,78.8]},"4":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,40.8],"0.0":[0.0,0.0,0.0,0.0,0.5,7.2,38.7,62.0],"1.0":[0.0,0.1,17.7,37.8,44.1,50.4,60.7,75.5]}},"grn65":{"1":55.9,"2":48.5,"3":41.8,"4":36.1,"0":64.8},"w":{"0.9":[0.0,0.0,1.1,14.3,20.1,31.8,58.3,70.2],"0.8":[0.0,0.0,0.0,0.7,2.9,9.0,32.6,64.2]},"B":[0,25,50,75,100,150],"bitter":{"0.0":[38.6,28.4,7.2,0.2,0.0,0.0],"1.0":[38.5,31.1,15.0,2.0,0.0,0.0],"3.0":[38.4,32.1,21.1,8.9,1.1,0.0],"6.0":[38.8,31.4,24.9,17.2,5.8,0.0],"10.0":[38.5,34.2,27.4,21.8,11.7,0.7]}};
+const X=DATA.X, $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>v.toFixed(d).replace('.',',');
+const lerp=(a,b,t)=>a+(b-a)*t;
+function interpArr(xs,ys,x){if(x<=xs[0])return ys[0];if(x>=xs[xs.length-1])return ys[ys.length-1];for(let i=0;i<xs.length-1;i++)if(x<=xs[i+1]){const t=(x-xs[i])/(xs[i+1]-xs[i]);return lerp(ys[i],ys[i+1],t)}}
+const byNum=t=>{const e=Object.entries(t).map(([k,v])=>[Number(k),v]).sort((a,b)=>a[0]-b[0]);return {gs:e.map(x=>x[0]),vs:e.map(x=>x[1])}};
+function levelCurve(lv,g){const {gs,vs}=byNum(DATA.sweet[lv]);g=Math.max(gs[0],Math.min(gs[gs.length-1],g));return X.map((_,i)=>interpArr(gs,vs.map(v=>v[i]),g))}
+function curve(g,dv){const lo=Math.floor(Math.min(dv,3.999)),t=dv-lo,a=levelCurve(String(lo),g),b=levelCurve(String(lo+1),g);return a.map((v,i)=>lerp(v,b[i],t))}
+const HALF=36.2;
+function s50(c){for(let i=0;i<c.length-1;i++)if(c[i]<HALF&&c[i+1]>=HALF)return X[i]+(X[i+1]-X[i])*(HALF-c[i])/(c[i+1]-c[i]);return c[0]>=HALF?X[0]:NaN}
+const BASE=curve(0,0),S0=s50(BASE);
+const toMM=hz=>638*Math.pow(hz/S0,1/0.305);
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x));
+const L4=Math.log(4);
+function dilpFromG(G){return 5*G*G/(G*G+4)}
+function dvDays(d){return d<=1?0:2.6*(1-Math.exp(-(d-1)/1.8))/(1-Math.exp(-6/1.8))}
+const PRE=[
+ ['Nutrita',{G:1,D:1,A:1,days:0,Dauto:false,Aauto:true}],
+ ['Digiuno 6 h',{G:0.8,D:0.5,A:1.5,days:0,Dauto:false,Aauto:false}],
+ ['Digiuno 24 h',{G:0.6,D:0.25,A:4,days:0,Dauto:false,Aauto:false}],
+ ['Euglicemico, DILP 4×',{G:1,D:4,A:1,days:0,Dauto:false,Aauto:true}],
+ ['Iperglicemico 3×',{G:3,D:1,A:1,days:0,Dauto:true,Aauto:true}],
+ ['Dieta zuccherina 7 g',{G:1,D:1,A:1,days:7,Dauto:false,Aauto:true}]];
+$('presets').innerHTML=PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+'</button>').join('');
+function setPreset(i){const s=PRE[i][1];for(const k of ['G','D','A','days'])$(k).value=s[k];$('Dauto').checked=s.Dauto;$('Aauto').checked=s.Aauto;$('Tauto').checked=true;[...$('presets').children].forEach((b,j)=>b.classList.toggle('on',j==i));update()}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(+b.dataset.i)});
+function state(){
+ const G=+$('G').value;let D=+$('D').value,A=+$('A').value,T=+$('T').value;
+ if($('Dauto').checked){D=dilpFromG(G);$('D').value=D}
+ if($('Aauto').checked){A=1/G;$('A').value=A}
+ if($('Tauto').checked){T=G*Math.sqrt(1/A);$('T').value=T}
+ const days=+$('days').value;
+ const hx=$('Hglu').checked?G:D;
+ const gInR=0.4*clip(-Math.log(D)/L4,0,1);
+ const gDA=0.36*clip(-Math.log(hx)/L4,0,1);
+ const g=(1+gInR)*(1+gDA)-1;
+ const dv=dvDays(days);
+ const E=G+T;let wf=1;
+ if($('Hen').checked&&E<1)wf=1-0.2*clip((1-E)/0.5,0,1);
+ const gb=4*clip(Math.log(A)/L4,0,1);
+ return {G,D,A,T,days,gInR,gDA,g,dv,wf,gb,E}}
+const sv=svg=>{const w=svg.clientWidth,h=svg.clientHeight;return {w,h}};
+function draw(){
+ const s=state();
+ for(const [k,v] of [['G',s.G],['D',s.D],['A',s.A],['T',s.T]])$(k+'v').textContent=fmt(v)+'×';
+ $('daysv').textContent=s.days;
+ let c=curve(s.g,s.dv);
+ if(s.wf<1){const f=lerp(1,1.674,(1-s.wf)/0.2);c=X.map(x=>interpArr(X,c,x/f))}
+ const S=s50(c);
+ $('s50').textContent=isNaN(S)?'> 150 Hz':Math.round(S)+' Hz';
+ $('shift').textContent=isNaN(S)?'< 0,42×':fmt(S0/S)+'×';
+ $('mm').textContent=isNaN(S)?'oltre la scala':Math.round(toMM(S)).toLocaleString('it-IT')+' mM';
+ const sv1=$('chart'),{w,h}=sv(sv1),m={l:44,r:14,t:30,b:40},iw=w-m.l-m.r,ih=h-m.t-m.b;
+ const xs=x=>m.l+(Math.log(x)-Math.log(25))/(Math.log(150)-Math.log(25))*iw,ys=y=>m.t+ih-y/100*ih;
+ const path=arr=>arr.map((y,i)=>(i?'L':'M')+xs(X[i]).toFixed(1)+','+ys(y).toFixed(1)).join('');
+ let o='';
+ for(const y of [0,25,50,75,100])o+='<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+ys(y)+'" y2="'+ys(y)+'" stroke="var(--rule)"/><text class="ax" x="'+(m.l-8)+'" y="'+(ys(y)+4)+'" text-anchor="end">'+y+'</text>';
+ for(const x of X)o+='<text class="ax" x="'+xs(x)+'" y="'+(h-m.b+18)+'" text-anchor="middle">'+x+'</text>';
+ for(const x of [35,65,100,150])o+='<text class="ax" x="'+xs(x)+'" y="'+(m.t-10)+'" text-anchor="middle">'+Math.round(toMM(x)).toLocaleString('it-IT')+'</text>';
+ o+='<text class="ax" x="'+(m.l+iw/2)+'" y="'+(h-4)+'" text-anchor="middle">GRN zucchero (Hz) · sopra: saccarosio equivalente (mM)</text>';
+ o+='<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+ys(HALF)+'" y2="'+ys(HALF)+'" stroke="var(--dim)" stroke-dasharray="2 4"/>';
+ o+='<path d="'+path(BASE)+'" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/>';
+ o+='<path class="cur" d="'+path(c)+'" fill="none" stroke="var(--car)" stroke-width="3.5"/>';
+ if(!isNaN(S))o+='<circle cx="'+xs(S)+'" cy="'+ys(HALF)+'" r="6" fill="var(--car)"/><text class="cap" x="'+(xs(S)+10)+'" y="'+(ys(HALF)-10)+'" fill="var(--car)">S50</text>';
+ o+='<text class="ax" x="'+(m.l+6)+'" y="'+(ys(100)+16)+'">MN9 (Hz)</text>';
+ sv1.innerHTML=o;
+ const {gs,vs}=byNum(DATA.bitter),B=DATA.B,bcur=B.map((_,i)=>interpArr(gs,vs.map(v=>v[i]),s.gb)),bbase=vs[0];
+ const sv2=$('bchart'),W=sv2.clientWidth,H=sv2.clientHeight,M={l:44,r:14,t:10,b:36},IW=W-M.l-M.r,IH=H-M.t-M.b;
+ const bx=x=>M.l+x/150*IW,by=y=>M.t+IH-y/50*IH,bp=a=>a.map((y,i)=>(i?'L':'M')+bx(B[i]).toFixed(1)+','+by(y).toFixed(1)).join('');
+ let q='';for(const y of [0,25,50])q+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+by(y)+'" y2="'+by(y)+'" stroke="var(--rule)"/><text class="ax" x="'+(M.l-8)+'" y="'+(by(y)+4)+'" text-anchor="end">'+y+'</text>';
+ for(const x of B)q+='<text class="ax" x="'+bx(x)+'" y="'+(H-M.b+18)+'" text-anchor="middle">'+x+'</text>';
+ q+='<text class="ax" x="'+(M.l+IW/2)+'" y="'+(H-2)+'" text-anchor="middle">GRN amaro (Hz)</text>';
+ q+='<path d="'+bp(bbase)+'" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/><path d="'+bp(bcur)+'" fill="none" stroke="var(--pru)" stroke-width="3.5"/>';
+ sv2.innerHTML=q;
+ const K=[['Dopamina',s.gDA,0.36,'+'],['Freno insulinico',s.gInR,0.4,'+'],['Guadagno totale GRN',s.g,1,'+'],['Stato cronico (mV)',s.dv,4,''],['Freno GABA amaro',s.gb,10,''],['Energia (pesi)',s.wf-1,0.2,'']];
+ $('knobs').innerHTML=K.map(([n,v,mx,sg])=>{const pct=Math.min(100,Math.abs(v)/mx*100);return '<div class="knob"><span>'+n+'</span><div class="bar"><i class="'+(v<0?'neg':'')+'" style="left:0;width:'+pct.toFixed(1)+'%"></i></div><em>'+(v>0&&sg?'+':'')+fmt(v)+'</em></div>'}).join('')+'<p class="note">Freno insulinico: valore positivo = freno rilasciato (insulina sotto il basale).</p>';
+}
+function update(){draw()}
+for(const id of ['G','D','A','T','days','Dauto','Aauto','Tauto','Hglu','Hen'])$(id).addEventListener('input',()=>{if(['D'].includes(id))$('Dauto').checked=false;if(id=='A')$('Aauto').checked=false;if(id=='T')$('Tauto').checked=false;[...$('presets').children].forEach(b=>b.classList.remove('on'));update()});
+const ro=new ResizeObserver(draw);ro.observe($('chart'));ro.observe($('bchart'));
+setPreset(0);
+}
+</script>
+</body>
+</html>
