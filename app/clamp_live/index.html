@@ -25,7 +25,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:0 m
 .hint{position:absolute;left:12px;top:10px;right:120px;font-size:13px;color:var(--dim);pointer-events:none}
 .rlab{font-size:13px;color:var(--dim);padding:6px 12px 2px;border-top:1px solid var(--line)}
 #tip{position:absolute;pointer-events:none;background:#0b1220ee;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.4;display:none;max-width:240px}
-aside{display:flex;flex-direction:column;gap:12px}
+.leftcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
+.under .col{display:flex;flex-direction:column;gap:14px}
+@media(max-width:1100px){.under{grid-template-columns:minmax(0,1fr)}}
+aside{display:flex;align-self:start;position:sticky;top:10px;flex-direction:column;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .per{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
 .big{font:600 46px/1 "Space Grotesk",Inter,sans-serif}
@@ -72,6 +76,7 @@ footer a{color:var(--inter)}
   <p>Fissa glucosio, insulina, AKH e trealosio: le manopole neurali cambiano, 620 neuroni del gusto sparano in diretta e la curva del PER del cervello intero si sposta.</p>
 </header>
 <main>
+  <div class="leftcol">
   <div class="stage">
     <canvas id="brain" aria-label="Cervello della mosca visto di fronte, con i neuroni attivi che si accendono quando sparano"></canvas>
     <div class="hint">Trascina per ruotare, rotella per lo zoom, passa sopra un neurone per il nome</div>
@@ -80,6 +85,39 @@ footer a{color:var(--inter)}
     <canvas id="raster" aria-label="Raster degli spike"></canvas>
     <div id="tip"></div>
     <div id="load">Carico il connettoma…</div>
+  </div>
+    <div class="under">
+    <div class="card">
+        <h3 style="margin:0 0 6px;font:600 16px Inter,sans-serif">Clamp dell'emolinfa (× basale)</h3>
+        <div class="presets" id="presets"></div>
+        <div class="ctl">
+        <label for="G">Glucosio G <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
+        <label for="D">DILP (insulina) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
+        <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP segue il glucosio (sensibilità fissa)</label></div>
+        <label for="A">AKH <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
+        <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH segue il glucosio (1/G)</label></div>
+        <label for="T">Trealosio T <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
+        <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trealosio in equilibrio con G</label></div>
+        <label for="days">Giorni di dieta zuccherina <span id="daysv"></span></label><input type="range" id="days" min="0" max="10" step="1" value="0">
+        <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">La dopamina segue G invece delle DILP</label></div>
+        <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Ipotesi H-energia (G + T sotto soglia)</label></div>
+        </div>
+      </div>
+    <div class="col">
+    <div class="card">
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Manopole neurali</h3>
+          <div id="knobs"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Curva del PER, cervello intero</h3>
+          <div class="stats"><div><b id="s50v">63 Hz</b><span>soglia S50</span></div><div><b id="shv">1,00×</b><span>sensibilità</span></div><div><b id="mmv">638 mM</b><span>saccarosio, stima</span></div></div>
+          <svg id="curve" role="img" aria-label="MN9 in funzione della frequenza dei GRN zucchero, cervello intero"></svg>
+          <div class="mcap">Tratteggio: mosca nutrita. Stimolo morbido, 138.639 neuroni, tabelle M2 e M2b.</div>
+          <h3 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Amaro, con zucchero a 65 Hz</h3>
+          <svg id="bcurve" role="img" aria-label="MN9 con amaro crescente, cervello intero"></svg>
+        </div>
+    </div>
+    </div>
   </div>
   <aside>
     <div class="card per">
@@ -98,34 +136,6 @@ footer a{color:var(--inter)}
       <input type="range" id="speed" min="0" max="4" step="1" value="2">
       <div class="row"><button id="play">Pausa</button><button id="reset">Azzera</button></div>
     </div>
-    <div class="card">
-      <h3 style="margin:0 0 6px;font:600 16px Inter,sans-serif">Clamp dell'emolinfa (× basale)</h3>
-      <div class="presets" id="presets"></div>
-      <div class="ctl">
-      <label for="G">Glucosio G <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
-      <label for="D">DILP (insulina) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
-      <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP segue il glucosio (sensibilità fissa)</label></div>
-      <label for="A">AKH <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
-      <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH segue il glucosio (1/G)</label></div>
-      <label for="T">Trealosio T <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
-      <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trealosio in equilibrio con G</label></div>
-      <label for="days">Giorni di dieta zuccherina <span id="daysv"></span></label><input type="range" id="days" min="0" max="10" step="1" value="0">
-      <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">La dopamina segue G invece delle DILP</label></div>
-      <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Ipotesi H-energia (G + T sotto soglia)</label></div>
-      </div>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Manopole neurali</h3>
-      <div id="knobs"></div>
-    </div>
-    <div class="card">
-      <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Curva del PER, cervello intero</h3>
-      <div class="stats"><div><b id="s50v">63 Hz</b><span>soglia S50</span></div><div><b id="shv">1,00×</b><span>sensibilità</span></div><div><b id="mmv">638 mM</b><span>saccarosio, stima</span></div></div>
-      <svg id="curve" role="img" aria-label="MN9 in funzione della frequenza dei GRN zucchero, cervello intero"></svg>
-      <div class="mcap">Tratteggio: mosca nutrita. Stimolo morbido, 138.639 neuroni, tabelle M2 e M2b.</div>
-      <h3 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Amaro, con zucchero a 65 Hz</h3>
-      <svg id="bcurve" role="img" aria-label="MN9 con amaro crescente, cervello intero"></svg>
-    </div>
     <div class="card key">
       <span><i style="background:var(--sugar)"></i>GRN zucchero</span>
       <span><i style="background:var(--bitter)"></i>GRN amaro</span>
@@ -137,7 +147,7 @@ footer a{color:var(--inter)}
   </aside>
 </main>
 <footer>
-  <p><b>Due livelli, stesso clamp.</b> A sinistra 620 neuroni del gusto (33.742 sinapsi di FAFB v783) simulati dal vivo con il LIF di Shiu et al. 2024; a destra la curva del PER del cervello intero (138.639 neuroni, stimolo morbido), dalle tabelle degli esperimenti M1c, M2 e M2b e interpolata.</p>
+  <p><b>Due livelli, stesso clamp.</b> In alto 620 neuroni del gusto (33.742 sinapsi di FAFB v783) simulati dal vivo con il LIF di Shiu et al. 2024; sotto, la curva del PER del cervello intero (138.639 neuroni, stimolo morbido), dalle tabelle degli esperimenti M1c, M2 e M2b e interpolata.</p>
   <p><b>Le manopole.</b> Dopamina (fame, Inagaki 2014) e freno insulinico (recettore InR sui GRN, Arntsen 2026) cambiano il guadagno delle uscite dei GRN zucchero; il freno è già al massimo nella mosca nutrita, quindi sopra DILP 1 non agisce. La dieta zuccherina (OGT, May 2019) riduce quanto sparano i GRN allo stesso stimolo: dal vivo è applicata come zucchero ridotto. AKH → sNPF alza il guadagno dei 6 neuroni GABA sui GRN amaro. Il trealosio conta solo con l'ipotesi H-energia. Calibrazione: quaderno, voce L2.</p>
   <p><b>Quanto è fedele il pannello dal vivo.</b> Il sottocircuito riproduce il cervello intero con lo stimolo standard e guadagni fra 1 e 1,5 (r = 0,998). Guadagni sotto 1, il freno GABA e la scala dei pesi sono fuori da quella verifica: per i numeri fa fede la curva del cervello intero.</p>
   <p>Repo: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
@@ -389,7 +399,7 @@ $('zout').onclick = () => { zoom = Math.max(0.4, zoom / 1.3); dirty = true; };
 cv.addEventListener('pointerleave', () => { hover = -1; $('tip').style.display = 'none'; });
 $('play').onclick = () => { run = !run; $('play').textContent = run ? 'Pausa' : 'Riprendi'; };
 $('reset').onclick = () => { sim.reset(); spikes = []; mnT = []; bolts = []; flash.fill(0); };
-const ro = new ResizeObserver(() => { resize(); if (sim) read(); }); ro.observe(cv);
+const ro = new ResizeObserver(() => { resize(); if (sim) read(); }); ro.observe(cv); ro.observe($('curve'));
 
 load().then(d => { D = d; resize(); setup(); requestAnimationFrame(frame); })
   .catch(e => { $('load').textContent = 'Non riesco a caricare i dati: ' + e.message; });
