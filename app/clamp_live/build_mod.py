@@ -1,9 +1,9 @@
-"""Aggiunge a data.json i neuroni modulatori del modello unico (M3).
+"""Adds the modulatory neurons of the single model (M3) to data.json.
 
-- IPC (18, ruolo endocrine_IPC): cellule dell'insulina della pars intercerebralis.
-- CB0573 (2, dopaminergici, già nei 620): unici neuroni a dopamina con sinapsi dirette sui GRN zucchero.
-Le sinapsi fra IPC e i 620 vengono dal connettoma (Shiu et al. 2024, segno da Excitatory).
-Uso: python app/clamp_live/build_mod.py /percorso/Supplemental_file1_neuron_annotations.tsv
+- IPC (18, role endocrine_IPC): insulin cells of the pars intercerebralis.
+- CB0573 (2, dopaminergic, already among the 620): the only dopamine neurons with direct synapses on the sugar GRNs.
+The synapses between the IPCs and the 620 come from the connectome (Shiu et al. 2024, sign from Excitatory).
+Usage: python app/clamp_live/build_mod.py /path/to/Supplemental_file1_neuron_annotations.tsv
 """
 import sys, json, pandas as pd
 from pathlib import Path
@@ -34,7 +34,7 @@ keep = [k for k in range(len(E['pre'])) if E['pre'][k] < nb and E['post'][k] < n
 E = dict(pre=[E['pre'][k] for k in keep], post=[E['post'][k] for k in keep], w=[E['w'][k] for k in keep])
 for r in c.itertuples(index=False):
     E['pre'].append(idx[r[0]]); E['post'].append(idx[r[1]]); E['w'].append(int(r[2]))
-print('IPC', len(new), 'sinapsi IPC<->620:', len(c), 'peso tot', int(c['Excitatory x Connectivity'].abs().sum()))
+print('IPC', len(new), 'IPC<->620 synapses:', len(c), 'total weight', int(c['Excitatory x Connectivity'].abs().sum()))
 D['neurons'], D['edges'] = N, E
-D['meta'].update(n=len(N), e=len(E['w']), mod='M3: IPC (18) e CB0573 (2, dopamina) come neuroni modulatori')
+D['meta'].update(n=len(N), e=len(E['w']), mod='M3: IPC (18) and CB0573 (2, dopamine) as modulatory neurons')
 json.dump(D, open(P, 'w'), separators=(',', ':'))

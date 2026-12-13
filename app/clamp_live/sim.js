@@ -20,7 +20,7 @@
     for (let k = 0; k < m; k++) { const j = fill[E.pre[k]]++; tgt[j] = E.post[k]; w[j] = E.w[k] * P.wsyn; }
     const sug = [], bit = [], nrfc = new Int32Array(n).fill(rfc);
     D.neurons.forEach((u, i) => { if (u.st === 'S') sug.push(i); if (u.st === 'B') bit.push(i); });
-    // stimolo: 'hard' = Shiu (68,75 mV per evento, stimolati senza refrattario); 'soft' = 0,25 mV per evento (C1)
+    // stimulus: 'hard' = Shiu (68.75 mV per event, stimulated neurons without refractoriness); 'soft' = 0.25 mV per event (C1)
     const vth = new Float32Array(n).fill(P.vth);
     let wstim = wpoi;
     const setMode = mode => {
@@ -32,7 +32,7 @@
     const gain = new Float32Array(n).fill(1);
     let s = (seed >>> 0) || 1;
     const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
-    // neuroni modulatori (M3): spinta di Poisson forte, come lo stimolo di Shiu; rate lento stimato con tau
+    // modulatory neurons (M3): strong Poisson drive, like Shiu's stimulus; slow rate estimated with tau
     const MOD = { DA: [], IPC: [] };
     D.neurons.forEach((u, i) => { if (u.mod) MOD[u.mod].push(i); });
     const modOf = new Int8Array(n).fill(-1); MOD.DA.forEach(i => modOf[i] = 0); MOD.IPC.forEach(i => modOf[i] = 1);
@@ -41,10 +41,10 @@
 
     sim.setHunger = h => {
       sim.hunger = h;
-      const gs = 1 + 0.5 * hill(h, 0.3, 4), gb = 1 - 0.5 * hill(h, 0.7, 4);   // coupling.yaml layer H
+      const gs = 1 + 0.5 * hill(h, 0.3, 4), gb = 1 - 0.5 * hill(h, 0.7, 4);   // coupling.yaml layer H (legacy X1 rule, not used by the app)
       D.neurons.forEach((u, i) => { gain[i] = u.m === 's' ? gs : u.m === 'b' ? gb : 1; });
     };
-    // clamp: guadagno delle uscite dei GRN zucchero (1 + g), dei 6 neuroni GABA sui GRN amaro (1 + gb), scala globale dei pesi
+    // clamp: output gain of the sugar GRNs (1 + g), of the 6 GABA neurons on the bitter GRNs (1 + gb), global weight scale
     const G6 = new Set(['720575940620553094','720575940621818790','720575940623208141','720575940630951424','720575940614635175','720575940623154712']);
     let ws = 1;
     sim.setKnobs = (g, gb, wscale) => {
@@ -52,7 +52,7 @@
       D.neurons.forEach((u, i) => { gain[i] = (u.m === 's' ? 1 + g : G6.has(u.id) ? 1 + gb : 1) * ws; });
     };
     sim.setMode = m => { sim.mode = m; setMode(m); };
-    // stato cronico: soglia dei GRN zucchero alzata di dv mV (M2b)
+    // chronic state: threshold of the sugar GRNs raised by dv mV (M2b)
     sim.setDv = dv => { D.neurons.forEach((u, i) => { vth[i] = P.vth + (u.m === 's' ? dv : 0); }); };
     sim.reset = () => { v.fill(P.v0); g.fill(0); refr.fill(0); ring.forEach(r => r.fill(0)); sim.t = 0; sim.step = 0; };
 
@@ -86,8 +86,8 @@
   root.FlySim = { make, P };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-// Una prova del modello unico (stessa rete dell'animazione), per le curve dose-risposta:
-// stimolo morbido, 1200 ms, rate di MN9 (media dei due) fra 200 e 1200 ms, come gli sweep del cervello intero.
+// One trial of the single model (same network as the animation), for the dose-response curves:
+// soft stimulus, 1200 ms, MN9 rate (mean of the two) between 200 and 1200 ms, as in the whole-brain sweeps.
 (function (root) {
   root.FlySim.trial = (D, p, lam, blam, seed) => {
     const sim = root.FlySim.make(D, seed);
