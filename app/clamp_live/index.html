@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clamp on the virtual fly</title>
+<title>Clamp on the virtual fly (live)</title>
 <meta name="claude:search" content="Metabolic clamp on a virtual fly: sliders for glucose, insulin (DILP), AKH, trehalose and days of sugar diet move the neural knobs, while 620 neurons of the taste circuit taken from the FlyWire connectome fire live in a 3D brain with a raster. Next to it, the dose-response curve of the proboscis reflex computed on the whole brain. Night-time neural oscilloscope style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -73,7 +73,7 @@ footer a{color:var(--inter)}
 <body>
 <header>
   <h1>Clamp on the virtual fly</h1>
-  <p>Fix glucose, insulin, AKH and trehalose: the insulin cells and dopamine fire, the knobs move, 640 neurons respond live and the dose-response curves come out of the same network.</p>
+  <p>A virtual fruit fly whose brain wiring comes from a real electron-microscopy map. Set how hungry it is or fix its blood chemistry, give it sugar or bitter, and watch 640 taste neurons fire live and decide whether it sticks out its proboscis to feed.</p>
 </header>
 <main>
   <div class="leftcol">
@@ -89,42 +89,50 @@ footer a{color:var(--inter)}
     <div class="under">
     <div class="card">
         <h3 style="margin:0 0 2px;font:600 16px Inter,sans-serif">1 · Clinical state</h3>
-        <div class="mcap" style="margin-bottom:6px">Who the fly is before the test: how hungry it is and how sugary its diet has been. Two independent axes; they set the haemolymph below.</div>
+        <div class="mcap" style="margin-bottom:6px">Who the fly is before the test. Two separate choices: how long it has gone without food, and how long it has eaten a sugary diet.</div>
         <div class="ctl">
-        <label for="fast">Hours of fasting <span id="fastv"></span></label><input type="range" id="fast" min="0" max="24" step="1" value="0">
-        <div class="mcap" style="margin:-2px 0 4px">Assumed law, not measured: the logarithm of G, DILP and AKH changes linearly with the hours between 0, 6 and 24 h (G 1 → 0.8 → 0.6, DILP 1 → 0.5 → 0.25, AKH 1 → 1.5 → 4).</div>
-        <label for="days">Days of sugar diet, at equal fasting <span id="daysv"></span></label><input type="range" id="days" min="0" max="10" step="1" value="0">
-        <div class="chk"><input id="Cauto" type="checkbox" checked><label for="Cauto" style="margin:0">Haemolymph follows the clinical state (off = clamp)</label></div>
+        <label for="fast">Hours without food <span id="fastv"></span></label><input type="range" id="fast" min="0" max="24" step="1" value="0">
+        <div class="mcap" style="margin:-2px 0 6px">Move right to make the fly hungrier: blood sugar and insulin fall, the hunger hormone AKH rises. The curve between 0, 6 and 24 hours is our assumption.</div>
+        <label for="days">Days on a sugary diet <span id="daysv"></span></label><input type="range" id="days" min="0" max="10" step="1" value="0">
+        <div class="mcap" style="margin:-2px 0 6px">A sugar-rich diet dulls the sugar-tasting neurons, so the fly needs more sugar to respond. Independent of the hours without food.</div>
+        <div class="chk"><input id="Cauto" type="checkbox" checked><label for="Cauto" style="margin:0">Blood follows the fly's state</label></div>
+        <div class="mcap" style="margin:-2px 0 6px">On: the blood values below come from the hours without food. Off, or as soon as you move a blood slider: you set the blood yourself, like a clinical clamp.</div>
         </div>
-        <h3 style="margin:12px 0 2px;font:600 16px Inter,sans-serif">2 · Haemolymph (× baseline)</h3>
-        <div class="mcap" style="margin-bottom:6px">Moving a slider here clamps the haemolymph and detaches it from the clinical state.</div>
+        <h3 style="margin:12px 0 2px;font:600 16px Inter,sans-serif">2 · Blood (haemolymph), × normal</h3>
+        <div class="mcap" style="margin-bottom:6px">Fix the fly's blood chemistry directly. 1 is a normal fed fly; 2 is twice as much.</div>
         <div class="ctl">
-        <label for="G">Glucose G <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
-        <label for="D">DILP (insulin) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
-        <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP secreted by the IPCs, which sense glucose</label></div>
-        <div class="mcap" style="margin:-2px 0 4px">Off (clamp): the DILP slider is insulin given from outside. It acts only through the haemolymph, and the IPCs keep firing at the rate set by glucose. On: the IPCs fire at 5 Hz × 5G²/(G²+4) (assumed glucose sensitivity) and their rate is the haemolymph DILP, so insulin acts through both the synapses of the IPCs and the haemolymph.</div>
-        <label for="A">AKH <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
-        <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH follows glucose (1/G)</label></div>
-        <label for="T">Trehalose T <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
+        <label for="G">Glucose <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
+        <div class="mcap" style="margin:-2px 0 6px">Blood sugar. It drives the insulin cells and, when it falls, the hunger hormone AKH.</div>
+        <label for="D">Insulin (DILP) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
+        <div class="mcap" style="margin:-2px 0 6px">The fly's insulin. Low insulin is the main hunger signal: it makes the sugar-tasting neurons more sensitive.</div>
+        <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">Insulin made by the fly's own insulin cells</label></div>
+        <div class="mcap" style="margin:-2px 0 6px">Off: the insulin you set is given from outside, like an injection. On: the fly's insulin cells sense the blood sugar and release insulin themselves.</div>
+        <label for="A">AKH, the hunger hormone <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
+        <div class="mcap" style="margin:-2px 0 6px">The fly's glucagon. It frees stored sugar and makes the hungry fly less put off by bitter food.</div>
+        <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH rises when glucose falls</label></div>
+        <label for="T">Trehalose <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
+        <div class="mcap" style="margin:-2px 0 6px">The insect's main blood sugar, made from glucose and from stored glycogen. It only matters with the low-energy option below.</div>
         <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose made by the fat body</label></div>
-        <div class="mcap" style="margin:-2px 0 4px">Assumed law: T = 0.7 · G · √DILP + 0.3 · AKH · R, with R = e<sup>−hours/12</sup> the glycogen left after the fasting hours. Insulin lets the fat body take up glucose; AKH mobilises glycogen, which runs out. Calibrated on qualitative data (lab notebook, entry T1).</div>
-        <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Dopamine follows G instead of DILP</label></div>
-        <div class="chk"><input id="DAspk" type="checkbox"><label for="DAspk" style="margin:0">Dopamine gain reads the CB0573 firing (test)</label></div>
-        <div class="mcap" style="margin:-2px 0 4px">Off (default): the dopamine gain follows the computed low-insulin signal h, a proxy. On: it follows the measured CB0573 rate, mapped back to the same scale (2 Hz → 0, 30 Hz → full). In the network CB0573 also fires with sugar, so sugar can raise its own gain: a loop no data confirms.</div>
-        <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">H-energy hypothesis (G + T below threshold)</label></div>
+        <div class="mcap" style="margin:-2px 0 6px">On: computed from glucose, insulin and AKH; it runs low after a long fast, when the glycogen store is used up.</div>
+        <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Hunger read from glucose instead of insulin</label></div>
+        <div class="mcap" style="margin:-2px 0 6px">An alternative idea to test: the hunger signal to the sugar neurons comes from low blood sugar rather than low insulin.</div>
+        <div class="chk"><input id="DAspk" type="checkbox"><label for="DAspk" style="margin:0">Hunger read from the CB0573 neurons (rejected test)</label></div>
+        <div class="mcap" style="margin:-2px 0 6px">These dopamine neurons also fire when the fly tastes sugar, so with this on a fed fly becomes more sensitive just by tasting. Real flies do not, so we keep it off.</div>
+        <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Low-energy hypothesis</label></div>
+        <div class="mcap" style="margin:-2px 0 6px">If glucose plus trehalose fall below half the normal level, every neuron works a little weaker. An untested idea, off by default.</div>
         </div>
       </div>
     <div class="col">
     <div class="card">
-          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Modulatory network and knobs</h3><div class="mcap" style="margin-bottom:4px">The IPCs and the two dopaminergic CB0573 neurons fire in the brain above (green). The knobs follow with a delay of about 1 s of simulated time.</div>
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Modulatory network and knobs</h3><div class="mcap" style="margin-bottom:4px">How the blood acts on the brain. The insulin cells and two dopamine neurons fire in the brain above (green), and the bars show each effect: <b>dopamine gain</b> and <b>insulin brake</b> turn the sugar neurons up or down, <b>GRN gain</b> is the two together, <b>chronic state</b> is the dulling from a sugary diet, <b>AKH → sNPF → GABA</b> is the hunger brake on the bitter neurons, <b>energy</b> is the low-energy option.</div>
           <div id="knobs"></div>
         </div>
         <div class="card">
-          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Model dose-response</h3>
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">How much sugar does it take?</h3>
           <div class="mcap" id="cstat" style="margin-bottom:6px"></div><div class="stats"><div><b id="s50v">63 Hz</b><span>S50 threshold</span></div><div><b id="shv">1.00×</b><span>sensitivity</span></div><div><b id="mmv">638 mM</b><span>sucrose, estimate</span></div></div>
           <svg id="curve" role="img" aria-label="MN9 as a function of sugar GRN frequency"></svg>
-          <div class="mcap">MN9 (Hz) against sugar GRNs (Hz). Solid line and dots: the live network in the current state (mean ± SD). White dots: the whole brain (138,639 neurons) in the same state, from the M1c and M2b tables (bitter: M2c). Dashed: fed fly.</div>
-          <h3 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">Bitter, with sugar at the state's S50 (<span id="bsug">63</span> Hz)</h3><div class="mcap">As in Inagaki 2014, the sugar is lowered in hungry states so that the response to sugar alone is the same: the curve shows only the change in bitter sensitivity. White dots: the whole brain with sugar gain and GABA brake together (M2d table, g 0–0.9, gb 0–4). The brake reaches 1 at full AKH, calibrated with both routes on.</div>
+          <div class="mcap">Response of the feeding neuron MN9 as sugar gets stronger. Solid line: this network, now. White dots: the same test on the whole fly brain (138,639 neurons). Dashed: a normal fed fly. The S50 threshold is the sugar that gives half the full response: lower means a more sensitive fly; the mM value translates it into sucrose.</div>
+          <h3 style="margin:12px 0 4px;font:600 15px Inter,sans-serif">How much bitter does it tolerate?</h3><div class="mcap">Bitter mixed into sugar. As in the lab experiment we compare with, the sugar is set where this fly gives half its full response (<span id="bsug">63</span> Hz), so the curve shows only how much bitter it puts up with. White dots: whole brain; dashed: fed fly.</div>
           <svg id="bcurve" role="img" aria-label="MN9 with increasing bitter"></svg>
         </div>
     </div>
@@ -133,18 +141,21 @@ footer a{color:var(--inter)}
   <aside>
     <div class="card per">
       <div class="big" id="rate">0<small> Hz</small></div>
-      <div><div id="verdict">Proboscis at rest</div><div class="mcap">MN9, the motor neuron that extends the proboscis</div></div>
+      <div><div id="verdict">Proboscis at rest</div><div class="mcap">MN9, the motor neuron that pushes the proboscis out to feed</div></div>
       <div class="meter"><i id="bar"></i><b title="threshold 20 Hz"></b></div>
-      <div class="mcap">The yellow line is the project's response threshold, 20 Hz.</div>
+      <div class="mcap">Above the yellow line (20 Hz) we count the fly as feeding.</div>
     </div>
     <div class="card">
-      <label for="sugar">Sugar on the GRNs <span id="sugarV">50 Hz</span></label>
+      <label for="sugar">Sugar <span id="sugarV">50 Hz</span></label>
       <input type="range" id="sugar" min="0" max="200" step="5" value="50">
-      <label for="bitter">Bitter on the GRNs <span id="bitterV">0 Hz</span></label>
+      <div class="mcap" style="margin:-2px 0 6px">How strongly a sugar taste excites the sugar neurons on the mouthparts (their firing rate).</div>
+      <label for="bitter">Bitter <span id="bitterV">0 Hz</span></label>
       <input type="range" id="bitter" min="0" max="200" step="5" value="0">
+      <div class="mcap" style="margin:-2px 0 6px">The same for a bitter taste, which holds the proboscis back.</div>
 
       <label for="speed">Speed <span id="speedV">0.25×</span></label>
       <input type="range" id="speed" min="0" max="4" step="1" value="2">
+      <div class="mcap" style="margin:-2px 0 6px">How fast simulated time runs. Reset clears the brain activity.</div>
       <div class="row"><button id="play">Pause</button><button id="reset">Reset</button></div>
     </div>
     <div class="card key">
@@ -159,11 +170,14 @@ footer a{color:var(--inter)}
   </aside>
 </main>
 <footer>
-  <p><b>A single model.</b> 640 neurons of FAFB v783 simulated live with the LIF of Shiu et al. 2024 and the soft stimulus (0.25 mV per event): the 620 of the taste circuit plus the 18 insulin cells (IPC), with their connectome synapses. The dose-response curves are computed on the same network, in the state you have set.</p>
-  <p><b>Four layers, from the outside in.</b> 1. The clinical state: hours of fasting and days of sugar diet, two independent choices about the fly. 2. The haemolymph: fasting sets glucose, DILP and AKH (anchor points at 0, 6 and 24 h are assumptions); the clamp can fix them directly instead. 3. The neuronal knobs that the haemolymph moves. 4. The connectome and the LIF of Shiu, untouched, which turn the sugar and bitter stimulus into MN9 firing.</p>
-  <p><b>The internal-state chain.</b> The clamp fixes the haemolymph. Glucose drives the IPCs (assumed sensitivity). With endogenous insulin their rate gives the DILP in the haemolymph, so insulin acts through their synapses and through the haemolymph; in a clamp with insulin given from outside, the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph. Low DILP is the low-insulin signal h (what earlier entries called hunger): it drives the two dopaminergic CB0573 neurons, the only dopamine neurons with direct synapses on the sugar GRNs. Dopamine (Inagaki 2014) and the insulin brake (InR on the GRNs, Arntsen 2026) set the gain of the sugar GRNs; the brake is already at its maximum in the fed fly. AKH (from the corpora cardiaca, outside the connectome) → sNPF raises the gain of the 6 GABA neurons on the bitter GRNs (up to 1, calibrated together with the sugar gain on the Inagaki protocol, M2d). The sugar diet (OGT, May 2019) raises the threshold of the sugar GRNs. The dopamine gain follows the computed signal h (a proxy); a test switch makes it follow the measured CB0573 rate instead. Trehalose matters only under the H-energy hypothesis. Calibration: lab notebook, entries L2 and M3.</p>
-  <p><b>How faithful it is.</b> With the soft stimulus the sub-circuit reproduces the whole brain on all the knobs tested (182 conditions, r 0.996–0.999, mean error about 1 Hz). The drives of the IPCs and dopamine and their frequencies (5 Hz baseline, 2–30 Hz) are model hypotheses, not measurements.</p>
-  <p>Repo: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
+  <h2 style="font:600 20px 'Space Grotesk',Inter,sans-serif;color:var(--ink);margin:10px 0 4px">About this project</h2>
+  <p><b>The question.</b> How does what is in the blood (sugar, insulin, hunger hormones) change what an animal decides to do? We study it in the fruit fly, whose whole brain has been mapped synapse by synapse, on one simple decision: whether to extend the proboscis and drink. The long-term aim is a virtual fly on which human metabolic data, such as glucose monitor traces, insulin doses or clinical clamps, could one day be replayed.</p>
+  <p><b>The brain.</b> The wiring comes from FlyWire, the electron-microscopy map of an adult fly brain (about 139,000 neurons and 50 million synapses). Each neuron is a simple spiking unit, as in the whole-brain model of Shiu et al. (2024), which already reproduces the feeding reflex when the sugar-tasting neurons fire. The wiring is never changed.</p>
+  <p><b>What we add: four layers, from the outside in.</b> 1. The fly's state: hours without food and days of sugary diet. 2. Its blood: glucose, insulin, the hunger hormone AKH and trehalose, either following the state or fixed by hand as in a clinical clamp. 3. A few knobs where hormones act on neurons, chosen from experiments: hunger (low insulin, dopamine) turns up the sugar-tasting neurons, insulin turns them down, AKH through the peptide sNPF strengthens a brake of six inhibitory neurons on the bitter-tasting neurons, and a sugary diet dulls the sugar neurons. 4. The connectome, which turns taste into the firing of MN9, the motor neuron of the proboscis.</p>
+  <p><b>What is measured and what is assumed.</b> The size of each knob is set so that the model reproduces published experiments: the sugar threshold of hungry flies (Arntsen 2026), their tolerance for bitter (Inagaki 2014) and the dulling after a sugary diet (May 2019). How the blood changes between those points, and how strongly the hormones move each knob in between, are our assumptions, stated in the lab notebook.</p>
+  <p><b>This page.</b> The 620 neurons of the taste circuit plus the 18 insulin cells run live in your browser and draw the curves from the same network. Checked against the whole brain on more than 300 conditions, they agree within about 1 Hz; the white dots show the whole-brain runs.</p>
+  <p><b>Limits.</b> The connectome contains no hormones, receptors or slow chemistry, so where hormones act is our choice, guided by experiments. Firing rates are model units, not measurements; the direction and relative size of the effects are what the model is for. The neuron that carries the hunger dopamine is not yet identified in the wiring. This is a research tool, not a validated predictor.</p>
+  <p>Code, lab notebook and data: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
 </footer>
 <script src="sim.js"></script>
 <script>

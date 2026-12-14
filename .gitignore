@@ -10,4 +10,3 @@ results/
 runs/*/
 !runs/.gitkeep
 .DS_Store
-app/clamp_live/dist_it/
