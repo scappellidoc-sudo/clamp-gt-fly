@@ -28,8 +28,8 @@ def report(cfg, inp, out):
                                                  bit=("bitter", "mean")).reset_index()
     s.to_csv(out / "summary.csv", index=False)
     pairs = sorted({(g, gb) for g, gb in zip(s.g, s.gb)})
-    L = ["# M2c: bitter under hunger, sweet GRN gain g and GABA brake gb together (soft stimulus 0.25 mV)", "",
-         "Sugar GRNs at 65 Hz; 30 trials per point; MN9 mean of the two sides (Hz, mean ± sd).", "",
+    L = [f"# {cfg['name']}: bitter under hunger, sweet GRN gain g and GABA brake gb together (soft stimulus 0.25 mV)", "",
+         "Sugar GRNs: 65 Hz in M2c, each state's own S50 in M2d; 30 trials per point; MN9 mean of the two sides (Hz, mean ± sd).", "",
          "| Target bitter GRNs (Hz) | " + " | ".join(f"g {g:g}, gb {gb:g}" for g, gb in pairs) + " |",
          "| --- |" + " --- |" * len(pairs)]
     for b in sorted(s.bitter_grn.unique()):
