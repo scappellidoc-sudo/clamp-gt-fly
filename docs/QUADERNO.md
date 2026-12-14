@@ -378,6 +378,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-13 | Everything on GitHub is written in English; the conversation stays in Italian | Simone's choice |
 | 2026-12-14 | The clinical state (hours of fasting, days of sugar diet) is its own layer, outside the haemolymph: in the live app it sets G, DILP and AKH unless the haemolymph is clamped. Fasting law = log-linear through the former presets (0 h: 1, 1, 1; 6 h: 0.8, 0.5, 1.5; 24 h: 0.6, 0.25, 4), an assumption | Simone's request, to keep "who the fly is" apart from the hormones and the stimulus |
 | 2026-12-14 | Insulin has two sources in the live app. Endogenous (clinical state, or "DILP secreted by the IPCs"): the IPCs fire at 5 Hz × 5G²/(G²+4) (assumed glucose sensitivity) and their rate is the haemolymph DILP, so insulin acts through IPC synapses and the haemolymph. Exogenous (clamp): the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph | Simone's request: in a clamp the insulin comes from outside |
+| 2026-12-14 | The dopamine gain keeps the computed hunger h as a proxy (default). A test switch in the live app makes it follow the measured CB0573 rate (2 Hz → 0, 30 Hz → full) instead; with it the fed fly already has dopamine gain 0.36 from the sugar stimulus alone (S50 64 → 55 Hz, 1.16×), which shows the unverified sugar → dopamine loop | Simone's choice (decision card) |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).

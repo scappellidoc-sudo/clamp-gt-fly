@@ -95,7 +95,9 @@
     sim.modHz.DA = p.rDA || 0; sim.modHz.IPC = p.rIPC || 0;
     const mn = []; D.neurons.forEach((u, i) => { if (u.g === 'mn9') mn.push(i); });
     let c = 0; const on = i => { if (mn.includes(i)) c++; };
-    for (let k = 0; k < 12000; k++) { if (k === 2000) { sim.sugarHz = lam; sim.bitterHz = blam; } sim.tick(k >= 2000 ? on : null); }
+    // test switch: the dopamine gain follows the measured CB0573 rate (every 10 ms) instead of the hunger proxy
+    const daGain = () => (1 + (p.gInR || 0)) * (1 + 0.36 * Math.min(1, Math.max(0, (sim.modRate.DA - 2) / 28))) - 1;
+    for (let k = 0; k < 12000; k++) { if (k === 2000) { sim.sugarHz = lam; sim.bitterHz = blam; } if (p.daSpk && k % 100 === 0) sim.setKnobs(daGain(), p.gb || 0, p.w || 1); sim.tick(k >= 2000 ? on : null); }
     return c / mn.length;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
