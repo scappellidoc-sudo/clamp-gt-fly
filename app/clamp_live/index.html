@@ -90,7 +90,6 @@ footer a{color:var(--inter)}
     <div class="card">
         <h3 style="margin:0 0 2px;font:600 16px Inter,sans-serif">1 · Clinical state</h3>
         <div class="mcap" style="margin-bottom:6px">Who the fly is before the test: how hungry it is and how sugary its diet has been. Two independent axes; they set the haemolymph below.</div>
-        <div class="presets" id="cpresets"></div>
         <div class="ctl">
         <label for="fast">Hours of fasting <span id="fastv"></span></label><input type="range" id="fast" min="0" max="24" step="1" value="0">
         <label for="days">Days of sugar diet, at equal fasting <span id="daysv"></span></label><input type="range" id="days" min="0" max="10" step="1" value="0">
@@ -98,7 +97,6 @@ footer a{color:var(--inter)}
         </div>
         <h3 style="margin:12px 0 2px;font:600 16px Inter,sans-serif">2 · Haemolymph (× baseline)</h3>
         <div class="mcap" style="margin-bottom:6px">Moving a slider here clamps the haemolymph and detaches it from the clinical state.</div>
-        <div class="presets" id="presets"></div>
         <div class="ctl">
         <label for="G">Glucose G <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
         <label for="D">DILP (insulin) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
@@ -169,17 +167,7 @@ const $ = id => document.getElementById(id);
 const COL = { sugar:'#ffc53d', bitter:'#ff4f6e', inter:'#5fd0ff', mod:'#5ee8a0', out:'#9d8cff', sens:'#7f93ab', mn9:'#ffffff' };
 const ORDER = ['sugar','bitter','sens','mod','inter','out','mn9'];
 const SPEEDS = [0.02, 0.05, 0.25, 0.5, 1];
-// layer 1, clinical state: fasting hours and diet days, the experimenter's choice before any clamp
-const CPRESETS = [
-  ['Fed', { fast: 0, days: 0 }], ['Starved 6 h', { fast: 6, days: 0 }], ['Starved 24 h', { fast: 24, days: 0 }],
-  ['Sugar diet 7 days', { fast: 0, days: 7 }], ['Sugar diet 7 days + starved 24 h', { fast: 24, days: 7 }],
-];
-// layer 2, haemolymph clamps: values set directly, detached from the clinical state
-const PRESETS = [
-  ['Euglycaemic, DILP 4×',{G:1,D:4,A:1,Dauto:false,Aauto:true}],
-  ['Hyperglycaemic 3×',{G:3,D:1,A:1,Dauto:true,Aauto:true}],
-];
-// fasting -> haemolymph (× fed): anchor points = the former presets (assumptions, see the lab notebook), log-linear in between
+// fasting -> haemolymph (× fed): anchor points = the former starvation presets (assumptions, see the lab notebook), log-linear in between
 const FAST = { h: [0, 6, 24], G: [1, 0.8, 0.6], D: [1, 0.5, 0.25], A: [1, 1.5, 4] };
 const fastLaw = hr => { const f = k => Math.exp(interp(FAST.h, FAST[k].map(Math.log), hr)); return { G: f('G'), D: f('D'), A: f('A') }; };
 const DATA={"X":[25,35,50,60,65,75,100,150],"sweet":{"0":{"-0.9":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.79":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.75":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1],"-0.66":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,41.0],"-0.5":[0.0,0.0,0.0,0.0,0.0,0.3,34.7,57.4],"-0.42":[0.0,0.0,0.0,0.0,0.3,5.8,44.7,60.8],"-0.29":[0.0,0.0,0.1,2.6,11.8,30.8,51.8,64.4],"-0.25":[0.0,0.0,0.2,6.6,17.2,35.4,52.0,65.0],"0.0":[0.0,0.1,15.0,32.1,38.7,49.0,58.8,72.4],"0.5":[3.6,21.3,46.3,52.0,55.4,56.6,68.1,81.0],"0.88":[19.0,41.6,52.7,57.3,58.6,62.4,70.1,85.6],"1.0":[20.9,45.4,52.8,58.6,61.1,64.2,72.4,85.3]},"1":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,13.8,55.7],"0.0":[0.0,0.0,4.3,21.3,27.2,38.0,57.1,68.5],"1.0":[5.0,29.4,51.5,54.0,57.4,60.9,69.2,80.9]},"2":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,1.7,50.9],"0.0":[0.0,0.0,0.2,6.3,16.5,29.8,51.4,65.8],"1.0":[0.4,13.5,43.5,49.8,54.6,57.1,65.7,79.7]},"3":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,47.4],"0.0":[0.0,0.0,0.0,0.9,4.9,20.4,45.8,65.2],"1.0":[0.0,2.7,29.1,46.1,49.1,54.2,62.6,78.8]},"4":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,40.8],"0.0":[0.0,0.0,0.0,0.0,0.5,7.2,38.7,62.0],"1.0":[0.0,0.1,17.7,37.8,44.1,50.4,60.7,75.5]}},"grn65":{"1":55.9,"2":48.5,"3":41.8,"4":36.1,"0":64.8},"w":{"0.9":[0.0,0.0,1.1,14.3,20.1,31.8,58.3,70.2],"0.8":[0.0,0.0,0.0,0.7,2.9,9.0,32.6,64.2]},"B":[0,25,50,75,100,150],"bitter":{"0.0":[38.6,28.4,7.2,0.2,0.0,0.0],"1.0":[38.5,31.1,15.0,2.0,0.0,0.0],"3.0":[38.4,32.1,21.1,8.9,1.1,0.0],"6.0":[38.8,31.4,24.9,17.2,5.8,0.0],"10.0":[38.5,34.2,27.4,21.8,11.7,0.7]}};
@@ -209,8 +197,6 @@ function setup() {
     const o = []; for (let k = sim.ptr[i]; k < sim.ptr[i + 1]; k++) o.push([sim.tgt[k], sim.w[k]]);
     return o.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
   });
-  CPRESETS.forEach((p, k) => { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => cpreset(k); $('cpresets').appendChild(b); });
-  PRESETS.forEach((p, k) => { const b = document.createElement('button'); b.textContent = p[0]; b.onclick = () => preset(k); $('presets').appendChild(b); });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('flyclamp2') || '{}'); } catch (e) {}
   for (const k of ['sugar','bitter','speed','G','D','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
   for (const k of ['Cauto','Dauto','Aauto','Tauto','Hglu','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
@@ -218,19 +204,12 @@ function setup() {
     if (['G','D','A','Dauto','Aauto'].includes(id)) $('Cauto').checked = false;
     if (id === 'D') $('Dauto').checked = false; if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
     if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Dauto').checked = false; $('Aauto').checked = false; }
-    mark(); read(); }));
-  if (saved.sugar === undefined) cpreset(0); else { mark(); read(); }
+    read(); }));
+  if (saved.sugar === undefined) $('sugar').value = 65;
+  read();
   $('load').remove();
 }
 
-function preset(k) { const p = PRESETS[k][1]; for (const q of ['G','D','A']) $(q).value = p[q]; $('Cauto').checked = false; $('Dauto').checked = p.Dauto; $('Aauto').checked = p.Aauto; $('Tauto').checked = true; if (+$('sugar').value === 0) $('sugar').value = 65; mark(k); read(); }
-function cpreset(k) { const p = CPRESETS[k][1]; $('fast').value = p.fast; $('days').value = p.days; $('Cauto').checked = true; $('Dauto').checked = false; $('Aauto').checked = false; $('Tauto').checked = true; if (+$('sugar').value === 0) $('sugar').value = 65; mark(); read(); }
-// highlight the preset that matches the current settings
-function mark(k = -1) {
-  const on = $('Cauto').checked, f = +$('fast').value, d = +$('days').value;
-  [...$('cpresets').children].forEach((b, j) => b.style.borderColor = on && CPRESETS[j][1].fast === f && CPRESETS[j][1].days === d ? 'var(--sugar)' : '');
-  [...$('presets').children].forEach((b, j) => b.style.borderColor = !on && j === k ? 'var(--sugar)' : '');
-}
 const clip = (x, a, b) => Math.max(a, Math.min(b, x)), L4 = Math.log(4), lerp = (a, b, t) => a + (b - a) * t, fmt = (v, d = 2) => v.toFixed(d);
 function interp(xs, ys, x) { if (x <= xs[0]) return ys[0]; if (x >= xs[xs.length - 1]) return ys[ys.length - 1]; for (let i = 0; i < xs.length - 1; i++) if (x <= xs[i + 1]) return lerp(ys[i], ys[i + 1], (x - xs[i]) / (xs[i + 1] - xs[i])); }
 const byNum = t => { const e = Object.entries(t).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0]); return { gs: e.map(x => x[0]), vs: e.map(x => x[1]) }; };
