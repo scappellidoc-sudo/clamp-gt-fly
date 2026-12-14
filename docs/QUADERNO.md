@@ -332,6 +332,43 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Limit.** For bitter under hunger the whole brain has no table with sugar gain and GABA brake together: there the live curve has no reference.
 - **App.** `app/clamp_live/`, [Clamp on the virtual fly (live)](https://claude.ai/artifact/HaShgERsUpkvgWN7nJrdvp).
 
+### T1 · 2026-12-14 · Revised trehalose law: AKH raises trehalose
+- **Question (Simone).** The old law T = G · √(1/AKH) lowered trehalose when AKH rose, while AKH is the hormone that mobilises reserves. Review it on the literature, test it and update code, app and documents.
+- **Literature (all qualitative: no adult time course in numbers was found).**
+  - AKH raises haemolymph sugars by mobilising fat-body glycogen: ablating the AKH cells lowers trehalose in starved larvae and adults (Isabel et al. 2005, AJP Regul 288:R531); Akh and AkhR mutants are hypoglycaemic (Lee & Park 2004, Genetics 167:311; Gáliková et al. 2015, Genetics 201:665).
+  - Fat-body glycogen keeps circulating sugars up during starvation (Yamada et al. 2018, Development 145:dev158865) and is used within the first day (Gáliková 2015, Fig. 7: 0-24 h); sugars fall after about 20 h without food (Damrau et al. 2018).
+  - Insulin: ablating the IPCs doubles haemolymph glucose but lowers trehalose by about 15% (Broughton et al. 2005, PNAS 102:3105). Insulin helps the fat body take up glucose, the substrate of trehalose.
+  - Low circulating sugars depolarise the AKH cells (larvae; cited in Nat Commun 2026, BCAA-AKH paper): AKH is a counter-regulatory hormone.
+- **New law (assumption, calibrated on qualitative data).** T = (1 − α) · G · DILP^c + α · AKH · R(hours), R = e^(−hours/τR). α = 0.3 (share of trehalose made from glycogen under AKH at baseline), c = 0.5 (chosen so that IPC ablation, G 2 and DILP 0.15, gives T 0.84, about −15%), τR = 12 h (glycogen mostly used in the first day). At baseline T = 1. In the static app (no fasting slider) R = 1.
+- **Checks against the literature** (`experiments/trehalose_law.js`, `benchmarks/trehalose_law.tsv`).
+
+| Test | Data | Old law | New law |
+| --- | --- | --- | --- |
+| AKH × 4, fed | trehalose rises | 0.50 ✗ | 1.90 ✓ |
+| AKH cells ablated, 24 h fast (AKH 0.25) | trehalose lower than in controls | 1.20 against 0.30 ✗ | 0.22 against 0.37 ✓ |
+| IPC ablation (G 2, DILP 0.15) | glucose × 2, trehalose −15% | 2.0-2.8 ✗ | 0.84 ✓ (calibrated) |
+| Fasting 6 / 12 / 24 h | sugars fall | 0.65 / 0.50 / 0.30 ✓ | 0.67 / 0.55 / 0.37 ✓ |
+| Clamp G 0.5, AKH = 1/G | AKH defends sugars (counter-regulation) | 0.35 | 0.95 |
+
+- **Experiments in the live app (640 neurons, H-energy on, 4 trials per point, 150 s per condition).**
+  - 24 h fasting: new law T 0.37, weights × 0.99, S50 32 Hz (1.97×); old law T 0.30, weights × 0.96, S50 32 Hz (1.95×). No difference.
+  - Hypoglycaemic clamp G 0.5 with AKH = 1/G, DILP 1: new law T 0.95, G + T = 1.45, H-energy stays off, S50 64 Hz (0.99×); old law T 0.35, G + T = 0.85, weights × 0.94, S50 71 Hz (0.89×).
+  - **Conclusion.** The new law changes no calibrated result. It changes the prediction of H-energy in clamps with low glucose: with AKH free to follow glucose, AKH defends trehalose and the energy hypothesis does not switch on. To test H-energy one must now clamp AKH low as well, or fast beyond the glycogen reserve.
+- **Limits.** α, c and τR are not measured; the insulin term rests on one experiment with unknown residual DILP. Without fasting hours (clamp) the reserve is that of the fasting slider.
+
+### V1 · 2026-12-14 · Is CB0573 the hunger dopamine neuron (TH-VUM)? FlyWire anatomy
+- **Question (Simone).** Check on FlyWire, network and receptors, which neuron carries the hunger dopamine.
+- **What the literature says.** TH-VUM (Marella et al. 2012, Neuron 73:941) is a single unpaired dopamine neuron with its soma on the ventral midline of the SEZ and broad arbors in the ventral anterior SEZ. It does not respond to sugar; its tonic firing rises with deprivation, about 1 Hz fed and 25 Hz after 24 h. Only a few fibres come close to the Gr5a terminals (GRASP, "significance unclear"). Its PER effect goes through D2R, not DopR (TH-GAL4 activation). Inagaki et al. 2012 (Cell 148:583) show that dopamine acts on the sugar GRNs through DopEcR, without naming the source neuron.
+- **CB0573 in FlyWire v783** (annotations Schlegel et al. 2024, `experiments/vum/`).
+  - A pair (left and right soma), primary lineage, dopamine predicted from the synapse images with confidence 0.65 and 0.71, not confirmed by staining.
+  - Only dopamine-predicted neurons with more than 3 synapses on the sugar GRNs: 8 each (then DNc01, 3).
+  - It receives from the sugar GRNs 126 (left) and 83 (right) synapses, and 39-46 from the bitter GRNs. So it is driven by sugar, unlike TH-VUM. Its other inputs are local SEZ neurons (CB0190, CB0565, CB0069) and pharyngeal sensory neurons.
+  - **Not TH-VUM**: paired instead of unpaired, driven by sugar, and not on the midline.
+- **A midline candidate.** Among the 174 neurons with soma on the midline, two are predicted dopaminergic. **CB4202** (MX0 primary lineage, the midline lineage that makes VUM neurons; confidence 0.70) has 3,446 output synapses in the SEZ, mostly onto descending neurons (DNge054, DNg35, DNge083) and mALD3. Its inputs come from ascending neurons from the body (877 synapses) and mechanosensory neurons, none from the sugar GRNs. It does not touch the sugar GRNs (only 2 steps away, via DNg20 and DNge121) nor MN9 (2 steps, via DNg108). The other (CB0959) has 10 output synapses. CB4202 matches TH-VUM in soma position, lineage, transmitter and lack of sugar input: it is the best candidate, not a proven match (no light-level comparison).
+- **Fast synaptic effect on MN9 (whole brain, sugar GRNs at 65 Hz, 20 trials, `experiments/vum/drive_da.py`).** MN9 37.3 ± 3.5 Hz without drive; CB4202 at 1 and 23 Hz: 38.6 and 39.3; CB0573 at 29 (sugar alone) and 45 Hz: 39.1 and 39.8. All within the noise: neither neuron moves the PER through its synapses. If the hunger dopamine acts, it acts through the receptors (DopEcR on the GRNs, D2R downstream), which the connectome does not contain.
+- **Receptors.** FlyWire has no receptor data. From the literature: DopEcR in the sugar GRNs is needed for the starvation effect (Inagaki 2012). The receptors of CB4202's targets are unknown.
+- **Consequence for the model.** The dopamine gain stays a hormonal-style gain on the sugar GRNs driven by the computed signal h. CB0573 stays in the network only with its synapses; the test switch that makes the gain follow CB0573 contradicts the anatomy (CB0573 fires with sugar, TH-VUM does not). The next step is to put CB4202 in the live network as the hunger neuron (driven at 1-25 Hz by h) in place of CB0573 as the modulatory dopamine neuron.
+
 ## 4. What is proven and what is not
 
 **Proven.**
@@ -379,6 +416,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-14 | The clinical state (hours of fasting, days of sugar diet) is its own layer, outside the haemolymph: in the live app it sets G, DILP and AKH unless the haemolymph is clamped. Fasting law = log-linear through the former presets (0 h: 1, 1, 1; 6 h: 0.8, 0.5, 1.5; 24 h: 0.6, 0.25, 4), an assumption | Simone's request, to keep "who the fly is" apart from the hormones and the stimulus |
 | 2026-12-14 | Insulin has two sources in the live app. Endogenous (clinical state, or "DILP secreted by the IPCs"): the IPCs fire at 5 Hz × 5G²/(G²+4) (assumed glucose sensitivity) and their rate is the haemolymph DILP, so insulin acts through IPC synapses and the haemolymph. Exogenous (clamp): the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph | Simone's request: in a clamp the insulin comes from outside |
 | 2026-12-14 | The dopamine gain keeps the computed hunger h as a proxy (default). A test switch in the live app makes it follow the measured CB0573 rate (2 Hz → 0, 30 Hz → full) instead; with it the fed fly already has dopamine gain 0.36 from the sugar stimulus alone (S50 64 → 55 Hz, 1.16×), which shows the unverified sugar → dopamine loop | Simone's choice (decision card) |
+| 2026-12-14 | Trehalose law revised (T1): T = 0.7 · G · √DILP + 0.3 · AKH · e^(−hours/12). AKH raises trehalose by mobilising glycogen, which runs out with fasting; insulin helps the fat body take up glucose. Replaces T = G · √(1/AKH), which went the wrong way for AKH | Simone's request; literature in T1 |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).

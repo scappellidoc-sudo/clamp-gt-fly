@@ -42,7 +42,7 @@ aside{display:flex;align-self:start;position:sticky;top:10px;flex-direction:colu
 label{display:flex;justify-content:space-between;font-weight:500;font-size:15px;margin-top:6px}
 label span{color:var(--dim);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:36px;accent-color:var(--inter);margin:0}
-#sugar{accent-color:var(--sugar)}#bitter{accent-color:var(--bitter)}#hunger{accent-color:#ff9a3d}
+#sugar{accent-color:var(--sugar)}#bitter{accent-color:var(--bitter)}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
 button{font:500 14px Inter,sans-serif;color:var(--ink);background:#16203a;border:1px solid #26334f;border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer}
 button:hover{background:#1d2a4a}
@@ -106,10 +106,11 @@ footer a{color:var(--inter)}
         <label for="A">AKH <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
         <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH follows glucose (1/G)</label></div>
         <label for="T">Trehalose T <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
-        <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose in equilibrium with G</label></div>
+        <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose made by the fat body</label></div>
+        <div class="mcap" style="margin:-2px 0 4px">Assumed law: T = 0.7 · G · √DILP + 0.3 · AKH · R, with R = e<sup>−hours/12</sup> the glycogen left after the fasting hours. Insulin lets the fat body take up glucose; AKH mobilises glycogen, which runs out. Calibrated on qualitative data (lab notebook, entry T1).</div>
         <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Dopamine follows G instead of DILP</label></div>
         <div class="chk"><input id="DAspk" type="checkbox"><label for="DAspk" style="margin:0">Dopamine gain reads the CB0573 firing (test)</label></div>
-        <div class="mcap" style="margin:-2px 0 4px">Off (default): the dopamine gain follows the computed hunger h, a proxy. On: it follows the measured CB0573 rate, mapped back to the same scale (2 Hz → 0, 30 Hz → full). In the network CB0573 also fires with sugar, so sugar can raise its own gain: a loop no data confirms.</div>
+        <div class="mcap" style="margin:-2px 0 4px">Off (default): the dopamine gain follows the computed low-insulin signal h, a proxy. On: it follows the measured CB0573 rate, mapped back to the same scale (2 Hz → 0, 30 Hz → full). In the network CB0573 also fires with sugar, so sugar can raise its own gain: a loop no data confirms.</div>
         <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">H-energy hypothesis (G + T below threshold)</label></div>
         </div>
       </div>
@@ -160,7 +161,7 @@ footer a{color:var(--inter)}
 <footer>
   <p><b>A single model.</b> 640 neurons of FAFB v783 simulated live with the LIF of Shiu et al. 2024 and the soft stimulus (0.25 mV per event): the 620 of the taste circuit plus the 18 insulin cells (IPC), with their connectome synapses. The dose-response curves are computed on the same network, in the state you have set.</p>
   <p><b>Four layers, from the outside in.</b> 1. The clinical state: hours of fasting and days of sugar diet, two independent choices about the fly. 2. The haemolymph: fasting sets glucose, DILP and AKH (anchor points at 0, 6 and 24 h are assumptions); the clamp can fix them directly instead. 3. The neuronal knobs that the haemolymph moves. 4. The connectome and the LIF of Shiu, untouched, which turn the sugar and bitter stimulus into MN9 firing.</p>
-  <p><b>The internal-state chain.</b> The clamp fixes the haemolymph. Glucose drives the IPCs (assumed sensitivity). With endogenous insulin their rate gives the DILP in the haemolymph, so insulin acts through their synapses and through the haemolymph; in a clamp with insulin given from outside, the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph. Low DILP is the hunger signal: it drives the two dopaminergic CB0573 neurons, the only dopamine neurons with direct synapses on the sugar GRNs. Dopamine (Inagaki 2014) and the insulin brake (InR on the GRNs, Arntsen 2026) set the gain of the sugar GRNs; the brake is already at its maximum in the fed fly. AKH (from the corpora cardiaca, outside the connectome) → sNPF raises the gain of the 6 GABA neurons on the bitter GRNs. The sugar diet (OGT, May 2019) raises the threshold of the sugar GRNs. The dopamine gain follows the computed hunger (a proxy); a test switch makes it follow the measured CB0573 rate instead. Trehalose matters only under the H-energy hypothesis. Calibration: lab notebook, entries L2 and M3.</p>
+  <p><b>The internal-state chain.</b> The clamp fixes the haemolymph. Glucose drives the IPCs (assumed sensitivity). With endogenous insulin their rate gives the DILP in the haemolymph, so insulin acts through their synapses and through the haemolymph; in a clamp with insulin given from outside, the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph. Low DILP is the low-insulin signal h (what earlier entries called hunger): it drives the two dopaminergic CB0573 neurons, the only dopamine neurons with direct synapses on the sugar GRNs. Dopamine (Inagaki 2014) and the insulin brake (InR on the GRNs, Arntsen 2026) set the gain of the sugar GRNs; the brake is already at its maximum in the fed fly. AKH (from the corpora cardiaca, outside the connectome) → sNPF raises the gain of the 6 GABA neurons on the bitter GRNs. The sugar diet (OGT, May 2019) raises the threshold of the sugar GRNs. The dopamine gain follows the computed signal h (a proxy); a test switch makes it follow the measured CB0573 rate instead. Trehalose matters only under the H-energy hypothesis. Calibration: lab notebook, entries L2 and M3.</p>
   <p><b>How faithful it is.</b> With the soft stimulus the sub-circuit reproduces the whole brain on all the knobs tested (182 conditions, r 0.996–0.999, mean error about 1 Hz). The drives of the IPCs and dopamine and their frequencies (5 Hz baseline, 2–30 Hz) are model hypotheses, not measurements.</p>
   <p>Repo: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
 </footer>
@@ -229,11 +230,17 @@ const TR = { lam: [800, 1100, 1300, 1500, 2500, 3750, 5000, 6500, 8500, 9000],
 function lamFor(kind, hz) { if (hz <= 0) return 0; const y = TR[kind], x = TR.lam, n = y.length; if (hz >= y[n - 1]) return x[n - 1] + (hz - y[n - 1]) * (x[n - 1] - x[n - 2]) / (y[n - 1] - y[n - 2]); return interp(y, x, hz); }
 const dvDays = d => d <= 1 ? 0 : 2.6 * (1 - Math.exp(-(d - 1) / 1.8)) / (1 - Math.exp(-6 / 1.8));
 // rules of the single model (calibration: lab notebook, entries L2 and M3)
-const R0 = { IPC: 5, DA0: 2, DA1: 28 };   // Hz: IPC at baseline DILP; dopamine at rest and extra at full hunger
+const R0 = { IPC: 5, DA0: 2, DA1: 28 };   // Hz: IPC at baseline DILP; dopamine at rest and extra at full signal h
 const secretion = G => 5 * G * G / (G * G + 4);   // assumed glucose sensitivity of the IPCs (DILP, × baseline)
-const daFromRate = r => clip((r - R0.DA0) / R0.DA1, 0, 1);   // CB0573 rate back to the hunger scale (2 Hz -> 0, 30 Hz -> 1)
-const hunger = x => clip(-Math.log(x) / L4, 0, 1);
-const gInRof = dilp => 0.4 * hunger(dilp), gDAof = h => 0.36 * h, gbOf = a => 4 * clip(Math.log(a) / L4, 0, 1);
+const daFromRate = r => clip((r - R0.DA0) / R0.DA1, 0, 1);   // CB0573 rate back to the scale of h (2 Hz -> 0, 30 Hz -> 1)
+// trehalose made by the fat body (revised law, lab notebook entry T1): a part from haemolymph glucose taken up with insulin,
+// a part from glycogen mobilised by AKH, which runs out with fasting. Baseline (G = DILP = AKH = 1, fed) gives T = 1.
+const TRE = { alpha: 0.3, c: 0.5, tauR: 12 };   // AKH share at baseline; insulin exponent of glucose uptake; glycogen time constant (h)
+const reserve = hr => Math.exp(-hr / TRE.tauR);
+const trehalose = (G, D, A, hr) => (1 - TRE.alpha) * G * Math.pow(D, TRE.c) + TRE.alpha * A * reserve(hr);
+// low-insulin signal h (formerly called "hunger"): 0 at baseline DILP, 1 at a quarter of it or less
+const lowIns = x => clip(-Math.log(x) / L4, 0, 1);
+const gInRof = dilp => 0.4 * lowIns(dilp), gDAof = h => 0.36 * h, gbOf = a => 4 * clip(Math.log(a) / L4, 0, 1);
 let ST, X = { I: 1, D: 0, A: 1 }, KN = {};
 function state() {
   let G = +$('G').value, D = +$('D').value, A = +$('A').value, T = +$('T').value;
@@ -242,7 +249,7 @@ function state() {
     if ($('Dauto').checked) { D = secretion(G); $('D').value = D; }
     if ($('Aauto').checked) { A = 1 / G; $('A').value = A; }
   }
-  if ($('Tauto').checked) { T = G * Math.sqrt(1 / A); $('T').value = T; }
+  if ($('Tauto').checked) { T = trehalose(G, D, A, +$('fast').value); $('T').value = T; }
   // endogenous insulin: the IPCs secrete it and their rate is the haemolymph DILP (synapses + haemolymph).
   // exogenous (clamp): the slider is the haemolymph DILP; the IPCs keep following glucose (synapses only).
   const endo = $('Cauto').checked || $('Dauto').checked;
@@ -252,7 +259,7 @@ function state() {
 }
 // steady state of the knobs (where the slow part is heading): used for the curves
 function steady(st) {
-  const h = hunger(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
+  const h = lowIns(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
   return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC, daSpk: st.DAspk, gInR };
 }
 // slow part: the IPCs fire; haemolymph DILP follows their rate (endogenous) or the clamp slider (exogenous); dopamine and AKH -> sNPF with tau 1 s
@@ -261,9 +268,9 @@ function slow(dts) {
   if (!ST || dts <= 0) return;
   const k = 1 - Math.exp(-dts / TAU);
   X.I += ((ST.endo ? Math.max(0.05, sim.modRate.IPC / R0.IPC) : ST.D) - X.I) * k;
-  const h = hunger(ST.Hglu ? ST.G : X.I);
+  const h = lowIns(ST.Hglu ? ST.G : X.I);
   sim.modHz.IPC = ST.rIPC; sim.modHz.DA = R0.DA0 + R0.DA1 * h;
-  // dopamine gain: from the computed hunger (proxy, default) or from the measured CB0573 rate (test switch)
+  // dopamine gain: from the computed signal h (proxy, default) or from the measured CB0573 rate (test switch)
   const hDA = ST.DAspk ? daFromRate(sim.modRate.DA) : h;
   X.D += (hDA - X.D) * k; X.A += (ST.A - X.A) * k;
   const gInR = gInRof(X.I), gDA = gDAof(X.D);

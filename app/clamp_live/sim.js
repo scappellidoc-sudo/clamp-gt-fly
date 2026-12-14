@@ -4,7 +4,6 @@
 (function (root) {
   const P = { dt: 0.1, v0: -52, vrst: -52, vth: -45, tm: 20, tau: 5, trfc: 2.2, tdly: 1.8, wsyn: 0.275, fpoi: 250 };
 
-  function hill(x, K, n) { return x <= 0 ? 0 : x ** n / (K ** n + x ** n); }
 
   function make(D, seed) {
     const n = D.neurons.length;
@@ -37,13 +36,8 @@
     D.neurons.forEach((u, i) => { if (u.mod) MOD[u.mod].push(i); });
     const modOf = new Int8Array(n).fill(-1); MOD.DA.forEach(i => modOf[i] = 0); MOD.IPC.forEach(i => modOf[i] = 1);
     const TAUM = 200, dm = Math.exp(-P.dt / TAUM);
-    const sim = { MOD, modHz: { DA: 0, IPC: 0 }, modRate: { DA: 0, IPC: 0 }, mode: 'hard', vth, n, t: 0, step: 0, sugarHz: 0, bitterHz: 0, hunger: 0, ptr, tgt, w, sug, bit, v };
+    const sim = { MOD, modHz: { DA: 0, IPC: 0 }, modRate: { DA: 0, IPC: 0 }, mode: 'hard', vth, n, t: 0, step: 0, sugarHz: 0, bitterHz: 0, ptr, tgt, w, sug, bit, v };
 
-    sim.setHunger = h => {
-      sim.hunger = h;
-      const gs = 1 + 0.5 * hill(h, 0.3, 4), gb = 1 - 0.5 * hill(h, 0.7, 4);   // coupling.yaml layer H (legacy X1 rule, not used by the app)
-      D.neurons.forEach((u, i) => { gain[i] = u.m === 's' ? gs : u.m === 'b' ? gb : 1; });
-    };
     // clamp: output gain of the sugar GRNs (1 + g), of the 6 GABA neurons on the bitter GRNs (1 + gb), global weight scale
     const G6 = new Set(['720575940620553094','720575940621818790','720575940623208141','720575940630951424','720575940614635175','720575940623154712']);
     let ws = 1;
@@ -95,7 +89,7 @@
     sim.modHz.DA = p.rDA || 0; sim.modHz.IPC = p.rIPC || 0;
     const mn = []; D.neurons.forEach((u, i) => { if (u.g === 'mn9') mn.push(i); });
     let c = 0; const on = i => { if (mn.includes(i)) c++; };
-    // test switch: the dopamine gain follows the measured CB0573 rate (every 10 ms) instead of the hunger proxy
+    // test switch: the dopamine gain follows the measured CB0573 rate (every 10 ms) instead of the proxy h
     const daGain = () => (1 + (p.gInR || 0)) * (1 + 0.36 * Math.min(1, Math.max(0, (sim.modRate.DA - 2) / 28))) - 1;
     for (let k = 0; k < 12000; k++) { if (k === 2000) { sim.sugarHz = lam; sim.bitterHz = blam; } if (p.daSpk && k % 100 === 0) sim.setKnobs(daGain(), p.gb || 0, p.w || 1); sim.tick(k >= 2000 ? on : null); }
     return c / mn.length;

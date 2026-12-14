@@ -79,7 +79,7 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
       <label for="A">AKH <output id="Av"></output></label><input id="A" type="range" min="0.25" max="6" step="0.05" value="1">
       <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH follows glucose (1/G)</label></div>
       <label for="T">Trehalose T <output id="Tv"></output></label><input id="T" type="range" min="0.1" max="4" step="0.05" value="1">
-      <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose in equilibrium with G</label></div>
+      <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose made by the fat body (0.7·G·√DILP + 0.3·AKH)</label></div>
     </fieldset>
     <fieldset><legend>History</legend>
       <label for="days">Days of sugar diet <output id="daysv"></output></label><input id="days" type="range" min="0" max="10" step="1" value="0">
@@ -138,7 +138,7 @@ function state(){
  const G=+$('G').value;let D=+$('D').value,A=+$('A').value,T=+$('T').value;
  if($('Dauto').checked){D=dilpFromG(G);$('D').value=D}
  if($('Aauto').checked){A=1/G;$('A').value=A}
- if($('Tauto').checked){T=G*Math.sqrt(1/A);$('T').value=T}
+ if($('Tauto').checked){T=0.7*G*Math.sqrt(D)+0.3*A;$('T').value=T} // revised law (notebook T1), fed fly: glycogen reserve R = 1
  const days=+$('days').value;
  const hx=$('Hglu').checked?G:D;
  const gInR=0.4*clip(-Math.log(D)/L4,0,1);
