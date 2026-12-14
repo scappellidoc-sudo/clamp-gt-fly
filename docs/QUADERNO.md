@@ -343,11 +343,12 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 0.45 | 1.64× | 2.06× | 2.31× | 2.83× |
 | 0.9 | 1.98× | 2.42× | 2.74× | 3.36× |
 
-  - The two routes add up: at 24 h (g 0.9, gb 4) the bitter threshold rises 3.36×, against 1.56× for the brake alone and 1.98× for the sugar gain alone. Inagaki 2014 measure 4.8× after 24 h: the model gets 70% of the way with the calibrated gains.
-  - The sugar gain raises the bitter threshold on its own because MN9 starts higher and more bitter is needed to halve it: in the model, a hungry fly tolerates bitter partly because sugar weighs more.
+  - The two routes add up: at 24 h (g 0.9, gb 4) the bitter threshold rises 3.36× in GRN Hz, against 1.56× for the brake alone and 1.98× for the sugar gain alone.
+  - **The model overshoots.** Inagaki 2014 measure 4.8× in lobeline concentration (mixed into 800 mM sucrose, about 68 Hz of sugar GRNs with our bridge, close to the 65 Hz used here), that is 1.61× in GRN Hz with the frequency ∝ concentration^0.3 bridge. gb = 4 was calibrated on that target with g = 0 (M1c). With the sugar gain on as well, the sugar gain alone (1.98×) already exceeds the target.
+  - **Why it matters.** Inagaki 2014 call the two controls "independent": manipulating the dopamine route changes sugar sensitivity but not bitter sensitivity. In the model it does not hold, because MN9 sums sugar and bitter drive: a stronger sugar input needs more bitter to be silenced. The same holds with a behavioural readout (bitter at which MN9 falls below the 20 Hz PER threshold): 4.1× at 24 h.
   - **Sub-circuit against whole brain** (640 neurons, 8 trials, `experiments/sub_vs_brain/run.js soft 8 conds_m2c`): r = 0.998, mean error 0.85 Hz, maximum 3.4 Hz; B50 shift at 24 h 3.64× against 3.36×.
 - **App.** The white dots of the bitter chart now come from this table (bilinear in g and gb), so the bitter curves under hunger have a reference.
-- **Open.** The calibration of gb (M1c) was done with g = 0. With both routes on, the brake needed to reach 4.8× is larger than 4: one more point (g 0.9, gb 6 and 10) would say whether 4.8× is reachable or whether the brake saturates.
+- **Open.** Either the fly gates the sugar gain out of the bitter test (for instance bitter acting on the sugar pathway before the gain, or PER saturating at 800 mM), or the dopamine gain on the GRN output is the wrong place. Next steps: look in the connectome for where bitter suppresses the sugar pathway relative to the dopamine target (presynaptic GABA on the sugar GRNs, C1), and test a gain on the sugar GRN input (threshold) instead of the output. Until then the bitter curves under hunger in the app are faithful to the whole brain but overshoot the data.
 
 ### T1 · 2026-12-14 · Revised trehalose law: AKH raises trehalose
 - **Question (Simone).** The old law T = G · √(1/AKH) lowered trehalose when AKH rose, while AKH is the hormone that mobilises reserves. Review it on the literature, test it and update code, app and documents.
