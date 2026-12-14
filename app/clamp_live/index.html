@@ -101,7 +101,8 @@ footer a{color:var(--inter)}
         <div class="ctl">
         <label for="G">Glucose G <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
         <label for="D">DILP (insulin) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
-        <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP follows glucose (fixed sensitivity)</label></div>
+        <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP secreted by the IPCs, which sense glucose</label></div>
+        <div class="mcap" style="margin:-2px 0 4px">Off (clamp): the DILP slider is insulin given from outside. It acts only through the haemolymph, and the IPCs keep firing at the rate set by glucose. On: the IPCs fire at 5 Hz × 5G²/(G²+4) (assumed glucose sensitivity) and their rate is the haemolymph DILP, so insulin acts through both the synapses of the IPCs and the haemolymph.</div>
         <label for="A">AKH <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
         <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH follows glucose (1/G)</label></div>
         <label for="T">Trehalose T <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
@@ -157,7 +158,7 @@ footer a{color:var(--inter)}
 <footer>
   <p><b>A single model.</b> 640 neurons of FAFB v783 simulated live with the LIF of Shiu et al. 2024 and the soft stimulus (0.25 mV per event): the 620 of the taste circuit plus the 18 insulin cells (IPC), with their connectome synapses. The dose-response curves are computed on the same network, in the state you have set.</p>
   <p><b>Four layers, from the outside in.</b> 1. The clinical state: hours of fasting and days of sugar diet, two independent choices about the fly. 2. The haemolymph: fasting sets glucose, DILP and AKH (anchor points at 0, 6 and 24 h are assumptions); the clamp can fix them directly instead. 3. The neuronal knobs that the haemolymph moves. 4. The connectome and the LIF of Shiu, untouched, which turn the sugar and bitter stimulus into MN9 firing.</p>
-  <p><b>The internal-state chain.</b> The clamp fixes the haemolymph. Glucose drives the IPCs; their rate gives the DILP in the haemolymph. Low DILP is the hunger signal: it drives the two dopaminergic CB0573 neurons, the only dopamine neurons with direct synapses on the sugar GRNs. Dopamine (Inagaki 2014) and the insulin brake (InR on the GRNs, Arntsen 2026) set the gain of the sugar GRNs; the brake is already at its maximum in the fed fly. AKH (from the corpora cardiaca, outside the connectome) → sNPF raises the gain of the 6 GABA neurons on the bitter GRNs. The sugar diet (OGT, May 2019) raises the threshold of the sugar GRNs. Trehalose matters only under the H-energy hypothesis. Calibration: lab notebook, entries L2 and M3.</p>
+  <p><b>The internal-state chain.</b> The clamp fixes the haemolymph. Glucose drives the IPCs (assumed sensitivity). With endogenous insulin their rate gives the DILP in the haemolymph, so insulin acts through their synapses and through the haemolymph; in a clamp with insulin given from outside, the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph. Low DILP is the hunger signal: it drives the two dopaminergic CB0573 neurons, the only dopamine neurons with direct synapses on the sugar GRNs. Dopamine (Inagaki 2014) and the insulin brake (InR on the GRNs, Arntsen 2026) set the gain of the sugar GRNs; the brake is already at its maximum in the fed fly. AKH (from the corpora cardiaca, outside the connectome) → sNPF raises the gain of the 6 GABA neurons on the bitter GRNs. The sugar diet (OGT, May 2019) raises the threshold of the sugar GRNs. Trehalose matters only under the H-energy hypothesis. Calibration: lab notebook, entries L2 and M3.</p>
   <p><b>How faithful it is.</b> With the soft stimulus the sub-circuit reproduces the whole brain on all the knobs tested (182 conditions, r 0.996–0.999, mean error about 1 Hz). The drives of the IPCs and dopamine and their frequencies (5 Hz baseline, 2–30 Hz) are model hypotheses, not measurements.</p>
   <p>Repo: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
 </footer>
@@ -227,6 +228,7 @@ function lamFor(kind, hz) { if (hz <= 0) return 0; const y = TR[kind], x = TR.la
 const dvDays = d => d <= 1 ? 0 : 2.6 * (1 - Math.exp(-(d - 1) / 1.8)) / (1 - Math.exp(-6 / 1.8));
 // rules of the single model (calibration: lab notebook, entries L2 and M3)
 const R0 = { IPC: 5, DA0: 2, DA1: 28 };   // Hz: IPC at baseline DILP; dopamine at rest and extra at full hunger
+const secretion = G => 5 * G * G / (G * G + 4);   // assumed glucose sensitivity of the IPCs (DILP, × baseline)
 const hunger = x => clip(-Math.log(x) / L4, 0, 1);
 const gInRof = dilp => 0.4 * hunger(dilp), gDAof = h => 0.36 * h, gbOf = a => 4 * clip(Math.log(a) / L4, 0, 1);
 let ST, X = { I: 1, D: 0, A: 1 }, KN = {};
@@ -234,25 +236,28 @@ function state() {
   let G = +$('G').value, D = +$('D').value, A = +$('A').value, T = +$('T').value;
   if ($('Cauto').checked) { ({ G, D, A } = fastLaw(+$('fast').value)); $('G').value = G; $('D').value = D; $('A').value = A; }
   else {
-    if ($('Dauto').checked) { D = 5 * G * G / (G * G + 4); $('D').value = D; }
+    if ($('Dauto').checked) { D = secretion(G); $('D').value = D; }
     if ($('Aauto').checked) { A = 1 / G; $('A').value = A; }
   }
   if ($('Tauto').checked) { T = G * Math.sqrt(1 / A); $('T').value = T; }
+  // endogenous insulin: the IPCs secrete it and their rate is the haemolymph DILP (synapses + haemolymph).
+  // exogenous (clamp): the slider is the haemolymph DILP; the IPCs keep following glucose (synapses only).
+  const endo = $('Cauto').checked || $('Dauto').checked;
   const days = +$('days').value, Hglu = $('Hglu').checked, E = G + T;
   const wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
-  return { G, D, A, T, days, Hglu, dv: dvDays(days), wf, rIPC: R0.IPC * D };
+  return { G, D, A, T, days, Hglu, endo, dv: dvDays(days), wf, rIPC: R0.IPC * (endo ? D : secretion(G)) };
 }
 // steady state of the knobs (where the slow part is heading): used for the curves
 function steady(st) {
   const h = hunger(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
   return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC };
 }
-// slow part: the IPCs fire, haemolymph DILP follows their rate; dopamine and AKH -> sNPF with tau 1 s
+// slow part: the IPCs fire; haemolymph DILP follows their rate (endogenous) or the clamp slider (exogenous); dopamine and AKH -> sNPF with tau 1 s
 const TAU = 1000;
 function slow(dts) {
   if (!ST || dts <= 0) return;
   const k = 1 - Math.exp(-dts / TAU);
-  X.I += (Math.max(0.05, sim.modRate.IPC / R0.IPC) - X.I) * k;
+  X.I += ((ST.endo ? Math.max(0.05, sim.modRate.IPC / R0.IPC) : ST.D) - X.I) * k;
   const h = hunger(ST.Hglu ? ST.G : X.I);
   sim.modHz.IPC = ST.rIPC; sim.modHz.DA = R0.DA0 + R0.DA1 * h;
   X.D += (h - X.D) * k; X.A += (ST.A - X.A) * k;
