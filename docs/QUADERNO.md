@@ -420,6 +420,12 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Result.** With the loop the dopamine gain is full in every state, because sugar alone drives CB0573 above 30 Hz. Hunger no longer grades the dopamine route, and the fed fly becomes 1.16× more sensitive than itself: the calibration point of the fed fly (Arntsen 2026, 638 mM) would be lost, and fed flies in the literature do not become more sensitive while tasting sugar.
 - **Conclusion.** The loop is rejected by the data, in agreement with the anatomy (V1: CB0573 is driven by the sugar GRNs, TH-VUM is not). The proxy h stays the default; the switch stays only as a demonstration.
 
+### R1 · 2026-12-14 · Where is sNPFR expressed? Connectome and transcriptomics
+- **Question (Simone).** Find on FlyWire, through transcriptomics, which neurons express sNPFR (the receptor of the AKH → sNPF → GABA brake on the bitter GRNs).
+- **FlyWire and Codex.** They hold morphology, synapses, predicted transmitter and community labels, not gene expression. The Codex tables for FAFB 783 (labels, classification, cell types; downloaded from the public Codex bucket) have no entry for sNPFR or any other receptor; the peptide labels name only producers (NPF, ITP, AstA, Corazonin). One label is useful: CB0159 (one of the 6 GABA neurons of the brake) is "SEZ interneuron closely matching GRN arbors".
+- **Transcriptomic atlases.** The central brain atlas of 2025 (Cell Genomics, portal flycns.com; about 330,000 neurons, cerebrum and gnathal ganglia) links transcriptomic clusters to FlyWire hemilineages. The 6 GABA neurons are three primary (embryonic) types, CB0159, CB0211 and CB0860, without a hemilineage in FlyWire, so they cannot be linked directly. The portal is not reachable from this environment's network.
+- **Conclusion.** sNPFR in the 6 GABA neurons stays a hypothesis: Inagaki 2014 show sNPFR is needed in GABA neurons (vGAT knockdown), not which ones. The experiment that would decide: the sNPF-R knock-in T2A-GAL4 line (Deng et al. 2019, chemoconnectome) matched to CB0159, CB0211 and CB0860 by NeuronBridge, or the flycns.com atlas if its primary GABAergic gnathal clusters can be told apart.
+
 ## 4. What is proven and what is not
 
 **Proven.**
