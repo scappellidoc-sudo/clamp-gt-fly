@@ -376,6 +376,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-13 | Single model in the app: 640 neurons with soft stimulus, IPC and CB0573 as modulatory neurons, dose-response curves from the same network; whole brain as reference | Simone's choice; M3 |
 | 2026-12-12 | Reference soft stimulus: 0.25 mV per event, λ from the curve in `benchmarks/calib/transfer.csv` | C1, rule fixed in advance |
 | 2026-12-13 | Everything on GitHub is written in English; the conversation stays in Italian | Simone's choice |
+| 2026-12-14 | The clinical state (hours of fasting, days of sugar diet) is its own layer, outside the haemolymph: in the live app it sets G, DILP and AKH unless the haemolymph is clamped. Fasting law = log-linear through the former presets (0 h: 1, 1, 1; 6 h: 0.8, 0.5, 1.5; 24 h: 0.6, 0.25, 4), an assumption | Simone's request, to keep "who the fly is" apart from the hormones and the stimulus |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).
