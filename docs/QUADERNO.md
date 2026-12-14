@@ -332,6 +332,23 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Limit.** For bitter under hunger the whole brain has no table with sugar gain and GABA brake together: there the live curve has no reference.
 - **App.** `app/clamp_live/`, [Clamp on the virtual fly (live)](https://claude.ai/artifact/HaShgERsUpkvgWN7nJrdvp).
 
+### M2c · 2026-12-14 · Bitter under hunger on the whole brain: sugar gain and GABA brake together
+- **Question.** In the live app the bitter curves under fasting combine the sugar GRN gain g and the GABA brake gb, but the whole brain had only gb alone (M1c). Limit "bitter under hunger without a whole-brain reference" (M1 document).
+- **Setup.** `configs/m2c_amaro_fame.yaml` (`experiments/make_m2c_config.py`): g = 0, 0.45, 0.9 (fed, about 6 h, 24 h in the app) × gb = 0, 1, 2, 4 × bitter GRNs 0-150 Hz, sugar GRNs at 65 Hz, soft stimulus, 30 trials, 72 jobs on Actions (run 49371132790). Report `experiments/report_m2c.py`, table `benchmarks/m2c_summary.csv`.
+- **Result.** B50 (bitter GRN rate that halves MN9, relative to the same state without bitter):
+
+| g \ gb | 0 | 1 | 2 | 4 |
+| --- | --- | --- | --- | --- |
+| 0 | 36.6 Hz (1.00×) | 1.19× | 1.28× | 1.56× |
+| 0.45 | 1.64× | 2.06× | 2.31× | 2.83× |
+| 0.9 | 1.98× | 2.42× | 2.74× | 3.36× |
+
+  - The two routes add up: at 24 h (g 0.9, gb 4) the bitter threshold rises 3.36×, against 1.56× for the brake alone and 1.98× for the sugar gain alone. Inagaki 2014 measure 4.8× after 24 h: the model gets 70% of the way with the calibrated gains.
+  - The sugar gain raises the bitter threshold on its own because MN9 starts higher and more bitter is needed to halve it: in the model, a hungry fly tolerates bitter partly because sugar weighs more.
+  - **Sub-circuit against whole brain** (640 neurons, 8 trials, `experiments/sub_vs_brain/run.js soft 8 conds_m2c`): r = 0.998, mean error 0.85 Hz, maximum 3.4 Hz; B50 shift at 24 h 3.64× against 3.36×.
+- **App.** The white dots of the bitter chart now come from this table (bilinear in g and gb), so the bitter curves under hunger have a reference.
+- **Open.** The calibration of gb (M1c) was done with g = 0. With both routes on, the brake needed to reach 4.8× is larger than 4: one more point (g 0.9, gb 6 and 10) would say whether 4.8× is reachable or whether the brake saturates.
+
 ### T1 · 2026-12-14 · Revised trehalose law: AKH raises trehalose
 - **Question (Simone).** The old law T = G · √(1/AKH) lowered trehalose when AKH rose, while AKH is the hormone that mobilises reserves. Review it on the literature, test it and update code, app and documents.
 - **Literature (all qualitative: no adult time course in numbers was found).**
@@ -368,6 +385,19 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Fast synaptic effect on MN9 (whole brain, sugar GRNs at 65 Hz, 20 trials, `experiments/vum/drive_da.py`).** MN9 37.3 ± 3.5 Hz without drive; CB4202 at 1 and 23 Hz: 38.6 and 39.3; CB0573 at 29 (sugar alone) and 45 Hz: 39.1 and 39.8. All within the noise: neither neuron moves the PER through its synapses. If the hunger dopamine acts, it acts through the receptors (DopEcR on the GRNs, D2R downstream), which the connectome does not contain.
 - **Receptors.** FlyWire has no receptor data. From the literature: DopEcR in the sugar GRNs is needed for the starvation effect (Inagaki 2012). The receptors of CB4202's targets are unknown.
 - **Consequence for the model.** The dopamine gain stays a hormonal-style gain on the sugar GRNs driven by the computed signal h. CB0573 stays in the network only with its synapses; the test switch that makes the gain follow CB0573 contradicts the anatomy (CB0573 fires with sugar, TH-VUM does not). The next step is to put CB4202 in the live network as the hunger neuron (driven at 1-25 Hz by h) in place of CB0573 as the modulatory dopamine neuron.
+
+### L3 · 2026-12-14 · The sugar → CB0573 → gain loop against the data
+- **Question.** Limit of the M1 document: with the test switch the dopamine gain follows the measured CB0573 rate, which sugar itself drives (M3). Does the loop survive the data?
+- **Live app (640 neurons, 4 trials per point, H-energy off).**
+
+| State | Switch off (proxy h) | Switch on (CB0573 rate) | CB0573 with sugar |
+| --- | --- | --- | --- |
+| Fed | 64 Hz, 0.99× | 55 Hz, 1.16× | 42 Hz → gain 0.36 (full) |
+| 6 h fasting | 44 Hz, 1.42× | 43 Hz, 1.46× | 46 Hz → full |
+| 24 h fasting | 31 Hz, 2.01× | 31 Hz, 2.01× | 56 Hz → full |
+
+- **Result.** With the loop the dopamine gain is full in every state, because sugar alone drives CB0573 above 30 Hz. Hunger no longer grades the dopamine route, and the fed fly becomes 1.16× more sensitive than itself: the calibration point of the fed fly (Arntsen 2026, 638 mM) would be lost, and fed flies in the literature do not become more sensitive while tasting sugar.
+- **Conclusion.** The loop is rejected by the data, in agreement with the anatomy (V1: CB0573 is driven by the sugar GRNs, TH-VUM is not). The proxy h stays the default; the switch stays only as a demonstration.
 
 ## 4. What is proven and what is not
 
@@ -417,6 +447,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-14 | Insulin has two sources in the live app. Endogenous (clinical state, or "DILP secreted by the IPCs"): the IPCs fire at 5 Hz × 5G²/(G²+4) (assumed glucose sensitivity) and their rate is the haemolymph DILP, so insulin acts through IPC synapses and the haemolymph. Exogenous (clamp): the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph | Simone's request: in a clamp the insulin comes from outside |
 | 2026-12-14 | The dopamine gain keeps the computed hunger h as a proxy (default). A test switch in the live app makes it follow the measured CB0573 rate (2 Hz → 0, 30 Hz → full) instead; with it the fed fly already has dopamine gain 0.36 from the sugar stimulus alone (S50 64 → 55 Hz, 1.16×), which shows the unverified sugar → dopamine loop | Simone's choice (decision card) |
 | 2026-12-14 | Trehalose law revised (T1): T = 0.7 · G · √DILP + 0.3 · AKH · e^(−hours/12). AKH raises trehalose by mobilising glycogen, which runs out with fasting; insulin helps the fat body take up glucose. Replaces T = G · √(1/AKH), which went the wrong way for AKH | Simone's request; literature in T1 |
+| 2026-12-14 | CB0573 is not the hunger dopamine neuron (V1, L3): it is driven by sugar and the loop it creates saturates the dopamine gain in every state. The dopamine gain keeps following the proxy h; CB4202 (midline, MX0) is the candidate TH-VUM to be tested in the network | FlyWire anatomy and app experiments |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).
@@ -427,5 +458,5 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 1. Calibrate gmax and K of the neuromodulation on PER curves of fed and starved flies from the literature (B1).
 1b. Biochemical clamp: M1 module that brings G, T and insulin to h or directly to the gains.
 2. GPU: not needed for now (E7). Optimise it only if the milestone-1 sweeps become too large for Actions.
-2b. M3, follow-ups: whole-brain table with sugar gain and GABA brake together; map MN9 (Hz) → PER probability; check whether CB0573 is the hunger neuron (TH-VUM); a body with time (equations for G, T, DILP, AKH, hours since the meal).
+2b. M3, follow-ups: ~~whole-brain table with sugar gain and GABA brake together~~ done (M2c); map MN9 (Hz) → PER probability; ~~check whether CB0573 is the hunger neuron (TH-VUM)~~ it is not (V1, L3): test CB4202; a body with time (equations for G, T, DILP, AKH, hours since the meal).
 3. Choose between percentile mapping and a physiological model to translate human data (open question in the plan document).
