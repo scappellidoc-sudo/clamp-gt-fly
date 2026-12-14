@@ -344,11 +344,31 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 0.9 | 1.98× | 2.42× | 2.74× | 3.36× |
 
   - The two routes add up: at 24 h (g 0.9, gb 4) the bitter threshold rises 3.36× in GRN Hz, against 1.56× for the brake alone and 1.98× for the sugar gain alone.
-  - **The model overshoots.** Inagaki 2014 measure 4.8× in lobeline concentration (mixed into 800 mM sucrose, about 68 Hz of sugar GRNs with our bridge, close to the 65 Hz used here), that is 1.61× in GRN Hz with the frequency ∝ concentration^0.3 bridge. gb = 4 was calibrated on that target with g = 0 (M1c). With the sugar gain on as well, the sugar gain alone (1.98×) already exceeds the target.
+  - **The model overshoots.** Inagaki 2014 measure 4.8× in lobeline concentration (fed against 2 days of starvation; lobeline mixed into sucrose), that is 1.61× in GRN Hz with the frequency ∝ concentration^0.3 bridge. gb = 4 was calibrated on that target with g = 0 (M1c). With the sugar gain on as well, the sugar gain alone (1.98×) already exceeds the target.
   - **Why it matters.** Inagaki 2014 call the two controls "independent": manipulating the dopamine route changes sugar sensitivity but not bitter sensitivity. In the model it does not hold, because MN9 sums sugar and bitter drive: a stronger sugar input needs more bitter to be silenced. The same holds with a behavioural readout (bitter at which MN9 falls below the 20 Hz PER threshold): 4.1× at 24 h.
   - **Sub-circuit against whole brain** (640 neurons, 8 trials, `experiments/sub_vs_brain/run.js soft 8 conds_m2c`): r = 0.998, mean error 0.85 Hz, maximum 3.4 Hz; B50 shift at 24 h 3.64× against 3.36×.
 - **App.** The white dots of the bitter chart now come from this table (bilinear in g and gb), so the bitter curves under hunger have a reference.
-- **Open.** Either the fly gates the sugar gain out of the bitter test (for instance bitter acting on the sugar pathway before the gain, or PER saturating at 800 mM), or the dopamine gain on the GRN output is the wrong place. Next steps: look in the connectome for where bitter suppresses the sugar pathway relative to the dopamine target (presynaptic GABA on the sugar GRNs, C1), and test a gain on the sugar GRN input (threshold) instead of the output. Until then the bitter curves under hunger in the app are faithful to the whole brain but overshoot the data.
+- **Followed up in M2d**, which redoes the comparison with Inagaki's protocol. Original note: either the fly gates the sugar gain out of the bitter test (for instance bitter acting on the sugar pathway before the gain, or PER saturating at 800 mM), or the dopamine gain on the GRN output is the wrong place. Next steps: look in the connectome for where bitter suppresses the sugar pathway relative to the dopamine target (presynaptic GABA on the sugar GRNs, C1), and test a gain on the sugar GRN input (threshold) instead of the output. Until then the bitter curves under hunger in the app are faithful to the whole brain but overshoot the data.
+
+### M2d · 2026-12-14 · Bitter under hunger with Inagaki's protocol: sugar matched to each state
+- **Question (Simone).** M2c showed the model losing the independence of the sugar and bitter controls. Is it the model or the comparison?
+- **Inagaki 2014, read again.** The bitter test (lobeline mixed into sucrose; B50 = bitter that stops PER in half of the flies that responded) lowers the sucrose for starved flies so that PER to sugar alone stays sub-saturating and comparable, 50-60% (800 mM fed; 200-300 mM after 1 day). The 4.6× (sugar) and 4.8× (bitter) are fed against 2 days of starvation, and bitter sensitivity does not drop before 24 h. In about two dozen manipulations each route changed only its own taste. M2c kept the sugar at 65 Hz in every state, so it measured something else.
+- **Setup.** As M2c, with the sugar GRNs at each state's own whole-brain S50: 63.0, 45.6 and 32.4 Hz for g = 0, 0.45 and 0.9 (`configs/m2d_amaro_pareggiato.yaml`, `experiments/make_m2d_config.py`, run 49376304854, `benchmarks/m2d_summary.csv`). MN9 without bitter is then 35-39 Hz in every state.
+- **Result (B50 shift in bitter GRN Hz).**
+
+| g \ gb | 0 | 1 | 2 | 4 |
+| --- | --- | --- | --- | --- |
+| 0 | 34.5 Hz (1.00×) | 1.21× | 1.39× | 1.68× |
+| 0.45 | 1.09× | 1.40× | 1.49× | 1.99× |
+| 0.9 | 1.22× | 1.62× | 1.78× | 2.25× |
+
+  - With the protocol of the paper the sugar gain alone moves the bitter threshold much less (1.22× at 24 h, against 1.98× at fixed sugar). Independence is mostly recovered; what is left (1.22× in Hz, about 1.9× in concentration) is a residual of the model to keep in mind.
+  - The two routes still interact: the brake works better when the sugar input is lower. At 24 h with gb = 4 the shift is 2.25×, above the 1.61× in Hz of the data.
+  - **Recalibration.** With both routes on, the brake that reproduces 1.61× at g 0.9 is gb ≈ 1 (1.62×). The live app now uses a maximum of 1 instead of 4 (gb = 1 at AKH 4). The earlier 4 came from M1c, calibrated with the sugar gain off and fixed sugar.
+  - Sub-circuit against whole brain: r = 0.998, mean error 0.76 Hz, maximum 2.9 Hz.
+- **Connectome: where bitter meets the sugar pathway** (`experiments/vum/bitter_gate.py`). Of the 3,047 inhibitory synapses on the left sugar GRNs, only 10% come from neurons that receive at least 5 bitter-GRN synapses (mostly CB0860, one of the 6 GABA neurons of the bitter brake). The main presynaptic inhibitors of the sugar GRNs (CB0248, DNg103, CB0008, CB0964) receive input from the sugar GRNs themselves or from elsewhere, not from bitter. In the model the sugar GRN rate does not fall with bitter (61-65 Hz at any bitter level): bitter and sugar meet downstream of the GRNs, so a gain on the sugar GRN output and a bitter brake add up rather than gate each other.
+- **App.** The bitter chart now follows the same protocol: the sugar is set at the state's own S50 (shown in the heading) and the white dots come from M2d. Checked in a headless browser: fed 63 Hz, 24 h 32 Hz, live curve on the whole-brain dots, no console errors.
+- **Open.** Inagaki find no bitter change before 24 h, while the fasting law gives AKH 1.5 at 6 h (gb 0.29, about 1.1×). The 1.61× target is for 2 days, mapped onto the app's 24 h.
 
 ### T1 · 2026-12-14 · Revised trehalose law: AKH raises trehalose
 - **Question (Simone).** The old law T = G · √(1/AKH) lowered trehalose when AKH rose, while AKH is the hormone that mobilises reserves. Review it on the literature, test it and update code, app and documents.
@@ -449,6 +469,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-14 | The dopamine gain keeps the computed hunger h as a proxy (default). A test switch in the live app makes it follow the measured CB0573 rate (2 Hz → 0, 30 Hz → full) instead; with it the fed fly already has dopamine gain 0.36 from the sugar stimulus alone (S50 64 → 55 Hz, 1.16×), which shows the unverified sugar → dopamine loop | Simone's choice (decision card) |
 | 2026-12-14 | Trehalose law revised (T1): T = 0.7 · G · √DILP + 0.3 · AKH · e^(−hours/12). AKH raises trehalose by mobilising glycogen, which runs out with fasting; insulin helps the fat body take up glucose. Replaces T = G · √(1/AKH), which went the wrong way for AKH | Simone's request; literature in T1 |
 | 2026-12-14 | CB0573 is not the hunger dopamine neuron (V1, L3): it is driven by sugar and the loop it creates saturates the dopamine gain in every state. The dopamine gain keeps following the proxy h; CB4202 (midline, MX0) is the candidate TH-VUM to be tested in the network | FlyWire anatomy and app experiments |
+| 2026-12-14 | Bitter test as in Inagaki 2014 (sugar at each state's S50) in the live app, and GABA brake at full AKH recalibrated from 4 to 1 with the sugar gain on (M2d) | Simone's choice (decision card: independence of sugar and bitter) |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).
