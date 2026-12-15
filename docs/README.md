@@ -173,8 +173,7 @@ with cognitive decline. The clamp sidesteps all of this by fixing the bath by ha
 | `ids/` | the FlyWire neuron id lists the model selects on |
 | `docs/` | this documentation and the lab notebook |
 
-`app/clamp_live/`, `docs/QUADERNO.md` and `coupling.yaml` are owned by the model thread, on branch
-`claude/project-thread-mxo33n`.
+`main` holds the current state of the project; work branches off it.
 
 ## The pages to come
 
