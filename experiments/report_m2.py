@@ -1,5 +1,5 @@
-"""Rapporto di M2 (docs/esperimento_5.md): tabella di riferimento g_s -> curva del PER, poi le condizioni di clamp
-lette per interpolazione su g_s, per le due ipotesi (H-insulina, H-glucosio) e le varianti."""
+"""Report of M2 (docs/esperimento_5.md): lookup table g_s -> PER curve, then the clamp conditions
+read by interpolation on g_s, for the two hypotheses (H-insulin, H-glucose) and the variants."""
 from __future__ import annotations
 
 import math
@@ -23,19 +23,19 @@ def dilp(G, K):
 
 
 def conditions():
-    C = [("Basale", 1, 1, 1)]
-    C += [(f"Euglicemico, DILP {d:g}", 1, d, 1) for d in (2, 4)]
+    C = [("Baseline", 1, 1, 1)]
+    C += [(f"Euglycaemic, DILP {d:g}", 1, d, 1) for d in (2, 4)]
     for K in (2, 4):
-        C += [(f"Iperglicemico K = {K}, G {G:g}", G, dilp(G, K), 1 / G) for G in (1, 1.5, 2, 3, 4, 6) if not (K == 2 and G == 1)]
-    C += [("Trealosio clampato (T 2 o 0,5), G 1", 1, 1, 1)]
+        C += [(f"Hyperglycaemic K = {K}, G {G:g}", G, dilp(G, K), 1 / G) for G in (1, 1.5, 2, 3, 4, 6) if not (K == 2 and G == 1)]
+    C += [("Trehalose clamped (T 2 or 0.5), G 1", 1, 1, 1)]
     return C
 
 
 def report(cfg, inp: Path, out: Path):
     report_m1.report(cfg, inp, out)
-    base = (out / "report.md").read_text().replace("# M1 v0 e v1: calibrazione delle vie di Inagaki",
-                                                   "# M2: clamp sulla mosca virtuale").replace(
-        "## v0 · guadagno dei GRN zucchero (via dopamina)", "## Tabella di riferimento: manopola zucchero g_s")
+    base = (out / "report.md").read_text().replace("# M1 v0 and v1: calibration of the Inagaki pathways",
+                                                   "# M2: clamps on the virtual fly").replace(
+        "## v0 · sweet GRN gain (dopamine pathway)", "## Lookup table: sugar knob g_s")
     s = pd.read_csv(out / "summary.csv")
     s = s[s.part == "v0"]
     c = s[s.g == 0].sort_values("sgrn")
@@ -52,10 +52,10 @@ def report(cfg, inp: Path, out: Path):
         s50 = float(np.interp(g, ok.g, ok.s50)) if ok.g.min() <= g <= ok.g.max() else np.nan
         return s50, mn
 
-    L = ["", "## Condizioni di clamp (lette sulla tabella)", "",
-         "g_s = −ln(x)/ln 4, fra −0,9 e 1; x = DILP (H-insulina) o G (H-glucosio). Variante \"resistenza\": g_s dimezzato per x > 1. "
-         "AKH = 1/G (A1) ≤ 1 in tutti i clamp, quindi g_b = 0. S50 in Hz di GRN (vuoto = oltre 150 Hz); MN9 a 65 Hz di GRN.", "",
-         "| Condizione | G | DILP | g_s H-ins | S50 / MN9₆₅ H-ins | g_s H-glu | S50 / MN9₆₅ H-glu | g_s H-ins resist. | S50 / MN9₆₅ |",
+    L = ["", "## Clamp conditions (read from the table)", "",
+         "g_s = −ln(x)/ln 4, between −0.9 and 1; x = DILP (H-insulin) or G (H-glucose). \"Resistance\" variant: g_s halved for x > 1. "
+         "AKH = 1/G (A1) ≤ 1 in all clamps, hence g_b = 0. S50 in GRN Hz (empty = above 150 Hz); MN9 at 65 Hz of GRN.", "",
+         "| Condition | G | DILP | g_s H-ins | S50 / MN9₆₅ H-ins | g_s H-glu | S50 / MN9₆₅ H-glu | g_s H-ins resist. | S50 / MN9₆₅ |",
          "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     f = lambda v: "" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.1f}"
     for name, G, D, A in conditions():

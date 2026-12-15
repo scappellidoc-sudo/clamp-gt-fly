@@ -1,66 +1,66 @@
-# Traguardo 0: B0 blindato
+# Milestone 0: B0 hardened
 
-Sweep del 8 dicembre 2026 su GitHub Actions ([run 48122317598](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48122317598), config `configs/t0_hardening.yaml`): 7 varianti x 6 intensità x 30 trial, più 6 x 30 trial col codice Brian2 originale di Shiu. 1.440 trial in tutto, FAFB v783.
+Sweep of 8 December 2026 on GitHub Actions ([run 48122317598](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48122317598), config `configs/t0_hardening.yaml`): 7 variants x 6 intensities x 30 trials, plus 6 x 30 trials with Shiu's original Brian2 code. 1,440 trials in total, FAFB v783.
 
-## Cosa dice
+## What it says
 
-1. **Il motore è equivalente a Brian2.** Su MN9 nessuna differenza significativa a nessuna intensità (12 confronti, il più basso p = 0,05 su MN9 destro a 100 Hz: 60,6 contro 63,3 Hz, atteso per caso su 12 test). Sull'intero cervello la correlazione dei rate è 0,9995-0,9998 fra 50 e 200 Hz, con gli stessi neuroni attivi (395 contro 395 a 100 Hz).
-2. **30 trial bastano.** Con n = 30 per gruppo si vede una differenza di circa 4 Hz su MN9 (alfa 0,05, potenza 80%). Per vedere 5 Hz ne servono 18-23.
-3. **Il pre-stimolo di 200 ms non introduce artefatti.** Con stato spento la curva coincide con la base a tutte le intensità (p da 0,26 a 0,87).
-4. **Il peso sinaptico è il parametro critico.** Con w_syn −20% MN9 a 100 Hz scende da 49 a 16 Hz, e a 50 Hz si spegne. Con +20% a 50 Hz sale da 10 a 34 Hz. Il peso sposta la soglia dell'arco. Quindi conviene leggere solo effetti relativi (stato contro controllo, a parità di peso) e non valori assoluti, e ricordare che un effetto di stato grande quanto un cambio di guadagno del 20% è indistinguibile da un errore di calibrazione.
-5. **La zona utile è 50-100 Hz di ingresso.** Sotto i 25 Hz MN9 è muto, a 200 Hz è vicino al tetto. È lì che vanno cercati gli effetti di stato.
-6. **La lista di Shiu e i due lati non sono equivalenti.**
-    - I 20 GRN della lista di Shiu sono tutti a sinistra e, nelle annotazioni FlyWire attuali, solo 11 sono `sugar` o `sugar/low_salt` (4 `putative_attractive`, 5 `high_salt/heavy_metal`).
-    - I 33 GRN zucchero annotati a sinistra danno più risposta della lista di Shiu a 50 Hz (22 / 36 Hz contro 10 / 13 Hz).
-    - **I 24 GRN zucchero annotati a destra quasi non attivano MN9**, nemmeno a 200 Hz (4,6 / 2,4 Hz). Nel grafo hanno in media 125 sinapsi in uscita per neurone contro 265 a sinistra: probabile ricostruzione meno completa del lato destro, da verificare.
-    - Stimolando i due lati insieme la curva non è monotona (a 100 Hz MN9 è più basso che col solo lato sinistro), quindi il lato destro recluta inibizione.
+1. **The engine is equivalent to Brian2.** On MN9 there is no significant difference at any intensity (12 comparisons, the lowest p = 0.05 on right MN9 at 100 Hz: 60.6 versus 63.3 Hz, expected by chance over 12 tests). Over the whole brain the rate correlation is 0.9995-0.9998 between 50 and 200 Hz, with the same active neurons (395 versus 395 at 100 Hz).
+2. **30 trials are enough.** With n = 30 per group a difference of about 4 Hz on MN9 is detectable (alpha 0.05, power 80%). Detecting 5 Hz takes 18-23.
+3. **The 200 ms pre-stimulus introduces no artefact.** With the state off the curve matches the base at every intensity (p from 0.26 to 0.87).
+4. **The synaptic weight is the critical parameter.** With w_syn −20%, MN9 at 100 Hz drops from 49 to 16 Hz, and at 50 Hz it goes silent. With +20%, at 50 Hz it rises from 10 to 34 Hz. The weight shifts the threshold of the reflex arc. So only relative effects (state versus control, at equal weight) should be read, not absolute values, and a state effect as large as a 20% gain change cannot be told apart from a calibration error.
+5. **The useful range is 50-100 Hz of input.** Below 25 Hz MN9 is silent, at 200 Hz it is close to the ceiling. That is where state effects should be looked for.
+6. **Shiu's list and the two sides are not equivalent.**
+    - The 20 GRNs in Shiu's list are all on the left and, in the current FlyWire annotations, only 11 are `sugar` or `sugar/low_salt` (4 `putative_attractive`, 5 `high_salt/heavy_metal`).
+    - The 33 annotated sweet GRNs on the left give a larger response than Shiu's list at 50 Hz (22 / 36 Hz versus 10 / 13 Hz).
+    - **The 24 annotated sweet GRNs on the right barely activate MN9**, not even at 200 Hz (4.6 / 2.4 Hz). In the graph they have on average 125 output synapses per neuron against 265 on the left: probably a less complete reconstruction of the right side, to be checked.
+    - Stimulating both sides together gives a non-monotonic curve (at 100 Hz MN9 is lower than with the left side alone), so the right side recruits inhibition.
 
-## Verifica del lato destro su FAFB
+## Check of the right side in FAFB
 
-Sinapsi in uscita per neurone (mediana), sinistra / destra, dalle annotazioni FlyWire e dal grafo v783:
+Output synapses per neuron (median), left / right, from the FlyWire annotations and the v783 graph:
 
-| Classe | Neuroni sx / dx | Sinapsi in uscita sx / dx |
+| Class | Neurons L / R | Output synapses L / R |
 | --- | --- | --- |
-| GRN zucchero | 20 / 12 | 250 / 169 |
-| GRN zucchero / sale basso | 13 / 12 | 170 / 60 |
-| GRN amaro | 21 / 21 | 158 / 86 |
-| GRN acqua | 15 / 15 | 204 / 48 |
+| Sweet GRNs | 20 / 12 | 250 / 169 |
+| Sweet / low-salt GRNs | 13 / 12 | 170 / 60 |
+| Bitter GRNs | 21 / 21 | 158 / 86 |
+| Water GRNs | 15 / 15 | 204 / 48 |
 | taste peg | 37 / 36 | 149 / 74 |
-| olfattivi (tutti) | 1.118 / 1.134 | 122 / 121 |
-| meccanosensoriali (tutti) | 1.367 / 1.300 | 51 / 54 |
-| igrosensoriali (tutti) | 39 / 35 | 333 / 299 |
+| olfactory (all) | 1,118 / 1,134 | 122 / 121 |
+| mechanosensory (all) | 1,367 / 1,300 | 51 / 54 |
+| hygrosensory (all) | 39 / 35 | 333 / 299 |
 
-Il deficit riguarda tutte le classi gustative del nervo labiale a destra, e nessun'altra modalità sensoriale. Le vie a tre sinapsi verso MN9 esistono da entrambi i lati con peso confrontabile; il lato destro non porta i primi interneuroni a soglia. Interpretazione più probabile: ricostruzione incompleta degli assoni gustativi destri in FAFB, non asimmetria biologica.
+The deficit affects all gustatory classes of the right labial nerve, and no other sensory modality. Three-synapse paths to MN9 exist on both sides with comparable weight; the right side does not bring the first interneurons to threshold. Most likely interpretation: incomplete reconstruction of the right gustatory axons in FAFB, not a biological asymmetry.
 
-## Verifica su BANC v888
+## Check on BANC v888
 
-Metadati ed edgelist dal deposito Dataverse (doi:10.7910/DVN/7WTH1N), analizzati in GitHub Actions con `experiments/banc_side_check.py`. Mediane per neurone, sinistra / destra:
+Metadata and edgelist from the Dataverse deposit (doi:10.7910/DVN/7WTH1N), analysed in GitHub Actions with `experiments/banc_side_check.py`. Medians per neuron, left / right:
 
-| Neuroni del labello (BANC) | n sx / dx | proofread sx / dx | cavo (µm) sx / dx | sinapsi in uscita sx / dx |
+| Labellar neurons (BANC) | n L / R | proofread L / R | cable (µm) L / R | output synapses L / R |
 | --- | --- | --- | --- | --- |
-| GRN delle setole gustative | 111 / 121 | 86% / 99% | 155 / 293 | 24 / 129 |
-| GRN dei taste peg | 31 / 30 | 100% / 97% | 160 / 220 | 37 / 74 |
-| neuroni tattili dei taste peg | 40 / 37 | 90% / 100% | 197 / 334 | 35 / 131 |
+| Taste bristle GRNs | 111 / 121 | 86% / 99% | 155 / 293 | 24 / 129 |
+| Taste peg GRNs | 31 / 30 | 100% / 97% | 160 / 220 | 37 / 74 |
+| Taste peg mechanosensory neurons | 40 / 37 | 90% / 100% | 197 / 334 | 35 / 131 |
 
-Nel tipo LB3b, simile allo zucchero in FAFB, i neuroni in BANC sono 20 / 40 con 17 / 123 sinapsi in uscita. I GRN delle zampe sono invece simmetrici (zampa anteriore 105 / 88, mediana 128 / 128, posteriore 83 / 89), e così le altre modalità.
+In type LB3b, sugar-like in FAFB, the BANC neurons are 20 / 40 with 17 / 123 output synapses. Leg GRNs are instead symmetric (front leg 105 / 88, middle 128 / 128, hind 83 / 89), and so are the other modalities.
 
-**Conclusione.** In entrambi i cervelli i neuroni del labello di un solo lato sono ricostruiti in modo incompleto. In BANC la parte troncata è a sinistra, con cavo dimezzato e sia i gustativi sia i tattili colpiti; in FAFB è a destra. Un deficit che cambia lato da un animale all'altro e colpisce solo il nervo labiale è un limite della ricostruzione di quella regione, non biologia. Il lato buono è il sinistro in FAFB e il destro in BANC.
+**Conclusion.** In both brains the labellar neurons of one side only are incompletely reconstructed. In BANC the truncated side is the left, with halved cable and both gustatory and tactile neurons affected; in FAFB it is the right. A deficit that switches side from one animal to the other and affects only the labial nerve is a limit of the reconstruction of that region, not biology. The good side is the left in FAFB and the right in BANC.
 
-## Conseguenze per i prossimi passi
+## Consequences for the next steps
 
-- Il riferimento resta la lista di Shiu, per confrontarsi col paper. Per gli esperimenti di stato conviene usare i GRN annotati del lato sinistro, che sono quelli più completi, e dichiararlo.
-- Le curve di stato vanno fatte a 50 e 100 Hz, con 30 trial, riportando la differenza dal controllo e non il valore assoluto.
-- Gli esperimenti di stato su FAFB usano i GRN del lato sinistro; su BANC quelli del lato destro. Va dichiarato nei metodi come limite dei dati.
+- The reference stays Shiu's list, to compare with the paper. For the state experiments it is better to use the annotated GRNs of the left side, the more complete ones, and to say so.
+- State curves should be run at 50 and 100 Hz, with 30 trials, reporting the difference from control and not the absolute value.
+- State experiments on FAFB use the left-side GRNs; on BANC the right-side ones. This must be stated in the methods as a limit of the data.
 
-## Tabelle complete
+## Full tables
 
-Generate da `experiments/report_t0.py`. Ogni cella delle curve: MN9 sinistra / MN9 destra, Hz, media ± deviazione standard. Dati per trial e per neurone negli artifact del run; riassunto in `t0_summary.csv`.
+Generated by `experiments/report_t0.py`. Each curve cell: left MN9 / right MN9, Hz, mean ± standard deviation. Per-trial and per-neuron data in the run artifacts; summary in `t0_summary.csv`.
 
-30 trial per condizione, trial di 1000 ms. Rate di MN9 in Hz, media ± deviazione standard.
+30 trials per condition, trials of 1000 ms. MN9 rate in Hz, mean ± standard deviation.
 
-### Curve per variante
+### Curves per variant
 
-| Variante | 0 Hz | 10 Hz | 25 Hz | 50 Hz | 100 Hz | 200 Hz |
+| Variant | 0 Hz | 10 Hz | 25 Hz | 50 Hz | 100 Hz | 200 Hz |
 | --- | --- | --- | --- | --- | --- | --- |
 | base | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.1 ± 0.4 / 0.1 ± 0.3 | 10.4 ± 4.9 / 12.7 ± 6.0 | 48.8 ± 5.3 / 60.6 ± 4.6 | 63.1 ± 5.4 / 88.8 ± 4.2 |
 | w080 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.2 / 0.0 ± 0.0 | 16.1 ± 4.6 / 20.8 ± 5.5 | 53.4 ± 4.0 / 77.6 ± 4.3 |
@@ -71,11 +71,11 @@ Generate da `experiments/report_t0.py`. Ogni cella delle curve: MN9 sinistra / M
 | annot_both | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.5 ± 1.2 / 1.0 ± 1.6 | 24.8 ± 5.4 / 34.7 ± 7.4 | 26.5 ± 9.9 / 42.0 ± 11.3 | 48.8 ± 4.4 / 78.3 ± 6.1 |
 | brian2 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.0 / 0.0 ± 0.0 | 0.0 ± 0.0 / 0.0 ± 0.0 | 11.2 ± 4.3 / 13.4 ± 4.8 | 48.5 ± 5.9 / 63.3 ± 5.6 | 62.2 ± 4.9 / 89.3 ± 3.8 |
 
-Ogni cella: MN9 sinistra / MN9 destra.
+Each cell: left MN9 / right MN9.
 
-### Accordo con Brian2 (codice originale di Shiu)
+### Agreement with Brian2 (Shiu's original code)
 
-| Ingresso | MN9_L flystate | MN9_L Brian2 | p (Welch) | MN9_R flystate | MN9_R Brian2 | p (Welch) | r sui neuroni attivi | neuroni attivi flystate / Brian2 |
+| Input | MN9_L flystate | MN9_L Brian2 | p (Welch) | MN9_R flystate | MN9_R Brian2 | p (Welch) | r over active neurons | active neurons flystate / Brian2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 ± 0.0 | 0.0 ± 0.0 |  | 0.0 ± 0.0 | 0.0 ± 0.0 |  |  | 0 / 0 |
 | 10 Hz | 0.0 ± 0.0 | 0.0 ± 0.0 |  | 0.0 ± 0.0 | 0.0 ± 0.0 |  | 0.9907 | 40 / 39 |
@@ -84,24 +84,24 @@ Ogni cella: MN9 sinistra / MN9 destra.
 | 100 Hz | 48.8 ± 5.3 | 48.5 ± 5.9 | 0.84 | 60.6 ± 4.6 | 63.3 ± 5.6 | 0.05 | 0.9996 | 395 / 395 |
 | 200 Hz | 63.1 ± 5.4 | 62.2 ± 4.9 | 0.49 | 88.8 ± 4.2 | 89.3 ± 3.8 | 0.63 | 0.9998 | 446 / 447 |
 
-p alto = nessuna differenza rilevabile fra i due simulatori con questi trial.
+high p = no detectable difference between the two simulators with these trials.
 
-### Potenza statistica (variante base)
+### Statistical power (base variant)
 
-Differenza minima rilevabile fra due condizioni con n trial per gruppo, alfa 0,05 bilaterale, potenza 80%: 2,8 × sd × √(2/n).
+Minimum detectable difference between two conditions with n trials per group, two-sided alpha 0.05, power 80%: 2.8 × sd × √(2/n).
 
-| Ingresso | sd MN9_L | sd MN9_R | minima rilevabile con n = 30 (Hz) | n per vedere 5 Hz |
+| Input | sd MN9_L | sd MN9_R | minimum detectable with n = 30 (Hz) | n to detect 5 Hz |
 | --- | --- | --- | --- | --- |
 | 25 Hz | 0.4 | 0.3 | 0.3 | 1 |
 | 50 Hz | 4.9 | 6.0 | 4.3 | 23 |
 | 100 Hz | 5.3 | 4.6 | 3.8 | 18 |
 | 200 Hz | 5.4 | 4.2 | 3.9 | 19 |
 
-### Sensibilità: peso sinaptico −20%
+### Sensitivity: synaptic weight −20%
 
-w_syn = 0,22 mV invece di 0,275.
+w_syn = 0.22 mV instead of 0.275.
 
-| Ingresso | MN9_L base | MN9_L w080 | p | MN9_R base | MN9_R w080 | p |
+| Input | MN9_L base | MN9_L w080 | p | MN9_R base | MN9_R w080 | p |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
 | 10 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
@@ -110,11 +110,11 @@ w_syn = 0,22 mV invece di 0,275.
 | 100 Hz | 48.8 | 16.1 | 0.000 | 60.6 | 20.8 | 0.000 |
 | 200 Hz | 63.1 | 53.4 | 0.000 | 88.8 | 77.6 | 0.000 |
 
-### Sensibilità: peso sinaptico +20%
+### Sensitivity: synaptic weight +20%
 
-w_syn = 0,33 mV invece di 0,275.
+w_syn = 0.33 mV instead of 0.275.
 
-| Ingresso | MN9_L base | MN9_L w120 | p | MN9_R base | MN9_R w120 | p |
+| Input | MN9_L base | MN9_L w120 | p | MN9_R base | MN9_R w120 | p |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
 | 10 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
@@ -123,11 +123,11 @@ w_syn = 0,33 mV invece di 0,275.
 | 100 Hz | 48.8 | 53.6 | 0.000 | 60.6 | 71.4 | 0.000 |
 | 200 Hz | 63.1 | 66.8 | 0.017 | 88.8 | 96.9 | 0.000 |
 
-### Pre-stimolo di 200 ms con stato spento
+### 200 ms pre-stimulus with state off
 
-Deve coincidere con la base: altrimenti il disegno v0.3 introduce un artefatto. Lettura 200-1000 ms, rate riportato sugli 800 ms.
+Must match the base: otherwise the v0.3 design introduces an artefact. Readout 200-1000 ms, rate reported over the 800 ms.
 
-| Ingresso | MN9_L base | MN9_L tpre200 | p | MN9_R base | MN9_R tpre200 | p |
+| Input | MN9_L base | MN9_L tpre200 | p | MN9_R base | MN9_R tpre200 | p |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
 | 10 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
@@ -136,11 +136,11 @@ Deve coincidere con la base: altrimenti il disegno v0.3 introduce un artefatto. 
 | 100 Hz | 48.8 | 47.4 | 0.311 | 60.6 | 61.8 | 0.356 |
 | 200 Hz | 63.1 | 61.6 | 0.263 | 88.8 | 89.1 | 0.780 |
 
-### GRN zucchero annotati, lato sinistro
+### Annotated sweet GRNs, left side
 
-Stimolo dai GRN `sugar` e `sugar/low_salt` delle annotazioni FlyWire invece della lista di Shiu.
+Stimulus from the `sugar` and `sugar/low_salt` GRNs of the FlyWire annotations instead of Shiu's list.
 
-| Ingresso | MN9_L base | MN9_L annot_left | p | MN9_R base | MN9_R annot_left | p |
+| Input | MN9_L base | MN9_L annot_left | p | MN9_R base | MN9_R annot_left | p |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
 | 10 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
@@ -149,11 +149,11 @@ Stimolo dai GRN `sugar` e `sugar/low_salt` delle annotazioni FlyWire invece dell
 | 100 Hz | 48.8 | 49.2 | 0.749 | 60.6 | 74.7 | 0.000 |
 | 200 Hz | 63.1 | 58.5 | 0.002 | 88.8 | 94.1 | 0.000 |
 
-### GRN zucchero annotati, lato destro
+### Annotated sweet GRNs, right side
 
-Stimolo dai GRN `sugar` e `sugar/low_salt` delle annotazioni FlyWire invece della lista di Shiu.
+Stimulus from the `sugar` and `sugar/low_salt` GRNs of the FlyWire annotations instead of Shiu's list.
 
-| Ingresso | MN9_L base | MN9_L annot_right | p | MN9_R base | MN9_R annot_right | p |
+| Input | MN9_L base | MN9_L annot_right | p | MN9_R base | MN9_R annot_right | p |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
 | 10 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
@@ -162,11 +162,11 @@ Stimolo dai GRN `sugar` e `sugar/low_salt` delle annotazioni FlyWire invece dell
 | 100 Hz | 48.8 | 0.4 | 0.000 | 60.6 | 0.4 | 0.000 |
 | 200 Hz | 63.1 | 4.6 | 0.000 | 88.8 | 2.4 | 0.000 |
 
-### GRN zucchero annotati, entrambi i lati
+### Annotated sweet GRNs, both sides
 
-Stimolo dai GRN `sugar` e `sugar/low_salt` delle annotazioni FlyWire invece della lista di Shiu.
+Stimulus from the `sugar` and `sugar/low_salt` GRNs of the FlyWire annotations instead of Shiu's list.
 
-| Ingresso | MN9_L base | MN9_L annot_both | p | MN9_R base | MN9_R annot_both | p |
+| Input | MN9_L base | MN9_L annot_both | p | MN9_R base | MN9_R annot_both | p |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |
 | 10 Hz | 0.0 | 0.0 |  | 0.0 | 0.0 |  |

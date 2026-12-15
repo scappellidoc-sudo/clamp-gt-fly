@@ -1,12 +1,12 @@
-"""Esplorativa E10a: da dove ricevono sinapsi i produttori di peptide (FlyWire v783).
+"""Exploratory E10a: where do the peptide producers receive synapses from (FlyWire v783)?
 
-Per ogni gruppo di cellule neurosecretorie (annotazioni Schlegel et al. 2024) conta le sinapsi
-in ingresso, per classe del neurone presinaptico, e stima se un singolo tipo presinaptico puo'
-bastare ad accenderle nel modello LIF di Shiu.
+For each group of neurosecretory cells (Schlegel et al. 2024 annotations) it counts the input
+synapses by class of the presynaptic neuron, and estimates whether a single presynaptic type could
+be enough to switch them on in Shiu's LIF model.
 
-Regola del pollice dal modello: una sinapsi aggiunge w_syn = 0,275 mV di conduttanza che decade
-con tau = 5 ms, quindi un presinaptico che spara a f Hz con k sinapsi eccitatorie sposta il
-potenziale medio di k * 0,275 * 5 ms * f. Per 7 mV (soglia) a 100 Hz servono circa 51 sinapsi.
+Rule of thumb from the model: a synapse adds w_syn = 0.275 mV of conductance that decays
+with tau = 5 ms, so a presynaptic neuron firing at f Hz with k excitatory synapses shifts the
+mean potential by k * 0.275 * 5 ms * f. Reaching 7 mV (threshold) at 100 Hz takes about 51 synapses.
 
     python experiments/explore_inputs.py --ann ann.tsv --out benchmarks/explore/inputs.md
 """
@@ -48,9 +48,9 @@ def main():
     c = c.join(info[["klass", "label", "top_nt"]], on="pre")
     sens = set(a.root_id[a.super_class == "sensory"])
     to_sens_hop = c[c.pre.isin(sens)].groupby("post").n.sum()  # sensory synapses received by each neuron
-    lines = ["# E10a: ingressi sinaptici dei produttori di peptide (FlyWire v783)", "",
-             f"Soglia indicativa: circa {SYN_100HZ:.0f} sinapsi eccitatorie da presinaptici che sparano a 100 Hz portano un neurone a soglia.", "",
-             "| Gruppo | Neuroni | Sinapsi in ingresso per neurone | % eccitatorie | % da sensoriali (diretto) | % da neuroni che ricevono ≥ 50 sinapsi sensoriali | Tipo presinaptico più forte (sinapsi per neurone bersaglio) |",
+    lines = ["# E10a: synaptic inputs of the peptide producers (FlyWire v783)", "",
+             f"Indicative threshold: about {SYN_100HZ:.0f} excitatory synapses from presynaptic neurons firing at 100 Hz bring a neuron to threshold.", "",
+             "| Group | Neurons | Input synapses per neuron | % excitatory | % from sensory (direct) | % from neurons receiving ≥ 50 sensory synapses | Strongest presynaptic type (synapses per target neuron) |",
              "| --- | --- | --- | --- | --- | --- | --- |"]
     detail = []
     for name, ids in groups(a).items():
@@ -64,8 +64,8 @@ def main():
         best = f"{top.index[0]} ({top.iloc[0]:.0f})" if len(top) else "-"
         lines.append(f"| {name} | {n} | {tot / n:.0f} | {100 * exc / max(tot, 1):.0f} | {100 * sd / max(tot, 1):.1f} | {100 * sh / max(tot, 1):.0f} | {best} |")
         cls = d.groupby("klass").n.sum().sort_values(ascending=False) / max(tot, 1) * 100
-        detail.append(f"**{name}.** Per classe: " + ", ".join(f"{k} {v:.0f}%" for k, v in cls.head(5).items()) +
-                      ". Tipi eccitatori più forti (sinapsi per neurone): " + ", ".join(f"{k} {v:.0f}" for k, v in top.head(5).items()) + ".")
+        detail.append(f"**{name}.** By class: " + ", ".join(f"{k} {v:.0f}%" for k, v in cls.head(5).items()) +
+                      ". Strongest excitatory types (synapses per neuron): " + ", ".join(f"{k} {v:.0f}" for k, v in top.head(5).items()) + ".")
     lines += ["", *[x + "\n" for x in detail]]
     a_.out.parent.mkdir(parents=True, exist_ok=True)
     a_.out.write_text("\n".join(lines))

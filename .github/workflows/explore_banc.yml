@@ -1,4 +1,4 @@
-# E11: catena sensore del corpo -> ascendente -> produttori di peptide su BANC (Harvard Dataverse, non raggiungibile da qui).
+# E11: chain body sensor -> ascending neuron -> peptide producers on BANC (Harvard Dataverse, not reachable from here).
 name: explore-banc
 on:
   push:

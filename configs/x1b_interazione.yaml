@@ -1,7 +1,7 @@
-# X1b: la via rete (B) e la neuromodulazione (C) interagiscono?  Domanda di Simone dopo X1.
-# Disegno fattoriale 2 x 2 per ogni livello di fame: rete spenta/accesa x neuromodulazione spenta/accesa.
-# A h = 0 la neuromodulazione e' nulla (E = B), a h = 1 i sensori di sazieta' sono spenti (E = C):
-# l'interazione puo' comparire solo ai livelli intermedi.
+# X1b: do the network pathway (B) and neuromodulation (C) interact?  Simone's question after X1.
+# 2 x 2 factorial design at each hunger level: network off/on x neuromodulation off/on.
+# At h = 0 neuromodulation is zero (E = B), at h = 1 the satiety sensors are silent (E = C):
+# the interaction can only appear at intermediate levels.
 name: x1b_interazione
 report: report_x1
 t_run: 1200

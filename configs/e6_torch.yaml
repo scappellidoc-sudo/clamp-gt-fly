@@ -1,5 +1,5 @@
-# E6: il motore PyTorch riproduce quello NumPy (e Brian2) sul cervello intero?
-# Su GitHub Actions gira su CPU: serve a validare il codice, non a misurare la GPU.
+# E6: does the PyTorch engine reproduce the NumPy one (and Brian2) on the whole brain?
+# On GitHub Actions it runs on CPU: it validates the code, it does not measure the GPU.
 name: e6_torch
 t_run: 1000
 seeds: 30
@@ -13,12 +13,12 @@ defaults:
   t_pre: 0
   w_scale: 1.0
 variants:
-  base: {}                                       # motore NumPy, riferimento
-  torch32: {backend: torch, dtype: float32}      # come girera' su GPU
-  torch64: {backend: torch, dtype: float64}      # controllo della precisione
+  base: {}                                       # NumPy engine, reference
+  torch32: {backend: torch, dtype: float32}      # as it will run on GPU
+  torch64: {backend: torch, dtype: float64}      # precision check
 notes:
-  torch32: "Motore PyTorch in singola precisione, generatore casuale di torch: semi diversi dalla base, confronto statistico."
-  torch64: "Motore PyTorch in doppia precisione: se coincide con torch32 la singola precisione basta."
+  torch32: "PyTorch engine in single precision, torch random generator: seeds differ from the base, statistical comparison."
+  torch64: "PyTorch engine in double precision: if it matches torch32, single precision is enough."
 brian2:
   variant: base
   trials: 30

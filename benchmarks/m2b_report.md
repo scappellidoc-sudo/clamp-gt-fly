@@ -1,6 +1,6 @@
-# M2b: stato cronico dei GRN zucchero e H-energia
+# M2b: chronic state of the sweet GRNs and H-energy
 
-30 prove per punto; MN9 media dei due lati (Hz, media ± sd). Colonne: dv = soglia alzata dei GRN zucchero (mV); g = manopola veloce; w = scala globale dei pesi. Righe: frequenza obiettivo dei GRN a dv = 0.
+30 trials per point; MN9 mean of the two sides (Hz, mean ± sd). Columns: dv = raised threshold of the sweet GRNs (mV); g = fast knob; w = global weight scale. Rows: target GRN rate at dv = 0.
 
 | GRN (Hz) | dv 1, g -0.5 | dv 1, g +0 | dv 1, g +1 | dv 2, g -0.5 | dv 2, g +0 | dv 2, g +1 | dv 3, g -0.5 | dv 3, g +0 | dv 3, g +1 | dv 4, g -0.5 | dv 4, g +0 | dv 4, g +1 | w 0.9 | w 0.8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@
 | 100 | 13.8 ± 4.1 | 57.1 ± 3.7 | 69.2 ± 3.2 | 1.7 ± 0.9 | 51.4 ± 3.0 | 65.7 ± 4.0 | 0.1 ± 0.2 | 45.8 ± 4.1 | 62.6 ± 3.1 | 0.0 ± 0.0 | 38.7 ± 4.6 | 60.7 ± 3.0 | 58.3 ± 3.4 | 32.6 ± 4.4 |
 | 150 | 55.7 ± 4.5 | 68.5 ± 3.6 | 80.9 ± 4.0 | 50.9 ± 3.4 | 65.8 ± 3.1 | 79.7 ± 3.5 | 47.4 ± 3.7 | 65.2 ± 3.4 | 78.8 ± 2.9 | 40.8 ± 3.7 | 62.0 ± 3.3 | 75.5 ± 2.6 | 70.2 ± 3.4 | 64.2 ± 3.3 |
 
-| Variante | S50 (Hz obiettivo; soglia MN9 36.2) | GRN misurati a 65 Hz obiettivo | MN9 a 65 Hz |
+| Variant | S50 (target Hz; MN9 threshold 36.2) | Measured GRN at 65 Hz target | MN9 at 65 Hz |
 | --- | --- | --- | --- |
 | dv 1 mV, g -0.5 | 126.7 | 57.6 | 0.0 |
 | dv 1 mV, g +0 | 73.3 | 55.9 | 27.2 |
@@ -30,4 +30,4 @@
 | w_scale 0.9 | 79.1 | 66.4 | 20.1 |
 | w_scale 0.8 | 105.6 | 68.3 | 2.9 |
 
-Riferimento senza stato cronico (dv 0): tabella di M2 (`benchmarks/m2_report.md`).
+Reference without chronic state (dv 0): M2 table (`benchmarks/m2_report.md`).

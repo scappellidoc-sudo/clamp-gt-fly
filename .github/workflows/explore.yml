@@ -1,4 +1,4 @@
-# Analisi su dati che questo ambiente di sviluppo non raggiunge (BANC su Harvard Dataverse).
+# Analyses on data this development environment cannot reach (BANC on Harvard Dataverse).
 name: explore
 on:
   push:

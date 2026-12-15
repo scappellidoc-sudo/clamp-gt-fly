@@ -1,4 +1,4 @@
-// Calcola le curve dose-risposta sulla stessa rete dell'animazione, senza bloccare la pagina.
+// Computes the dose-response curves on the same network as the animation, without blocking the page.
 importScripts('sim.js');
 let D = null;
 onmessage = async e => {

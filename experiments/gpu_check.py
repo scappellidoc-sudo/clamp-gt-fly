@@ -83,14 +83,14 @@ def main():
     print(info, flush=True)
 
     info["small_net"] = small_net_check(dev)
-    print("1. rete piccola:", info["small_net"], flush=True)
+    print("1. small network:", info["small_net"], flush=True)
 
     tr, tm, con, net, stim = full_brain(dev, a.rates, a.trials, a.batch)
     tr.to_csv(a.out / "trials_gpu.csv", index=False)
     tm.to_csv(a.out / "timing_gpu.csv", index=False)
     ref = pd.read_csv(ROOT / "benchmarks" / "t0_summary.csv")
     ref = ref[ref.variant == "base"]
-    lines = ["| Ingresso | Neurone | NumPy (T0) | GPU | p (Welch) |", "| --- | --- | --- | --- | --- |"]
+    lines = ["| Input | Neuron | NumPy (T0) | GPU | p (Welch) |", "| --- | --- | --- | --- | --- |"]
     for (r, nm), g in tr.groupby(["input_hz", "neuron"]):
         x = g.rate_hz.to_numpy(float)
         q = ref[(ref.input_hz == r) & (ref.neuron == nm)]
@@ -100,7 +100,7 @@ def main():
         p = stats.ttest_ind_from_stats(q.rate_mean, q.rate_sd, q.n, x.mean(), x.std(ddof=1), len(x), equal_var=False).pvalue \
             if (q.rate_sd + x.std()) > 0 else np.nan
         lines.append(f"| {r:g} Hz | {nm} | {q.rate_mean:.1f} ± {q.rate_sd:.1f} | {x.mean():.1f} ± {x.std(ddof=1):.1f} | {p:.2f} |")
-    print("2. cervello intero, MN9:\n" + "\n".join(lines), flush=True)
+    print("2. whole brain, MN9:\n" + "\n".join(lines), flush=True)
 
     speed = []
     for b in (10, 30, 100):
@@ -112,7 +112,7 @@ def main():
         print(f"3. batch {b}: {speed[-1]}", flush=True)
     info["speed"] = speed
     (a.out / "info.json").write_text(json.dumps(info, indent=2))
-    (a.out / "report.md").write_text("\n".join([f"# E6 su {info['gpu'] or dev}", "", "```", json.dumps(info, indent=2), "```", ""] + lines))
+    (a.out / "report.md").write_text("\n".join([f"# E6 on {info['gpu'] or dev}", "", "```", json.dumps(info, indent=2), "```", ""] + lines))
 
 
 if __name__ == "__main__":

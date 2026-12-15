@@ -1,70 +1,70 @@
-# Esperimento 1 (X1): la fame cambia il PER nel modello? Per quale via?
+# Experiment 1 (X1): does hunger change the PER in the model? Through which route?
 
-Disegno approvato da Simone il 10 dicembre 2026 (tutti i bracci). Le previsioni e i criteri di successo sono scritti qui prima di vedere i dati.
+Design approved by Simone on 10 December 2026 (all arms). Predictions and success criteria are written here before seeing the data.
 
-## Domanda
+## Question
 
-Negli animali la fame aumenta la risposta allo zucchero e riduce quella all'amaro. Il modello lo riproduce? E se sì, l'effetto arriva dai circuiti del connettoma o solo dalla modulazione che imponiamo noi?
+In animals, hunger increases the response to sugar and reduces the response to bitter. Does the model reproduce this? And if so, does the effect come from the circuits of the connectome or only from the modulation that we impose?
 
-## Cosa sappiamo dalla letteratura
+## What we know from the literature
 
-- Il digiuno aumenta la sensibilità allo zucchero e riduce quella all'amaro con due cascate neuromodulatorie separate, una per modalità, che agiscono sui neuroni gustativi periferici. La sensibilità allo zucchero cambia già con poca fame, quella all'amaro solo con fame più intensa (Inagaki, Panse e Anderson 2014, [doi:10.1016/j.neuron.2014.09.032](https://doi.org/10.1016/j.neuron.2014.09.032)).
-- La dopamina aumenta il PER allo zucchero, ma non all'amaro né all'acqua. Un singolo neurone dopaminergico nel ganglio sottoesofageo innesca il PER e la sua attività cambia con la sazietà (Marella, Mann e Scott 2012, [doi:10.1016/j.neuron.2011.12.032](https://doi.org/10.1016/j.neuron.2011.12.032)).
+- Starvation increases sensitivity to sugar and reduces sensitivity to bitter through two separate neuromodulatory cascades, one per modality, acting on the peripheral gustatory neurons. Sugar sensitivity changes already with mild hunger, bitter sensitivity only with stronger hunger (Inagaki, Panse and Anderson 2014, [doi:10.1016/j.neuron.2014.09.032](https://doi.org/10.1016/j.neuron.2014.09.032)).
+- Dopamine increases the PER to sugar, but not to bitter or water. A single dopaminergic neuron in the subesophageal ganglion triggers the PER and its activity changes with satiety (Marella, Mann and Scott 2012, [doi:10.1016/j.neuron.2011.12.032](https://doi.org/10.1016/j.neuron.2011.12.032)).
 
-## Pre-analisi sul connettoma (FAFB v783)
+## Pre-analysis on the connectome (FAFB v783)
 
-Distanza dei neuroni che sentono lo stato da MN9 e sinapsi chimiche in uscita (mediana per neurone):
+Distance of the state-sensing neurons from MN9 and outgoing chemical synapses (median per neuron):
 
-| Gruppo | Passi fino a MN9 | Sinapsi in uscita |
+| Group | Steps to MN9 | Outgoing synapses |
 | --- | --- | --- |
-| Hugin (ghiandola ad anello) | 3 | 3 |
+| Hugin (ring gland) | 3 | 3 |
 | DH44 (pars intercerebralis) | 2-3 | 10 |
-| IPC (insulina) | 3 | 8 |
+| IPC (insulin) | 3 | 8 |
 | CN (CRZ, pars lateralis) | 2-3 | 44 |
-| GRN zucchero annotati | 2 | 172 |
-| GRN amaro annotati | 2 | 136 |
+| Annotated sugar GRNs | 2 | 172 |
+| Annotated bitter GRNs | 2 | 136 |
 
-I sensori dello stato sono vicini al circuito del PER ma hanno pochissime sinapsi chimiche: agiscono soprattutto con peptidi e ormoni, che il connettoma non contiene. Le poche sinapsi che portano verso MN9 hanno segno netto eccitatorio, anche per Hugin, che negli animali riduce l'alimentazione. Quindi la sola via sinaptica dovrebbe dare un effetto piccolo o di segno sbagliato.
+The state sensors are close to the PER circuit but have very few chemical synapses: they act mostly through peptides and hormones, which the connectome does not contain. The few synapses leading towards MN9 have a net excitatory sign, Hugin included, although in animals Hugin reduces feeding. So the synaptic route alone should give a small effect or an effect of the wrong sign.
 
-## Variabile di stato e clamp
+## State variable and clamp
 
-Livello di fame h da 0 (sazio) a 1 (digiuno di circa 24 ore), tenuto fisso per tutto il trial: 200 ms di solo stato e 1000 ms di stimolo. È un clamp nel senso che lo stato non cambia mentre si misura. È lecito perché il metabolismo cambia in minuti o ore e i neuroni in millisecondi.
+Hunger level h from 0 (fed) to 1 (about 24 hours of starvation), held fixed for the whole trial: 200 ms of state alone and 1000 ms of stimulus. It is a clamp in the sense that the state does not change while it is measured. This is legitimate because metabolism changes over minutes or hours and neurons over milliseconds.
 
-**Questo non è ancora il clamp biochimico.** In X1 si blocca una variabile riassuntiva, "fame", non le grandezze misurabili (glucosio, trealosio, fruttosio, insulina/DILP). X1 chiede solo se il modello risponde allo stato e per quale via.
+**This is not yet the biochemical clamp.** X1 fixes a summary variable, "hunger", not the measurable quantities (glucose, trehalose, fructose, insulin/DILP). X1 only asks whether the model responds to the state and through which route.
 
-Il clamp biochimico vero è il passo successivo. Richiede il modulo M1, che traduce G, T, F e insulina negli effetti sui neuroni. Con M1 si potrà fare come in clinica: tenere fisso il glucosio e variare l'insulina, oppure dissociare glucosio e trealosio, per capire quale variabile causa l'effetto.
+The real biochemical clamp is the next step. It needs the M1 module, which translates G, T, F and insulin into effects on neurons. With M1 we will be able to do as in the clinic: hold glucose fixed and vary insulin, or dissociate glucose and trehalose, to find out which variable causes the effect.
 
-## Bracci
+## Arms
 
-Tutti con 30 trial per condizione, h = 0; 0,25; 0,5; 0,75; 1, e 200 ms di stato prima dello stimolo.
+All with 30 trials per condition, h = 0; 0.25; 0.5; 0.75; 1, and 200 ms of state before the stimulus.
 
-| Braccio | Come entra la fame | Cosa dice |
+| Arm | How hunger enters | What it tells us |
 | --- | --- | --- |
-| A. Controllo | nessuno stato | riferimento |
-| B. Via rete | h spinge DH44, CN e Hugin (diminuendo con la fame) e IPC, solo attraverso le loro sinapsi | il connettoma da solo trasmette lo stato al PER? |
-| C. Via neuromodulazione | h aumenta il guadagno in uscita dei GRN zucchero (soglia di fame bassa) e lo riduce nei GRN amaro (soglia alta) | controllo positivo calibrato sulla letteratura: quanto deve cambiare il guadagno per spostare il PER? |
-| D. Dissociazione | C con solo la parte zucchero o solo la parte amaro; C con w_syn ±20% | quale componente conta, e l'effetto supera l'incertezza di calibrazione? |
+| A. Control | no state | reference |
+| B. Network route | h drives DH44, CN and Hugin (decreasing with hunger) and IPC, only through their synapses | does the connectome alone transmit the state to the PER? |
+| C. Neuromodulation route | h increases the output gain of the sugar GRNs (low hunger threshold) and reduces it in the bitter GRNs (high threshold) | positive control calibrated on the literature: how much must the gain change to shift the PER? |
+| D. Dissociation | C with only the sugar part or only the bitter part; C with w_syn ±20% | which component matters, and does the effect exceed the calibration uncertainty? |
 
-Stimoli:
-1. zucchero sui GRN annotati del lato sinistro a 50 e 100 Hz;
-2. miscela zucchero 100 Hz + amaro sui GRN amaro sinistri a 0, 50 e 100 Hz.
+Stimuli:
+1. sugar on the annotated left-side GRNs at 50 and 100 Hz;
+2. mixture of sugar 100 Hz + bitter on the left bitter GRNs at 0, 50 and 100 Hz.
 
-Lettura primaria: per ogni trial la media di MN9 sinistro e destro, sui 1000 ms di stimolo. Secondarie: probabilità di risposta (≥ 20 Hz) e neuroni del cervello che cambiano di più con h.
+Primary readout: for each trial the mean of left and right MN9 over the 1000 ms of stimulus. Secondary: response probability (≥ 20 Hz) and the brain neurons that change most with h.
 
-## Previsioni, scritte prima dei dati
+## Predictions, written before the data
 
-- **P1 (braccio C).** Con zucchero a 50 Hz MN9 cresce in modo monotono con h. A h = 1 la differenza dal sazio è almeno 4 Hz, la minima rilevabile con 30 trial.
-- **P2 (braccio C, miscela).** La soppressione del PER da parte dell'amaro si riduce solo ad h alta (≥ 0,75), dopo l'aumento della risposta allo zucchero: lo schema in due tempi di Inagaki 2014.
-- **P3 (braccio B).** Effetto sotto la soglia di rilevabilità, oppure di segno opposto a quello atteso per Hugin. In entrambi i casi è un risultato: dice cosa manca al connettoma per rappresentare la fame.
-- **P4 (braccio D).** Un effetto di stato uguale o minore di quello prodotto da w_syn ±20% non si può distinguere da un errore di calibrazione, e va dichiarato.
+- **P1 (arm C).** With sugar at 50 Hz MN9 grows monotonically with h. At h = 1 the difference from fed is at least 4 Hz, the minimum detectable with 30 trials.
+- **P2 (arm C, mixture).** The suppression of the PER by bitter decreases only at high h (≥ 0.75), after the increase in the response to sugar: the two-phase pattern of Inagaki 2014.
+- **P3 (arm B).** Effect below the detection threshold, or of the opposite sign to the one expected for Hugin. Either way it is a result: it tells us what the connectome lacks to represent hunger.
+- **P4 (arm D).** A state effect equal to or smaller than the one produced by w_syn ±20% cannot be told apart from a calibration error, and must be declared as such.
 
-## Cosa non dimostra
+## What it does not show
 
-Il braccio C produce l'effetto per costruzione: dice quanto guadagno serve, non che il modello "scopre" la fame. Il risultato scientifico nuovo è il confronto fra B e C. Il confronto con il comportamento resta qualitativo (direzione e ordine degli effetti), perché la letteratura misura probabilità di PER, non frequenze di MN9.
+Arm C produces the effect by construction: it tells how much gain is needed, not that the model "discovers" hunger. The new scientific result is the comparison between B and C. The comparison with behaviour remains qualitative (direction and order of the effects), because the literature measures PER probabilities, not MN9 frequencies.
 
-## Lavoro necessario (fatto il 10 dicembre)
+## Work needed (done on 10 December)
 
-1. Strato H in `coupling.yaml`: regole di guadagno su GRN zucchero e amaro in funzione di h, con le fonti.
-2. Stato h nel protocollo e negli sweep, e stimoli multipli (miscela).
-3. Config `configs/x1_hunger.yaml` e rapporto con le curve rispetto a h.
-4. Sweep su GitHub Actions: circa 5 h × 4 bracci × 5 stimoli × 30 trial, cioè circa 3.000 trial, un'ora di Actions.
+1. Layer H in `coupling.yaml`: gain rules on sugar and bitter GRNs as a function of h, with sources.
+2. State h in the protocol and in the sweeps, and multiple stimuli (mixture).
+3. Config `configs/x1_hunger.yaml` and a report with the curves against h.
+4. Sweep on GitHub Actions: about 5 h × 4 arms × 5 stimuli × 30 trials, i.e. about 3,000 trials, one hour of Actions.

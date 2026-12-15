@@ -1,56 +1,56 @@
-# X2, passo 0: fattibilità (11 dicembre 2026)
+# X2, step 0: feasibility (11 December 2026)
 
-Domanda: la versione "peptidergica" dell'ipotesi si può mettere alla prova con i dati che abbiamo? Tre controlli: cosa dice la letteratura sul meccanismo, cosa c'è nel connettoma, e quanta attività dei produttori di peptide arriva dalla rete.
+Question: can the "peptidergic" version of the hypothesis be tested with the data we have? Three checks: what the literature says about the mechanism, what is in the connectome, and how much activity of the peptide producers comes from the network.
 
-## 1. Letteratura: il meccanismo è diverso da come lo avevo descritto
+## 1. Literature: the mechanism is different from how I had described it
 
-Dal testo completo di Inagaki, Panse e Anderson 2014 ([doi:10.1016/j.neuron.2014.09.032](https://doi.org/10.1016/j.neuron.2014.09.032), via PubMed Central):
+From the full text of Inagaki, Panse and Anderson 2014 ([doi:10.1016/j.neuron.2014.09.032](https://doi.org/10.1016/j.neuron.2014.09.032), via PubMed Central):
 
-| Effetto della fame | Quando | Catena |
+| Effect of hunger | When | Chain |
 | --- | --- | --- |
-| Più risposta allo zucchero | soprattutto nelle prime 6 ore | neuroni dNPF → dopamina → recettore DopEcR sui GRN zucchero (Gr5a) |
-| Meno risposta all'amaro | solo dopo circa 24 ore | AKH dai corpora cardiaca (fuori dal cervello, analogo del glucagone) → sNPF dalle 11-12 cellule neurosecretorie laterali (LNC) → recettore sNPFR su neuroni GABAergici → inibizione dei GRN amaro |
+| More response to sugar | mostly within the first 6 hours | dNPF neurons → dopamine → DopEcR receptor on the sugar GRNs (Gr5a) |
+| Less response to bitter | only after about 24 hours | AKH from the corpora cardiaca (outside the brain, analogous to glucagon) → sNPF from the 11-12 lateral neurosecretory cells (LNC) → sNPFR receptor on GABAergic neurons → inhibition of the bitter GRNs |
 
-Il recettore sNPFR sui GRN amaro non serve: toglierlo o aumentarlo lì non cambia nulla. Serve invece nei neuroni GABAergici, quindi l'effetto sull'amaro è indiretto.
+The sNPFR receptor on the bitter GRNs is not needed: removing or increasing it there changes nothing. It is needed in the GABAergic neurons instead, so the effect on bitter is indirect.
 
-**Correzione.** Nei messaggi e nei file precedenti avevo attribuito l'aumento della risposta allo zucchero all'sNPF e la riduzione dell'amaro alla tachichinina. Era sbagliato: l'sNPF agisce sull'amaro (attraverso neuroni GABA) e la tachichinina non c'entra. Ho corretto `coupling.yaml` e la pagina illustrata. I risultati di X1 non cambiano: il braccio C imponeva la direzione giusta per entrambe le modalità, ma per l'amaro con un meccanismo semplificato (guadagno del GRN invece dei neuroni GABA).
+**Correction.** In earlier messages and files I had attributed the increase in the response to sugar to sNPF and the reduction of bitter to tachykinin. That was wrong: sNPF acts on bitter (through GABA neurons) and tachykinin is not involved. I corrected `coupling.yaml` and the illustrated page. The results of X1 do not change: arm C imposed the right direction for both modalities, but for bitter with a simplified mechanism (gain of the GRN instead of the GABA neurons).
 
-## 2. Connettoma (FlyWire v783 con le annotazioni di Schlegel et al. 2024)
+## 2. Connectome (FlyWire v783 with the annotations of Schlegel et al. 2024)
 
-- **I GRN zucchero quasi non ricevono sinapsi dopaminergiche:** 0,3% dei loro ingressi, circa 20 sinapsi, soprattutto da una coppia di neuroni CB0573. La dopamina agisce quindi sui GRN zucchero fuori dalle sinapsi, come previsto per DopEcR.
-- **I GRN amaro ricevono il 72% dei ingressi da neuroni GABAergici.** Tre coppie dominano: CB0159 (1.098 sinapsi), CB0860 (451) e CB0211 (185). Sono i candidati naturali come bersagli dell'sNPF, e il loro effetto sui GRN amaro è nel connettoma.
-- **Le cellule produttrici non toccano questi bersagli con sinapsi.** Le 6 cellule CRZ della pars lateralis (che in letteratura coesprimono CRZ e sNPF), le 14 lNSC non identificate e i 2 neuroni NPFL1-I non hanno nessuna sinapsi sui neuroni GABA dei GRN amaro, né sui neuroni dopaminergici dei GRN zucchero. Il collegamento, se c'è, è paracrino.
+- **Sugar GRNs receive almost no dopaminergic synapses:** 0.3% of their input, about 20 synapses, mostly from one pair of CB0573 neurons. Dopamine therefore acts on the sugar GRNs outside the synapses, as expected for DopEcR.
+- **Bitter GRNs receive 72% of their input from GABAergic neurons.** Three pairs dominate: CB0159 (1,098 synapses), CB0860 (451) and CB0211 (185). They are the natural candidates as sNPF targets, and their effect on the bitter GRNs is in the connectome.
+- **The producer cells do not touch these targets with synapses.** The 6 CRZ cells of the pars lateralis (which in the literature co-express CRZ and sNPF), the 14 unidentified lNSC and the 2 NPFL1-I neurons have no synapses on the GABA neurons of the bitter GRNs, nor on the dopaminergic neurons of the sugar GRNs. The link, if there is one, is paracrine.
 
-## 3. Simulazione: quanta attività arriva dalla rete
+## 3. Simulation: how much activity comes from the network
 
-5 prove da 1 s per condizione, motore NumPy, FAFB v783.
+5 trials of 1 s per condition, NumPy engine, FAFB v783.
 
-| Gruppo | Neuroni | Spinti direttamente | Solo sazietà | Amaro 100 Hz | Zucchero 100 Hz |
+| Group | Neurons | Driven directly | Satiety only | Bitter 100 Hz | Sugar 100 Hz |
 | --- | --- | --- | --- | --- | --- |
-| LNC CRZ (sNPF) | 6 | 6 | 39,8 Hz | 0 | 0 |
-| IPC | 18 | 18 | 41,1 | 0 | 0 |
-| DH44 | 6 | 6 | 40,3 | 0 | 0 |
-| Hugin-RG | 4 | 4 | 39,4 | 0 | 0 |
-| lNSC non identificate | 14 | 0 | 0 | 0 | 0 |
+| CRZ LNC (sNPF) | 6 | 6 | 39.8 Hz | 0 | 0 |
+| IPC | 18 | 18 | 41.1 | 0 | 0 |
+| DH44 | 6 | 6 | 40.3 | 0 | 0 |
+| Hugin-RG | 4 | 4 | 39.4 | 0 | 0 |
+| unidentified lNSC | 14 | 0 | 0 | 0 | 0 |
 | NPFL1-I | 2 | 0 | 0 | 0 | 0 |
-| altre cellule neurosecretorie | 28 | 0 | 0 | 0 | 0 |
-| DA sui GRN zucchero (CB0573) | 2 | 0 | 0 | 0 | 51,9 |
-| GABA sui GRN amaro (CB0159, CB0860, CB0211) | 6 | 0 | 0 | 47,5 | 0 |
+| other neurosecretory cells | 28 | 0 | 0 | 0 | 0 |
+| DA onto the sugar GRNs (CB0573) | 2 | 0 | 0 | 0 | 51.9 |
+| GABA onto the bitter GRNs (CB0159, CB0860, CB0211) | 6 | 0 | 0 | 47.5 | 0 |
 
-- **Dalla rete non arriva nulla.** Con i sensori di sazietà accesi a circa 40 Hz si attivano solo i 34 neuroni spinti direttamente: nessun altro neurone del cervello supera zero. Nel modello di Shiu, che è muto senza ingressi, l'attività dei produttori di peptide è esattamente quella che imponiamo.
-- **I bersagli invece sono attivi, e nel modo giusto.** I neuroni GABA che frenano i GRN amaro si accendono con lo stimolo amaro stesso (47,5 Hz): esiste un anello di retroinibizione nel connettoma. I neuroni dopaminergici CB0573 si accendono con lo zucchero (51,9 Hz).
+- **Nothing comes from the network.** With the satiety sensors switched on at about 40 Hz only the 34 directly driven neurons are active: no other neuron of the brain goes above zero. In the Shiu model, which is silent without input, the activity of the peptide producers is exactly the one we impose.
+- **The targets, on the other hand, are active, and in the right way.** The GABA neurons that brake the bitter GRNs switch on with the bitter stimulus itself (47.5 Hz): there is a feedback-inhibition loop in the connectome. The dopaminergic CB0573 neurons switch on with sugar (51.9 Hz).
 
-## 4. Copertura della mappa dei recettori
+## 4. Coverage of the receptor map
 
-Per i recettori che servono al PER la letteratura dà già il livello necessario: DopEcR sui GRN zucchero, sNPFR sui neuroni GABAergici. Restano tre buchi, che gli atlanti di trascrittomica difficilmente colmano a livello di singolo tipo cellulare:
-1. quali neuroni GABAergici portano sNPFR (ipotesi: quelli presinaptici ai GRN amaro);
-2. dove agisce l'AKH a monte delle LNC;
-3. quale fonte di dopamina agisce sui GRN zucchero (CB0573 è un candidato, non una certezza).
+For the receptors that matter for the PER the literature already gives the level needed: DopEcR on the sugar GRNs, sNPFR on the GABAergic neurons. Three gaps remain, which transcriptomic atlases are unlikely to fill at the level of single cell types:
+1. which GABAergic neurons carry sNPFR (hypothesis: those presynaptic to the bitter GRNs);
+2. where AKH acts upstream of the LNCs;
+3. which source of dopamine acts on the sugar GRNs (CB0573 is a candidate, not a certainty).
 
-Per questo non ho scaricato gli atlanti: non servono per la versione di X2 qui sotto.
+For this reason I did not download the atlases: they are not needed for the version of X2 below.
 
-## Conclusione: X2 va ridimensionato e diventa più preciso
+## Conclusion: X2 must be scaled down and becomes more precise
 
-- **La fase 1 "dalla rete ai peptidi" non porta informazione nel modello attuale:** l'attività dei produttori è quella che imponiamo. Fingere il contrario sarebbe circolare.
-- **Resta un test non banale:** imporre i livelli di peptide (come oggi) ma far agire l'sNPF sui neuroni GABA del connettoma invece che direttamente sui GRN amaro. La domanda diventa: aumentare il guadagno di 6 neuroni GABA specifici, che si accendono solo con l'amaro, riproduce la perdita di sensibilità all'amaro? Con il controllo a bersagli rimescolati (altrettanti neuroni GABA a caso) e la lesione (senza sNPFR nei GABA).
-- **La parte "sensori → peptidi" richiede un cervello con attività di fondo,** oppure un modello fisiologico dei sensori (modulo M1). È un passo successivo.
+- **Phase 1 "from the network to the peptides" carries no information in the current model:** the activity of the producers is the one we impose. Pretending otherwise would be circular.
+- **A non-trivial test remains:** impose the peptide levels (as today) but let sNPF act on the GABA neurons of the connectome instead of directly on the bitter GRNs. The question becomes: does increasing the gain of 6 specific GABA neurons, which switch on only with bitter, reproduce the loss of bitter sensitivity? With the shuffled-target control (as many GABA neurons at random) and the lesion (no sNPFR in the GABA neurons).
+- **The "sensors → peptides" part requires a brain with background activity,** or a physiological model of the sensors (module M1). It is a later step.

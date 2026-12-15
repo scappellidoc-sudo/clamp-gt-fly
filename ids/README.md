@@ -1,13 +1,13 @@
-# Inventario neuroni
+# Neuron inventory
 
-`fafb783_core_high.csv` — root ID FlyWire FAFB v783 usati nei controlli.
+`fafb783_core_high.csv` — FlyWire FAFB v783 root IDs used in the checks.
 
-- dataset = FAFB_FlyWire_v783. Non copiare questi ID su BANC v888.
+- dataset = FAFB_FlyWire_v783. Do not copy these IDs to BANC v888.
 - CB0701 = MN9 (L 720575940618238523, R 720575940660219265).
 - DNp01 = Giant Fiber (L 720575940622838154, R 720575940632499757).
-- I GRN morfologici non sostituiscono la lista zucchero di Shiu usata nel controllo PER.
+- Morphological GRNs do not replace Shiu's sugar list used in the PER check.
 
-`fafb783_gustatory.csv` — GRN zucchero, amaro e acqua dalle annotazioni FlyWire (Schlegel et al. 2024, colonna `cell_sub_class`), entrambi i lati.
+`fafb783_gustatory.csv` — sweet, bitter and water GRNs from the FlyWire annotations (Schlegel et al. 2024, column `cell_sub_class`), both sides.
 
-- Zucchero = `sugar` + `sugar/low_salt`: 33 a sinistra, 24 a destra.
-- Attenzione: dei 20 GRN della lista di Shiu (tutti a sinistra), nelle annotazioni attuali 11 sono `sugar` o `sugar/low_salt`, 4 `putative_attractive` e 5 `high_salt/heavy_metal`.
+- Sugar = `sugar` + `sugar/low_salt`: 33 on the left, 24 on the right.
+- Caution: of the 20 GRNs in Shiu's list (all on the left), in the current annotations 11 are `sugar` or `sugar/low_salt`, 4 `putative_attractive` and 5 `high_salt/heavy_metal`.

@@ -1,45 +1,45 @@
-# Esperimento 3: calibrazione dello stimolo morbido (C1) ed esplorativa sui produttori di peptide (E10)
+# Experiment 3: calibration of the soft stimulus (C1) and exploration of the peptide producers (E10)
 
-Scritto il 12 dicembre 2026, prima delle simulazioni principali. La fase A di C1 (curva ingresso → uscita dei GRN) è una misura preparatoria e gira mentre scrivo: serve solo a mettere i pesi a confronto alla pari, non a scegliere.
+Written on 12 December 2026, before the main simulations. Phase A of C1 (input → output curve of the GRNs) is a preparatory measurement and runs while I write: it only serves to compare the weights on an equal footing, not to choose.
 
-Richiesta di Simone: "Calibra i 4 mV. Servono per tutto il progetto per avere la modulazione. Conferma inoltre se la rete può accendere i produttori di peptide in altro modo".
+Simone's request: "Calibrate the 4 mV. The whole project needs it to have modulation. Also confirm whether the network can switch on the peptide producers in some other way."
 
-## C1. Calibrazione del peso per evento dello stimolo morbido
+## C1. Calibration of the per-event weight of the soft stimulus
 
-### Il problema
+### The problem
 
-Nello stimolo di Shiu et al. 2024 ([doi:10.1038/s41586-024-07763-9](https://doi.org/10.1038/s41586-024-07763-9)) ogni evento di Poisson vale 68,75 mV e il neurone stimolato non ha periodo refrattario: spara a ogni evento, quindi la frequenza del GRN è esattamente quella imposta (10–200 Hz nel paper) e nessuna inibizione può cambiarla. Con lo stimolo morbido ogni evento vale w mV (finora 4, scelto a occhio), il refrattario è normale e l'inibizione può agire. Va scelto w.
+In the stimulus of Shiu et al. 2024 ([doi:10.1038/s41586-024-07763-9](https://doi.org/10.1038/s41586-024-07763-9)) each Poisson event is worth 68.75 mV and the stimulated neuron has no refractory period: it fires at every event, so the GRN frequency is exactly the imposed one (10–200 Hz in the paper) and no inhibition can change it. With the soft stimulus each event is worth w mV (so far 4, chosen by eye), refractoriness is normal and inhibition can act. w has to be chosen.
 
-### Come lo trattiamo
+### How we treat it
 
-Lo stimolo morbido rappresenta la corrente del recettore gustativo: tanti piccoli contributi invece di uno grande. Al limite w → 0 (con λ·w costante) diventa una corrente continua, che è la descrizione più fisiologica. Quindi:
+The soft stimulus represents the current of the gustatory receptor: many small contributions instead of one large one. In the limit w → 0 (with λ·w constant) it becomes a continuous current, which is the most physiological description. Therefore:
 
-1. **Si confrontano i pesi alla pari.** Shiu definisce lo stimolo come frequenza del GRN, quindi per ogni w si usa la λ che dà la stessa frequenza di uscita dei GRN senza stato (fase A: 7 pesi da 0,25 a 8 mV, più lo standard).
-2. **Fase B, a parità di frequenza** (zucchero e amaro morbidi con lo stesso w, GRN del lato sinistro, 30 prove da 1,2 s, primi 200 ms di solo stato), otto condizioni per ogni peso:
+1. **Weights are compared on an equal footing.** Shiu defines the stimulus as GRN frequency, so for each w we use the λ that gives the same GRN output frequency without state (phase A: 7 weights from 0.25 to 8 mV, plus the standard one).
+2. **Phase B, at equal frequency** (soft sugar and bitter with the same w, left-side GRNs, 30 trials of 1.2 s, first 200 ms of state alone), eight conditions for each weight:
 
-| Condizione | Cosa misura |
+| Condition | What it measures |
 | --- | --- |
-| zucchero 50 Hz; zucchero 100 Hz | MN9 senza modulazione: deve restare come con lo standard |
-| zucchero 100 + amaro 50; + amaro 100 | soppressione del PER da parte dell'amaro; effetto dell'amaro sull'uscita dei GRN zucchero (Chu et al. 2014, [doi:10.1016/j.cub.2014.07.020](https://doi.org/10.1016/j.cub.2014.07.020): il GABA frena presinapticamente i GRN zucchero, anche quando c'è amaro) |
-| zucchero 100 + amaro 50 / 100, con G3 (guadagno ×4 sui 6 neuroni GABA, fame 1) | l'effetto X2 su MN9 e sui GRN amaro |
-| zucchero 100 + amaro 100, con i 6 neuroni GABA silenziati | inibizione endogena sui GRN amaro |
-| zucchero 100, con i neuroni inibitori presinaptici ai GRN zucchero silenziati | inibizione endogena sui GRN zucchero |
+| sugar 50 Hz; sugar 100 Hz | MN9 without modulation: it must stay as with the standard stimulus |
+| sugar 100 + bitter 50; + bitter 100 | suppression of the PER by bitter; effect of bitter on the output of the sugar GRNs (Chu et al. 2014, [doi:10.1016/j.cub.2014.07.020](https://doi.org/10.1016/j.cub.2014.07.020): GABA brakes the sugar GRNs presynaptically, also when bitter is present) |
+| sugar 100 + bitter 50 / 100, with G3 (×4 gain on the 6 GABA neurons, hunger 1) | the X2 effect on MN9 and on the bitter GRNs |
+| sugar 100 + bitter 100, with the 6 GABA neurons silenced | endogenous inhibition of the bitter GRNs |
+| sugar 100, with the inhibitory neurons presynaptic to the sugar GRNs silenced | endogenous inhibition of the sugar GRNs |
 
-### Regola di scelta (fissata ora)
+### Choice rule (fixed now)
 
-- **R1, equivalenza.** Senza modulazione, a parità di frequenza dei GRN, MN9 con lo stimolo morbido differisce da quello standard di meno di 4 Hz (la differenza minima rilevabile con n = 30). Così la validazione di Shiu resta valida.
-- **R2, convergenza.** Gli effetti dell'inibizione (G3 su MN9 e sui GRN amaro, silenziamenti) sono entro il 20% del valore al limite di corrente (w = 0,25 mV). Così il risultato non dipende dalla scelta arbitraria di w.
-- **Si sceglie il w più grande che rispetta R1 e R2** (meno eventi da simulare, più vicino a Shiu). Se nessuno li rispetta, si sceglie il più piccolo e lo si dichiara.
+- **R1, equivalence.** Without modulation, at equal GRN frequency, MN9 with the soft stimulus differs from the standard one by less than 4 Hz (the minimum detectable difference with n = 30). This keeps Shiu's validation valid.
+- **R2, convergence.** The effects of inhibition (G3 on MN9 and on the bitter GRNs, silencings) are within 20% of the value at the current limit (w = 0.25 mV). This makes the result independent of the arbitrary choice of w.
+- **We choose the largest w that satisfies R1 and R2** (fewer events to simulate, closer to Shiu). If none satisfies them, we choose the smallest and declare it.
 
-La letteratura serve da controllo, non da criterio: Chu 2014 prevede che l'amaro riduca l'uscita dei GRN zucchero; con lo standard è impossibile per costruzione. Inagaki 2014 dà un cambiamento di soglia comportamentale per l'amaro di circa 4,8 volte col digiuno: servirà per calibrare l'ampiezza dell'sNPF (gmax), non w. È un passo successivo.
+The literature serves as a check, not as a criterion: Chu 2014 predicts that bitter reduces the output of the sugar GRNs; with the standard stimulus this is impossible by construction. Inagaki 2014 gives a behavioural threshold change for bitter of about 4.8-fold with starvation: it will be used to calibrate the amplitude of sNPF (gmax), not w. That is a later step.
 
-## E10. La rete può accendere i produttori di peptide?
+## E10. Can the network switch on the peptide producers?
 
-Esplorativa: non ha previsioni, ma ha criteri fissati.
+Exploratory: no predictions, but fixed criteria.
 
-- **E10a, connettoma.** Per ogni gruppo di cellule neurosecretorie (80 cellule annotate, più i 2 NPFL1-I) si contano le sinapsi in ingresso per classe del presinaptico e si cerca un tipo presinaptico che da solo possa portarle a soglia (circa 51 sinapsi eccitatorie a 100 Hz).
-- **E10b, screening degli ingressi senza attività di fondo.** Ogni gruppo sensoriale annotato (gustativo per sottoclasse, meccanosensoriale, olfattivo, igro e termosensoriale, sensoriale ascendente) e i neuroni ascendenti dal corpo che sono i presinaptici principali dei produttori, attivati bilateralmente a 100 Hz (stimolo standard), 5 prove. Criterio: un gruppo di produttori "si accende" se spara (> 0 Hz in media).
-- **E10c, sufficienza dei presinaptici.** I tipi presinaptici più forti di ogni gruppo di produttori, attivati a 100 Hz. Dice se esiste una via, anche se nessun senso la usa.
-- **E10d, cervello con attività di fondo.** Ogni neurone riceve un ingresso di Poisson indipendente e debole (stimolo morbido) tarato perché il cervello abbia un'attività spontanea di pochi Hz senza esplodere. Si ripete lo screening di E10b con 30 prove contro "solo fondo". Criterio: un gruppo di produttori cambia se la differenza è ≥ 1 Hz e p < 0,05 dopo correzione di Bonferroni sul numero di confronti.
+- **E10a, connectome.** For each group of neurosecretory cells (80 annotated cells, plus the 2 NPFL1-I) we count the incoming synapses by presynaptic class and look for one presynaptic type that could bring them to threshold on its own (about 51 excitatory synapses at 100 Hz).
+- **E10b, screening of inputs without background activity.** Each annotated sensory group (gustatory by subclass, mechanosensory, olfactory, hygro- and thermosensory, ascending sensory) and the ascending neurons from the body that are the main presynaptic partners of the producers, activated bilaterally at 100 Hz (standard stimulus), 5 trials. Criterion: a group of producers "switches on" if it fires (> 0 Hz on average).
+- **E10c, sufficiency of the presynaptic partners.** The strongest presynaptic types of each producer group, activated at 100 Hz. It tells whether a route exists, even if no sense uses it.
+- **E10d, brain with background activity.** Each neuron receives an independent, weak Poisson input (soft stimulus) tuned so that the brain has a spontaneous activity of a few Hz without exploding. The E10b screening is repeated with 30 trials against "background only". Criterion: a producer group changes if the difference is ≥ 1 Hz and p < 0.05 after Bonferroni correction for the number of comparisons.
 
-Lettura: se nessun ingresso accende i produttori, nemmeno con il fondo, la conclusione del passo 0 è confermata (nel modello del solo cervello i livelli dei peptidi vanno imposti dall'esterno). Se qualcosa li accende, quella via entra nel modello al posto dei sensori imposti.
+Reading: if no input switches on the producers, not even with the background, the conclusion of step 0 is confirmed (in the brain-only model the peptide levels must be imposed from outside). If something switches them on, that route enters the model in place of the imposed sensors.

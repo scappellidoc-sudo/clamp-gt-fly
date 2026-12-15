@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
 body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#fff;color:#222}
 .card{width:900px;padding:24px 28px;box-sizing:border-box}
 h2{font-size:20px;margin:0 0 4px} p.sub{margin:0 0 12px;color:#555;font-size:14px}
@@ -6,62 +6,62 @@ text{font-family:Helvetica,Arial,sans-serif}
 </style></head><body>
 
 <div class="card" id="circ">
-<h2>Il circuito testato in X2 ridotto</h2>
-<p class="sub">Sinapsi = frecce piene (dal connettoma). Peptide = freccia tratteggiata (ormone, nessuna sinapsi: "bagno").</p>
+<h2>The circuit tested in reduced X2</h2>
+<p class="sub">Synapse = solid arrows (from the connectome). Peptide = dashed arrow (hormone, no synapse: "bath").</p>
 <svg width="844" height="440" viewBox="0 0 844 440">
 <defs>
 <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker>
 <marker id="inh" markerWidth="10" markerHeight="12" refX="5" refY="6" orient="auto"><rect x="3" y="0" width="4" height="12" fill="#c0392b"/></marker>
 <marker id="pep" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8e44ad"/></marker>
 </defs>
-<!-- fame -->
+<!-- hunger -->
 <rect x="10" y="20" width="170" height="60" rx="10" fill="#fdf2e9" stroke="#e67e22"/>
-<text x="95" y="45" text-anchor="middle" font-size="15" font-weight="bold">FAME (h da 0 a 1)</text>
-<text x="95" y="65" text-anchor="middle" font-size="12">digiuno lungo, ~24 h</text>
+<text x="95" y="45" text-anchor="middle" font-size="15" font-weight="bold">HUNGER (h from 0 to 1)</text>
+<text x="95" y="65" text-anchor="middle" font-size="12">long starvation, ~24 h</text>
 <!-- LNC -->
 <rect x="250" y="20" width="200" height="60" rx="10" fill="#f4ecf7" stroke="#8e44ad"/>
-<text x="350" y="45" text-anchor="middle" font-size="15" font-weight="bold">Cellule LNC</text>
-<text x="350" y="65" text-anchor="middle" font-size="12">liberano sNPF</text>
+<text x="350" y="45" text-anchor="middle" font-size="15" font-weight="bold">LNC cells</text>
+<text x="350" y="65" text-anchor="middle" font-size="12">release sNPF</text>
 <line x1="180" y1="50" x2="248" y2="50" stroke="#444" stroke-width="2" marker-end="url(#ar)"/>
 <text x="214" y="42" text-anchor="middle" font-size="11" fill="#555">(via AKH)</text>
 <!-- peptide cloud -->
 <path d="M350,82 C350,130 520,120 560,170" fill="none" stroke="#8e44ad" stroke-width="3" stroke-dasharray="8,6" marker-end="url(#pep)"/>
-<text x="470" y="112" font-size="13" fill="#8e44ad" font-weight="bold">sNPF nel "bagno"</text>
-<text x="470" y="128" font-size="12" fill="#8e44ad">nel modello: guadagno ×(1+3·h)</text>
+<text x="470" y="112" font-size="13" fill="#8e44ad" font-weight="bold">sNPF in the "bath"</text>
+<text x="470" y="128" font-size="12" fill="#8e44ad">in the model: gain ×(1+3·h)</text>
 <!-- bitter GRN -->
 <rect x="10" y="190" width="200" height="70" rx="10" fill="#fdecea" stroke="#c0392b"/>
-<text x="110" y="218" text-anchor="middle" font-size="15" font-weight="bold">GRN dell'amaro</text>
-<text x="110" y="238" text-anchor="middle" font-size="12">stimolati 0–200 Hz</text>
+<text x="110" y="218" text-anchor="middle" font-size="15" font-weight="bold">Bitter GRNs</text>
+<text x="110" y="238" text-anchor="middle" font-size="12">stimulated 0–200 Hz</text>
 <!-- GABA -->
 <rect x="470" y="175" width="230" height="80" rx="10" fill="#eaf2fb" stroke="#2c6fbb" stroke-width="2"/>
-<text x="585" y="203" text-anchor="middle" font-size="15" font-weight="bold">6 neuroni GABA</text>
+<text x="585" y="203" text-anchor="middle" font-size="15" font-weight="bold">6 GABA neurons</text>
 <text x="585" y="222" text-anchor="middle" font-size="12">CB0159, CB0860, CB0211</text>
-<text x="585" y="240" text-anchor="middle" font-size="12">(bersaglio di sNPF)</text>
+<text x="585" y="240" text-anchor="middle" font-size="12">(sNPF target)</text>
 <!-- GRN -> GABA excit -->
 <path d="M210,212 C320,190 380,195 468,205" fill="none" stroke="#444" stroke-width="2" marker-end="url(#ar)"/>
-<text x="330" y="186" font-size="11" fill="#555">attiva</text>
+<text x="330" y="186" font-size="11" fill="#555">activates</text>
 <!-- GABA -> GRN inhib -->
 <path d="M470,240 C380,265 300,262 212,245" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#inh)"/>
-<text x="300" y="282" font-size="12" fill="#c0392b" font-weight="bold">frena (~1.700 sinapsi)</text>
+<text x="300" y="282" font-size="12" fill="#c0392b" font-weight="bold">brakes (~1,700 synapses)</text>
 <!-- sugar GRN -->
 <rect x="10" y="330" width="200" height="70" rx="10" fill="#eafaf1" stroke="#27ae60"/>
-<text x="110" y="358" text-anchor="middle" font-size="15" font-weight="bold">GRN dello zucchero</text>
-<text x="110" y="378" text-anchor="middle" font-size="12">fissi a 100 Hz</text>
+<text x="110" y="358" text-anchor="middle" font-size="15" font-weight="bold">Sugar GRNs</text>
+<text x="110" y="378" text-anchor="middle" font-size="12">fixed at 100 Hz</text>
 <!-- MN9 -->
 <rect x="620" y="330" width="210" height="70" rx="10" fill="#fef9e7" stroke="#b7950b" stroke-width="2"/>
-<text x="725" y="358" text-anchor="middle" font-size="15" font-weight="bold">MN9 (proboscide)</text>
-<text x="725" y="378" text-anchor="middle" font-size="12">lettura: Hz = voglia di mangiare</text>
+<text x="725" y="358" text-anchor="middle" font-size="15" font-weight="bold">MN9 (proboscis)</text>
+<text x="725" y="378" text-anchor="middle" font-size="12">readout: Hz = drive to feed</text>
 <line x1="210" y1="365" x2="618" y2="365" stroke="#27ae60" stroke-width="3" marker-end="url(#ar)"/>
-<text x="400" y="355" text-anchor="middle" font-size="12" fill="#27ae60">spinge (rete del connettoma)</text>
+<text x="400" y="355" text-anchor="middle" font-size="12" fill="#27ae60">drives (connectome network)</text>
 <path d="M120,262 C150,320 500,300 640,328" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2,0" marker-end="url(#inh)"/>
-<text x="470" y="300" font-size="12" fill="#c0392b">l'amaro frena</text>
-<text x="20" y="430" font-size="12" fill="#555">Controlli: 5 set di 6 neuroni GABA presi a caso (R1–R5), stesso guadagno → nessun effetto.  Lesione: togliere sNPF da questi 6 neuroni riduce l'effetto.</text>
+<text x="470" y="300" font-size="12" fill="#c0392b">bitter brakes</text>
+<text x="20" y="430" font-size="12" fill="#555">Controls: 5 sets of 6 GABA neurons taken at random (R1–R5), same gain → no effect.  Lesion: removing sNPF from these 6 neurons reduces the effect.</text>
 </svg>
 </div>
 
 <div class="card" id="dose">
-<h2>Dose-risposta: quanto l'amaro spegne il PER, e quanto la fame lo rimette</h2>
-<p class="sub">Zucchero fisso a 100 Hz. Asse x: intensità dell'amaro. Media di 30 prove, barre = errore standard.</p>
+<h2>Dose-response: how much bitter switches the PER off, and how much hunger restores it</h2>
+<p class="sub">Sugar fixed at 100 Hz. x axis: bitter intensity. Mean of 30 trials, bars = standard error.</p>
 <svg id="g" width="844" height="380"></svg>
 </div>
 
@@ -82,42 +82,42 @@ function panel(svg,ox,title,xs,xlab,series,ymax){
  });
 }
 const svg=document.getElementById("g");
-panel(svg,0,"A. Stimolo standard (Shiu)",[0,50,100],"amaro (Hz)",[
+panel(svg,0,"A. Standard stimulus (Shiu)",[0,50,100],"bitter (Hz)",[
  {c:"#888",y:[61.8,37.6,8.2],sd:[3.8,3.5,2.6]},
  {c:"#2c6fbb",y:[61.7,40.8,12.2],sd:[4.4,3.8,3.1]},
  {c:"#e67e22",dash:"5,4",y:[61.06,37.26,7.46],sd:[3.5,4.4,2.8]}],80);
-panel(svg,430,"B. Stimolo morbido",[0,100,200],"amaro (Hz)",[
+panel(svg,430,"B. Soft stimulus",[0,100,200],"bitter (Hz)",[
  {c:"#888",y:[61.5,50.9,28.1],sd:[3.6,3.9,4.1]},
  {c:"#2c6fbb",y:[62.5,52.0,43.2],sd:[3.6,3.4,4.7]},
  {c:"#e67e22",dash:"5,4",y:[60.58,50.2,28.86],sd:[3.7,4.1,4.1]}],80);
 const ns="http://www.w3.org/2000/svg";
-[["#888","sazio (controllo)",""],["#2c6fbb","fame 1, sNPF sui 6 GABA",""],["#e67e22","fame 1, 6 GABA a caso (media R1–R5)","5,4"]].forEach((l,i)=>{
+[["#888","fed (control)",""],["#2c6fbb","hunger 1, sNPF on the 6 GABA",""],["#e67e22","hunger 1, 6 random GABA (mean R1–R5)","5,4"]].forEach((l,i)=>{
  const x=60+i*260;const ln=document.createElementNS(ns,"line");ln.setAttribute("x1",x);ln.setAttribute("x2",x+28);ln.setAttribute("y1",368);ln.setAttribute("y2",368);ln.setAttribute("stroke",l[0]);ln.setAttribute("stroke-width",3);if(l[2])ln.setAttribute("stroke-dasharray",l[2]);svg.appendChild(ln);
  const t=document.createElementNS(ns,"text");t.setAttribute("x",x+34);t.setAttribute("y",372);t.setAttribute("font-size",12);t.textContent=l[1];svg.appendChild(t)});
 </script>
 
 <div class="card" id="soft">
-<h2>Cosa vuol dire "stimolo morbido"</h2>
-<p class="sub">Come simuliamo il sapore amaro sul neurone sensoriale (GRN). Soglia di sparo: 7 mV sopra il riposo.</p>
+<h2>What "soft stimulus" means</h2>
+<p class="sub">How we simulate bitter taste on the sensory neuron (GRN). Firing threshold: 7 mV above rest.</p>
 <svg width="844" height="300" viewBox="0 0 844 300">
 <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs>
-<text x="20" y="22" font-size="15" font-weight="bold">Standard (Shiu 2024): ogni evento = 69 mV</text>
-<text x="20" y="40" font-size="12" fill="#555">Il neurone spara a OGNI evento, come un metronomo.</text><text x="20" y="56" font-size="12" fill="#555">Il freno GABA non può fermarlo.</text>
-<line x1="20" y1="130" x2="400" y2="130" stroke="#ccc"/><line x1="20" y1="80" x2="400" y2="80" stroke="#999" stroke-dasharray="4,3"/><text x="404" y="84" font-size="11" fill="#555">soglia</text>
+<text x="20" y="22" font-size="15" font-weight="bold">Standard (Shiu 2024): each event = 69 mV</text>
+<text x="20" y="40" font-size="12" fill="#555">The neuron fires at EVERY event, like a metronome.</text><text x="20" y="56" font-size="12" fill="#555">The GABA brake cannot stop it.</text>
+<line x1="20" y1="130" x2="400" y2="130" stroke="#ccc"/><line x1="20" y1="80" x2="400" y2="80" stroke="#999" stroke-dasharray="4,3"/><text x="404" y="84" font-size="11" fill="#555">threshold</text>
 <g stroke="#222" stroke-width="2">
 <line x1="60" y1="130" x2="60" y2="65"/><line x1="120" y1="130" x2="120" y2="65"/><line x1="170" y1="130" x2="170" y2="65"/><line x1="250" y1="130" x2="250" y2="65"/><line x1="300" y1="130" x2="300" y2="65"/><line x1="370" y1="130" x2="370" y2="65"/></g>
-<path d="M210,185 L210,138" stroke="#c0392b" stroke-width="2" marker-end="url(#a2)"/><text x="220" y="168" font-size="12" fill="#c0392b">freno GABA: ignorato</text>
-<text x="20" y="206" font-size="12">eventi in ingresso = spari in uscita (100 Hz → 99 Hz)</text>
+<path d="M210,185 L210,138" stroke="#c0392b" stroke-width="2" marker-end="url(#a2)"/><text x="220" y="168" font-size="12" fill="#c0392b">GABA brake: ignored</text>
+<text x="20" y="206" font-size="12">input events = output spikes (100 Hz → 99 Hz)</text>
 
-<text x="440" y="22" font-size="15" font-weight="bold">Morbido: ogni evento = 4 mV</text>
-<text x="440" y="40" font-size="12" fill="#555">Servono 2+ eventi ravvicinati per sparare.</text><text x="440" y="56" font-size="12" fill="#555">Il freno può sottrarre carica e rallentare.</text>
+<text x="440" y="22" font-size="15" font-weight="bold">Soft: each event = 4 mV</text>
+<text x="440" y="40" font-size="12" fill="#555">2+ close events are needed to fire.</text><text x="440" y="56" font-size="12" fill="#555">The brake can remove charge and slow it down.</text>
 <line x1="440" y1="130" x2="820" y2="130" stroke="#ccc"/><line x1="440" y1="80" x2="820" y2="80" stroke="#999" stroke-dasharray="4,3"/>
 <path d="M440,130 L470,130 L470,108 L490,114 L500,114 L500,92 L506,94 L506,80 L508,65 L510,130 L560,130 L560,108 L600,122 L620,125 L620,103 L650,112 L660,113 L660,91 L664,92 L664,80 L666,65 L668,130 L720,130 L720,108 L760,121 L790,126 L820,128" fill="none" stroke="#222" stroke-width="2"/>
-<path d="M600,185 L600,138" stroke="#c0392b" stroke-width="2" marker-end="url(#a2)"/><text x="610" y="168" font-size="12" fill="#c0392b">freno GABA: abbassa, salta uno sparo</text>
-<text x="440" y="206" font-size="12">200 Hz in ingresso → ~66 Hz in uscita; con fame → ~56 Hz</text>
+<path d="M600,185 L600,138" stroke="#c0392b" stroke-width="2" marker-end="url(#a2)"/><text x="610" y="168" font-size="12" fill="#c0392b">GABA brake: lowers, skips a spike</text>
+<text x="440" y="206" font-size="12">200 Hz in → ~66 Hz out; with hunger → ~56 Hz</text>
 <rect x="20" y="220" width="800" height="62" rx="8" fill="#f8f9f9" stroke="#ddd"/>
-<text x="34" y="244" font-size="13">Lo standard è ottimo per "accendere" un senso, ma rende i sensori sordi a qualsiasi inibizione.</text>
-<text x="34" y="266" font-size="13">Il meccanismo sNPF agisce proprio frenando i GRN dell'amaro: con lo standard lo vediamo appena, con il morbido sì.</text>
+<text x="34" y="244" font-size="13">The standard stimulus is fine for "switching on" a sense, but it makes the sensors deaf to any inhibition.</text>
+<text x="34" y="266" font-size="13">The sNPF mechanism acts precisely by braking the bitter GRNs: with the standard stimulus we barely see it, with the soft one we do.</text>
 </svg>
 </div>
 </body></html>

@@ -1,8 +1,8 @@
-"""Rapporto dell'esplorativa E10 (produttori di peptide). Disegno e criteri: docs/esperimento_3.md
+"""Report of the exploratory E10 (peptide producers). Design and criteria: docs/esperimento_3.md
 
-Lettura per prova: frequenza media di ogni gruppo di produttori nella finestra di stimolo.
-Senza fondo: un gruppo si accende se spara (> 0 Hz in media). Con fondo: differenza da "solo fondo"
->= 1 Hz e p di Welch < 0,05 dopo Bonferroni sul numero di confronti.
+Readout per trial: mean rate of each producer group in the stimulus window.
+Without background: a group switches on if it fires (> 0 Hz on average). With background: difference from "background only"
+>= 1 Hz and Welch p < 0.05 after Bonferroni on the number of comparisons.
 """
 from __future__ import annotations
 
@@ -27,10 +27,10 @@ def report(cfg, inp: Path, out: Path):
     m = g.groupby(["fondo", "input", "group"]).rate_hz.mean().unstack("group").reindex(columns=prods)
     m.round(3).to_csv(out / "summary.csv")
     short = {p: p.removeprefix("NSC_") for p in prods}
-    L = ["# E10: la rete può accendere i produttori di peptide?", "",
-         f"{cfg['seeds']} prove per condizione, finestra di {cfg['t_run'] - cfg['defaults']['t_pre']} ms dopo {cfg['defaults']['t_pre']} ms di assestamento. "
-         "Ogni gruppo di ingresso è attivato bilateralmente a 100 Hz (stimolo standard). Cella: frequenza media del gruppo di produttori (Hz).", ""]
-    L += ["## Senza attività di fondo", "", "| Ingresso | " + " | ".join(short.values()) + " |",
+    L = ["# E10: can the network switch on the peptide producers?", "",
+         f"{cfg['seeds']} trials per condition, window of {cfg['t_run'] - cfg['defaults']['t_pre']} ms after {cfg['defaults']['t_pre']} ms of settling. "
+         "Each input group is driven bilaterally at 100 Hz (standard stimulus). Cell: mean rate of the producer group (Hz).", ""]
+    L += ["## Without background activity", "", "| Input | " + " | ".join(short.values()) + " |",
           "| --- | " + " | ".join("---" for _ in prods) + " |"]
     nof = m.loc[False] if False in m.index.get_level_values(0) else pd.DataFrame()
     lit = []
@@ -40,16 +40,16 @@ def report(cfg, inp: Path, out: Path):
         row = nof.loc[i]
         lit += [(i, p, row[p]) for p in prods if row[p] > 0]
         L.append(f"| {i} | " + " | ".join(("**%.2f**" % row[p]) if row[p] > 0 else "0" for p in prods) + " |")
-    L += ["", f"Combinazioni ingresso → produttori con attività > 0: {len(lit)}.", ""]
+    L += ["", f"Input → producer combinations with activity > 0: {len(lit)}.", ""]
     base = g[(g.input == "nessuno")]
-    L += ["## Con attività di fondo", ""]
+    L += ["## With background activity", ""]
     if len(base):
         bm = base.groupby("group").rate_hz.mean().reindex(prods)
         allr = None
-        L += ["Frequenza dei produttori con il solo fondo: " + ", ".join(f"{short[p]} {bm[p]:.2f} Hz" for p in prods) + ".", ""]
+        L += ["Producer rates with background only: " + ", ".join(f"{short[p]} {bm[p]:.2f} Hz" for p in prods) + ".", ""]
         k = len(prods) * len(inputs)
-        L += [f"Cella: Δ dal solo fondo in Hz; in grassetto se |Δ| ≥ 1 Hz e p × {k} < 0,05 (Bonferroni).", "",
-              "| Ingresso | " + " | ".join(short.values()) + " |", "| --- | " + " | ".join("---" for _ in prods) + " |"]
+        L += [f"Cell: Δ from background only in Hz; bold if |Δ| ≥ 1 Hz and p × {k} < 0.05 (Bonferroni).", "",
+              "| Input | " + " | ".join(short.values()) + " |", "| --- | " + " | ".join("---" for _ in prods) + " |"]
         hits = []
         for i in inputs:
             q = g[(g.input == i) & g.fondo]
@@ -66,7 +66,7 @@ def report(cfg, inp: Path, out: Path):
                     hits.append((i, p, d, pv))
                 cells.append(f"**{d:+.2f}**" if sig else f"{d:+.2f}")
             L.append(f"| {i} | " + " | ".join(cells) + " |")
-        L += ["", f"Effetti che passano il criterio: {len(hits)}."]
+        L += ["", f"Effects that pass the criterion: {len(hits)}."]
         for i, p, d, pv in hits:
             L.append(f"- {i} → {short[p]}: {d:+.2f} Hz (p = {pv:.1e})")
     (out / "report.md").write_text("\n".join(L) + "\n")

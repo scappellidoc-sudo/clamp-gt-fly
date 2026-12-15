@@ -1,10 +1,10 @@
-# M2: clamp sulla mosca virtuale (stimolo morbido 0,25 mV)
+# M2: clamps on the virtual fly (soft stimulus 0.25 mV)
 
-30 prove per punto; MN9 media dei due lati (Hz, media ± sd); GRN = frequenza misurata dei GRN sinistri.
+30 trials per point; MN9 mean of the two sides (Hz, mean ± sd); GRN = measured rate of the left GRNs.
 
-## Tabella di riferimento: manopola zucchero g_s
+## Lookup table: sugar knob g_s
 
-| GRN zucchero (Hz) | g = -0.9 | g = -0.79 | g = -0.75 | g = -0.66 | g = -0.5 | g = -0.42 | g = -0.29 | g = -0.25 | g = 0 | g = 0.5 | g = 0.88 | g = 1 |
+| Sweet GRNs (Hz) | g = -0.9 | g = -0.79 | g = -0.75 | g = -0.66 | g = -0.5 | g = -0.42 | g = -0.29 | g = -0.25 | g = 0 | g = 0.5 | g = 0.88 | g = 1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 25 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 3.6 ± 2.1 | 19.0 ± 5.4 | 20.9 ± 5.1 |
 | 35 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.1 ± 0.3 | 21.3 ± 3.4 | 41.6 ± 3.5 | 45.4 ± 3.2 |
@@ -15,9 +15,9 @@
 | 100 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.1 | 34.7 ± 3.4 | 44.7 ± 4.4 | 51.8 ± 3.8 | 52.0 ± 4.0 | 58.8 ± 4.2 | 68.1 ± 3.1 | 70.1 ± 3.2 | 72.4 ± 3.6 |
 | 150 | 0.0 ± 0.0 | 0.0 ± 0.0 | 2.1 ± 1.4 | 41.0 ± 2.7 | 57.4 ± 3.5 | 60.8 ± 3.3 | 64.4 ± 4.1 | 65.0 ± 3.3 | 72.4 ± 3.3 | 81.0 ± 4.1 | 85.6 ± 3.6 | 85.3 ± 4.7 |
 
-Metà del massimo del controllo: 36.2 Hz di MN9.
+Half the control maximum: 36.2 Hz of MN9.
 
-| g | S50 (Hz di GRN) | spostamento S50(0)/S50(g) | GRN misurati a 65 Hz |
+| g | S50 (GRN Hz) | shift S50(0)/S50(g) | Measured GRNs at 65 Hz |
 | --- | --- | --- | --- |
 | -0.9 | nan | nan | 71.7 |
 | -0.79 | nan | nan | 71.1 |
@@ -32,26 +32,26 @@ Metà del massimo del controllo: 36.2 Hz di MN9.
 | 0.88 | 32.6 | 1.94 | 61.6 |
 | 1 | 31.2 | 2.02 | 61.1 |
 
-Le soglie nel modello sono in Hz di GRN; la conversione in concentrazione è un passo separato (docs/esperimento_4.md).
+Thresholds in the model are in GRN Hz; conversion to concentration is a separate step (docs/esperimento_4.md).
 
-## Condizioni di clamp (lette sulla tabella)
+## Clamp conditions (read from the table)
 
-g_s = −ln(x)/ln 4, fra −0,9 e 1; x = DILP (H-insulina) o G (H-glucosio). Variante "resistenza": g_s dimezzato per x > 1. AKH = 1/G (A1) ≤ 1 in tutti i clamp, quindi g_b = 0. S50 in Hz di GRN (vuoto = oltre 150 Hz); MN9 a 65 Hz di GRN.
+g_s = −ln(x)/ln 4, between −0.9 and 1; x = DILP (H-insulin) or G (H-glucose). "Resistance" variant: g_s halved for x > 1. AKH = 1/G (A1) ≤ 1 in all clamps, hence g_b = 0. S50 in GRN Hz (empty = above 150 Hz); MN9 at 65 Hz of GRN.
 
-| Condizione | G | DILP | g_s H-ins | S50 / MN9₆₅ H-ins | g_s H-glu | S50 / MN9₆₅ H-glu | g_s H-ins resist. | S50 / MN9₆₅ |
+| Condition | G | DILP | g_s H-ins | S50 / MN9₆₅ H-ins | g_s H-glu | S50 / MN9₆₅ H-glu | g_s H-ins resist. | S50 / MN9₆₅ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Basale | 1 | 1.00 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 |
-| Euglicemico, DILP 2 | 1 | 2.00 | -0.50 | 103.4 / 0.0 | -0.00 | 63.1 / 38.7 | -0.25 | 76.3 / 17.2 |
-| Euglicemico, DILP 4 | 1 | 4.00 | -0.90 |  / 0.0 | -0.00 | 63.1 / 38.7 | -0.50 | 103.4 / 0.0 |
-| Iperglicemico K = 2, G 1.5 | 1.5 | 1.80 | -0.42 | 95.0 / 0.3 | -0.29 | 81.7 / 11.6 | -0.21 | 74.3 / 20.4 |
-| Iperglicemico K = 2, G 2 | 2 | 2.50 | -0.66 |  / 0.0 | -0.50 | 103.4 / 0.0 | -0.33 | 85.6 / 8.3 |
-| Iperglicemico K = 2, G 3 | 3 | 3.46 | -0.90 |  / 0.0 | -0.79 |  / 0.0 | -0.45 | 97.6 / 0.2 |
-| Iperglicemico K = 2, G 4 | 4 | 4.00 | -0.90 |  / 0.0 | -0.90 |  / 0.0 | -0.50 | 103.4 / 0.0 |
-| Iperglicemico K = 2, G 6 | 6 | 4.50 | -0.90 |  / 0.0 | -0.90 |  / 0.0 | -0.54 | 114.2 / 0.0 |
-| Iperglicemico K = 4, G 1 | 1 | 0.29 | +0.88 | 32.6 / 58.7 | -0.00 | 63.1 / 38.7 | +0.88 | 32.6 / 58.7 |
-| Iperglicemico K = 4, G 1.5 | 1.5 | 0.62 | +0.35 | 49.7 / 50.4 | -0.29 | 81.7 / 11.6 | +0.35 | 49.7 / 50.4 |
-| Iperglicemico K = 4, G 2 | 2 | 1.00 | -0.00 | 63.1 / 38.7 | -0.50 | 103.4 / 0.0 | -0.00 | 63.1 / 38.7 |
-| Iperglicemico K = 4, G 3 | 3 | 1.80 | -0.42 | 95.0 / 0.3 | -0.79 |  / 0.0 | -0.21 | 74.3 / 20.4 |
-| Iperglicemico K = 4, G 4 | 4 | 2.50 | -0.66 |  / 0.0 | -0.90 |  / 0.0 | -0.33 | 85.6 / 8.3 |
-| Iperglicemico K = 4, G 6 | 6 | 3.46 | -0.90 |  / 0.0 | -0.90 |  / 0.0 | -0.45 | 97.6 / 0.2 |
-| Trealosio clampato (T 2 o 0,5), G 1 | 1 | 1.00 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 |
+| Baseline | 1 | 1.00 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 |
+| Euglycaemic, DILP 2 | 1 | 2.00 | -0.50 | 103.4 / 0.0 | -0.00 | 63.1 / 38.7 | -0.25 | 76.3 / 17.2 |
+| Euglycaemic, DILP 4 | 1 | 4.00 | -0.90 |  / 0.0 | -0.00 | 63.1 / 38.7 | -0.50 | 103.4 / 0.0 |
+| Hyperglycaemic K = 2, G 1.5 | 1.5 | 1.80 | -0.42 | 95.0 / 0.3 | -0.29 | 81.7 / 11.6 | -0.21 | 74.3 / 20.4 |
+| Hyperglycaemic K = 2, G 2 | 2 | 2.50 | -0.66 |  / 0.0 | -0.50 | 103.4 / 0.0 | -0.33 | 85.6 / 8.3 |
+| Hyperglycaemic K = 2, G 3 | 3 | 3.46 | -0.90 |  / 0.0 | -0.79 |  / 0.0 | -0.45 | 97.6 / 0.2 |
+| Hyperglycaemic K = 2, G 4 | 4 | 4.00 | -0.90 |  / 0.0 | -0.90 |  / 0.0 | -0.50 | 103.4 / 0.0 |
+| Hyperglycaemic K = 2, G 6 | 6 | 4.50 | -0.90 |  / 0.0 | -0.90 |  / 0.0 | -0.54 | 114.2 / 0.0 |
+| Hyperglycaemic K = 4, G 1 | 1 | 0.29 | +0.88 | 32.6 / 58.7 | -0.00 | 63.1 / 38.7 | +0.88 | 32.6 / 58.7 |
+| Hyperglycaemic K = 4, G 1.5 | 1.5 | 0.62 | +0.35 | 49.7 / 50.4 | -0.29 | 81.7 / 11.6 | +0.35 | 49.7 / 50.4 |
+| Hyperglycaemic K = 4, G 2 | 2 | 1.00 | -0.00 | 63.1 / 38.7 | -0.50 | 103.4 / 0.0 | -0.00 | 63.1 / 38.7 |
+| Hyperglycaemic K = 4, G 3 | 3 | 1.80 | -0.42 | 95.0 / 0.3 | -0.79 |  / 0.0 | -0.21 | 74.3 / 20.4 |
+| Hyperglycaemic K = 4, G 4 | 4 | 2.50 | -0.66 |  / 0.0 | -0.90 |  / 0.0 | -0.33 | 85.6 / 8.3 |
+| Hyperglycaemic K = 4, G 6 | 6 | 3.46 | -0.90 |  / 0.0 | -0.90 |  / 0.0 | -0.45 | 97.6 / 0.2 |
+| Trehalose clamped (T 2 or 0.5), G 1 | 1 | 1.00 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 | -0.00 | 63.1 / 38.7 |

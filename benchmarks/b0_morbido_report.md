@@ -1,8 +1,8 @@
-# Curva base del PER: stimolo standard contro morbido (0,25 mV)
+# Baseline PER curve: standard versus soft stimulus (0.25 mV)
 
-30 prove per punto. GRN zucchero del lato sinistro; MN9 media dei due lati, media ± sd; P(risposta) = frazione di prove con MN9 ≥ 20 Hz. Δ = morbido − standard, p di Welch.
+30 trials per point. Left-side sweet GRNs; MN9 mean of the two sides, mean ± sd; P(response) = fraction of trials with MN9 ≥ 20 Hz. Δ = soft − standard, Welch p.
 
-| GRN obiettivo (Hz) | λ morbido (Hz) | GRN misurati std / morbido | MN9 standard | MN9 morbido | Δ | p | P(risp.) std / morbido |
+| Target GRN (Hz) | Soft λ (Hz) | Measured GRN std / soft | MN9 standard | MN9 soft | Δ | p | P(resp.) std / soft |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 10 | 1190 | 9.9 / 9.8 | 0.0 ± 0.0 | 0.0 ± 0.0 | +0.0 | nan | 0.00 / 0.00 |
 | 25 | 1603 | 25.0 / 24.8 | 0.6 ± 1.1 | 0.0 ± 0.0 | -0.6 | 0.007 | 0.00 / 0.00 |
@@ -13,6 +13,6 @@
 | 100 | 4724 | 99.2 / 99.7 | 61.1 ± 3.5 | 59.0 ± 3.5 | -2.2 | 0.018 | 1.00 / 1.00 |
 | 150 | 7446 | 147.6 / 150.7 | 71.2 ± 3.3 | 72.5 ± 3.4 | +1.3 | 0.137 | 1.00 / 1.00 |
 
-standard: MN9 massimo 71.2 Hz; metà del massimo a circa 54 Hz di GRN.
+standard: MN9 maximum 71.2 Hz; half maximum at about 54 Hz of GRN.
 
-morbido: MN9 massimo 72.5 Hz; metà del massimo a circa 65 Hz di GRN.
+morbido: MN9 maximum 72.5 Hz; half maximum at about 65 Hz of GRN.

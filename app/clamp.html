@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clamp sulla mosca virtuale</title>
-<meta name="claude:search" content="Strumento interattivo per fare un clamp metabolico su una mosca virtuale: cursori per glucosio, insulina (DILP), AKH, trealosio e giorni di dieta zuccherina spostano le manopole neurali e la curva del riflesso di estensione della proboscide. Le curve vengono da simulazioni del connettoma intero di Drosophila. Stile da tavola scientifica, con grafico dose-risposta e manopole a barre.">
+<title>Clamp on the virtual fly</title>
+<meta name="claude:search" content="Interactive tool for a metabolic clamp on a virtual fly: sliders for glucose, insulin (DILP), AKH, trehalose and days of sugar diet move the neural knobs and the curve of the proboscis extension reflex. The curves come from simulations of the whole Drosophila connectome. Scientific plate style, with a dose-response chart and bar knobs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -56,61 +56,61 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
 </head>
 <body>
 <header class="band" style="padding-bottom:0">
-  <h1>Clamp sulla mosca virtuale</h1>
-  <p class="lede">Fissa lo stato dell'emolinfa e guarda come cambia il riflesso della proboscide (PER). Le curve vengono dal connettoma intero (138.639 neuroni), simulato su GitHub e qui interpolato.</p>
+  <h1>Clamp on the virtual fly</h1>
+  <p class="lede">Fix the state of the haemolymph and watch how the proboscis reflex (PER) changes. The curves come from the whole connectome (138,639 neurons), simulated on GitHub and interpolated here.</p>
 </header>
 <main class="band grid">
-  <section class="fig" aria-label="Curva dose-risposta del PER">
+  <section class="fig" aria-label="PER dose-response curve">
     <div class="stats">
-      <div class="stat hot"><b id="s50">63 Hz</b><span>soglia S50 (GRN zucchero)</span></div>
-      <div class="stat"><b id="shift">1,00×</b><span>sensibilità rispetto al basale</span></div>
-      <div class="stat"><b id="mm">638 mM</b><span>S50 in saccarosio, stima</span></div>
+      <div class="stat hot"><b id="s50">63 Hz</b><span>S50 threshold (sugar GRNs)</span></div>
+      <div class="stat"><b id="shift">1,00×</b><span>sensitivity relative to baseline</span></div>
+      <div class="stat"><b id="mm">638 mM</b><span>S50 in sucrose, estimate</span></div>
     </div>
-    <svg id="chart" role="img" aria-label="Risposta di MN9 in funzione della frequenza dei neuroni gustativi dello zucchero"></svg>
-    <p class="note">Linea tratteggiata: mosca nutrita di riferimento. Asse sotto: frequenza dei neuroni del gusto dello zucchero (Hz); asse sopra: saccarosio equivalente, con il ponte frequenza ∝ concentrazione^0,3 (quaderno, L2).</p>
+    <svg id="chart" role="img" aria-label="MN9 response as a function of the frequency of the sugar gustatory neurons"></svg>
+    <p class="note">Dashed line: reference fed fly. Bottom axis: frequency of the sugar taste neurons (Hz); top axis: equivalent sucrose, with the bridge frequency ∝ concentration^0.3 (lab notebook, L2).</p>
   </section>
   <aside>
-    <h2>Stato dell'emolinfa</h2>
+    <h2>Haemolymph state</h2>
     <div class="presets" id="presets"></div>
-    <fieldset><legend>Variabili clampate (× basale)</legend>
-      <label for="G">Glucosio G <output id="Gv"></output></label><input id="G" type="range" min="0.25" max="6" step="0.05" value="1">
-      <label for="D">DILP (insulina) <output id="Dv"></output></label><input id="D" type="range" min="0.1" max="6" step="0.05" value="1">
-      <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP segue il glucosio (sensibilità fissa)</label></div>
+    <fieldset><legend>Clamped variables (× baseline)</legend>
+      <label for="G">Glucose G <output id="Gv"></output></label><input id="G" type="range" min="0.25" max="6" step="0.05" value="1">
+      <label for="D">DILP (insulin) <output id="Dv"></output></label><input id="D" type="range" min="0.1" max="6" step="0.05" value="1">
+      <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">DILP follows glucose (fixed sensitivity)</label></div>
       <label for="A">AKH <output id="Av"></output></label><input id="A" type="range" min="0.25" max="6" step="0.05" value="1">
-      <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH segue il glucosio (1/G)</label></div>
-      <label for="T">Trealosio T <output id="Tv"></output></label><input id="T" type="range" min="0.1" max="4" step="0.05" value="1">
-      <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trealosio in equilibrio con G</label></div>
+      <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH follows glucose (1/G)</label></div>
+      <label for="T">Trehalose T <output id="Tv"></output></label><input id="T" type="range" min="0.1" max="4" step="0.05" value="1">
+      <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose made by the fat body (0.7·G·√DILP + 0.3·AKH)</label></div>
     </fieldset>
-    <fieldset><legend>Storia</legend>
-      <label for="days">Giorni di dieta zuccherina <output id="daysv"></output></label><input id="days" type="range" min="0" max="10" step="1" value="0">
-      <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">La dopamina segue G invece delle DILP</label></div>
-      <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Ipotesi H-energia (G + T sotto soglia)</label></div>
+    <fieldset><legend>History</legend>
+      <label for="days">Days of sugar diet <output id="daysv"></output></label><input id="days" type="range" min="0" max="10" step="1" value="0">
+      <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Dopamine follows G instead of DILP</label></div>
+      <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">H-energy hypothesis (G + T below threshold)</label></div>
     </fieldset>
-    <h2 style="margin-top:14px">Manopole neurali</h2>
+    <h2 style="margin-top:14px">Neural knobs</h2>
     <div class="knobs" id="knobs"></div>
   </aside>
 </main>
 <section class="band two">
   <div>
-    <h2>Amaro: freno GABA sui neuroni dell'amaro</h2>
-    <svg id="bchart" role="img" aria-label="Risposta di MN9 allo zucchero a 65 Hz con amaro crescente"></svg>
-    <p class="note">Zucchero fisso a 65 Hz, amaro crescente. Mossa da AKH → sNPF → 6 neuroni GABA (tabella M1c). Non combinata con le manopole dello zucchero.</p>
+    <h2>Bitter: GABA brake on the bitter neurons</h2>
+    <svg id="bchart" role="img" aria-label="MN9 response to sugar at 65 Hz with increasing bitter"></svg>
+    <p class="note">Sugar fixed at 65 Hz, increasing bitter. Driven by AKH → sNPF → 6 GABA neurons (M1c table). Not combined with the sugar knobs.</p>
   </div>
   <div>
-    <h2>Come leggere le manopole</h2>
+    <h2>How to read the knobs</h2>
     <ul>
-      <li><b>Dopamina</b> (fame, Inagaki 2014) e <b>freno insulinico</b> (InR sui GRN, Arntsen 2026) cambiano quanto pesano le uscite dei neuroni del gusto. Il freno è già al massimo nella mosca nutrita: sopra DILP 1 non agisce più.</li>
-      <li><b>Stato cronico</b> (OGT, May 2019): dopo giorni di zucchero i neuroni del gusto sparano meno allo stesso stimolo (−21% a 3 giorni, −31% a 7).</li>
-      <li><b>Trealosio</b>: nessuna via propria verso i neuroni; conta solo con H-energia, quando G + T scende sotto metà del basale.</li>
+      <li><b>Dopamine</b> (hunger, Inagaki 2014) and the <b>insulin brake</b> (InR on the GRNs, Arntsen 2026) change how much the outputs of the taste neurons weigh. The brake is already at its maximum in the fed fly: above DILP 1 it no longer acts.</li>
+      <li><b>Chronic state</b> (OGT, May 2019): after days of sugar the taste neurons fire less for the same stimulus (−21% at 3 days, −31% at 7).</li>
+      <li><b>Trehalose</b>: no route of its own to the neurons; it matters only under H-energy, when G + T falls below half of baseline.</li>
     </ul>
-    <p class="note">Tabelle: M1c, M2, M2b, calibrazione L2 (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Le combinazioni fra le tabelle sono interpolate; H-energia è applicata come spostamento della soglia.</p>
+    <p class="note">Tables: M1c, M2, M2b, L2 calibration (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Combinations between the tables are interpolated; H-energy is applied as a threshold shift.</p>
   </div>
 </section>
 <script>
 {
 const DATA={"X":[25,35,50,60,65,75,100,150],"sweet":{"0":{"-0.9":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.79":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.75":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1],"-0.66":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,41.0],"-0.5":[0.0,0.0,0.0,0.0,0.0,0.3,34.7,57.4],"-0.42":[0.0,0.0,0.0,0.0,0.3,5.8,44.7,60.8],"-0.29":[0.0,0.0,0.1,2.6,11.8,30.8,51.8,64.4],"-0.25":[0.0,0.0,0.2,6.6,17.2,35.4,52.0,65.0],"0.0":[0.0,0.1,15.0,32.1,38.7,49.0,58.8,72.4],"0.5":[3.6,21.3,46.3,52.0,55.4,56.6,68.1,81.0],"0.88":[19.0,41.6,52.7,57.3,58.6,62.4,70.1,85.6],"1.0":[20.9,45.4,52.8,58.6,61.1,64.2,72.4,85.3]},"1":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,13.8,55.7],"0.0":[0.0,0.0,4.3,21.3,27.2,38.0,57.1,68.5],"1.0":[5.0,29.4,51.5,54.0,57.4,60.9,69.2,80.9]},"2":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,1.7,50.9],"0.0":[0.0,0.0,0.2,6.3,16.5,29.8,51.4,65.8],"1.0":[0.4,13.5,43.5,49.8,54.6,57.1,65.7,79.7]},"3":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,47.4],"0.0":[0.0,0.0,0.0,0.9,4.9,20.4,45.8,65.2],"1.0":[0.0,2.7,29.1,46.1,49.1,54.2,62.6,78.8]},"4":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,40.8],"0.0":[0.0,0.0,0.0,0.0,0.5,7.2,38.7,62.0],"1.0":[0.0,0.1,17.7,37.8,44.1,50.4,60.7,75.5]}},"grn65":{"1":55.9,"2":48.5,"3":41.8,"4":36.1,"0":64.8},"w":{"0.9":[0.0,0.0,1.1,14.3,20.1,31.8,58.3,70.2],"0.8":[0.0,0.0,0.0,0.7,2.9,9.0,32.6,64.2]},"B":[0,25,50,75,100,150],"bitter":{"0.0":[38.6,28.4,7.2,0.2,0.0,0.0],"1.0":[38.5,31.1,15.0,2.0,0.0,0.0],"3.0":[38.4,32.1,21.1,8.9,1.1,0.0],"6.0":[38.8,31.4,24.9,17.2,5.8,0.0],"10.0":[38.5,34.2,27.4,21.8,11.7,0.7]}};
 const X=DATA.X, $=id=>document.getElementById(id);
-const fmt=(v,d=2)=>v.toFixed(d).replace('.',',');
+const fmt=(v,d=2)=>v.toFixed(d);
 const lerp=(a,b,t)=>a+(b-a)*t;
 function interpArr(xs,ys,x){if(x<=xs[0])return ys[0];if(x>=xs[xs.length-1])return ys[ys.length-1];for(let i=0;i<xs.length-1;i++)if(x<=xs[i+1]){const t=(x-xs[i])/(xs[i+1]-xs[i]);return lerp(ys[i],ys[i+1],t)}}
 const byNum=t=>{const e=Object.entries(t).map(([k,v])=>[Number(k),v]).sort((a,b)=>a[0]-b[0]);return {gs:e.map(x=>x[0]),vs:e.map(x=>x[1])}};
@@ -125,12 +125,12 @@ const L4=Math.log(4);
 function dilpFromG(G){return 5*G*G/(G*G+4)}
 function dvDays(d){return d<=1?0:2.6*(1-Math.exp(-(d-1)/1.8))/(1-Math.exp(-6/1.8))}
 const PRE=[
- ['Nutrita',{G:1,D:1,A:1,days:0,Dauto:false,Aauto:true}],
- ['Digiuno 6 h',{G:0.8,D:0.5,A:1.5,days:0,Dauto:false,Aauto:false}],
- ['Digiuno 24 h',{G:0.6,D:0.25,A:4,days:0,Dauto:false,Aauto:false}],
- ['Euglicemico, DILP 4×',{G:1,D:4,A:1,days:0,Dauto:false,Aauto:true}],
- ['Iperglicemico 3×',{G:3,D:1,A:1,days:0,Dauto:true,Aauto:true}],
- ['Dieta zuccherina 7 g',{G:1,D:1,A:1,days:7,Dauto:false,Aauto:true}]];
+ ['Fed',{G:1,D:1,A:1,days:0,Dauto:false,Aauto:true}],
+ ['Starved 6 h',{G:0.8,D:0.5,A:1.5,days:0,Dauto:false,Aauto:false}],
+ ['Starved 24 h',{G:0.6,D:0.25,A:4,days:0,Dauto:false,Aauto:false}],
+ ['Euglycaemic, DILP 4×',{G:1,D:4,A:1,days:0,Dauto:false,Aauto:true}],
+ ['Hyperglycaemic 3×',{G:3,D:1,A:1,days:0,Dauto:true,Aauto:true}],
+ ['Sugar diet 7 d',{G:1,D:1,A:1,days:7,Dauto:false,Aauto:true}]];
 $('presets').innerHTML=PRE.map((p,i)=>'<button data-i="'+i+'">'+p[0]+'</button>').join('');
 function setPreset(i){const s=PRE[i][1];for(const k of ['G','D','A','days'])$(k).value=s[k];$('Dauto').checked=s.Dauto;$('Aauto').checked=s.Aauto;$('Tauto').checked=true;[...$('presets').children].forEach((b,j)=>b.classList.toggle('on',j==i));update()}
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(+b.dataset.i)});
@@ -138,7 +138,7 @@ function state(){
  const G=+$('G').value;let D=+$('D').value,A=+$('A').value,T=+$('T').value;
  if($('Dauto').checked){D=dilpFromG(G);$('D').value=D}
  if($('Aauto').checked){A=1/G;$('A').value=A}
- if($('Tauto').checked){T=G*Math.sqrt(1/A);$('T').value=T}
+ if($('Tauto').checked){T=0.7*G*Math.sqrt(D)+0.3*A;$('T').value=T} // revised law (notebook T1), fed fly: glycogen reserve R = 1
  const days=+$('days').value;
  const hx=$('Hglu').checked?G:D;
  const gInR=0.4*clip(-Math.log(D)/L4,0,1);
@@ -158,8 +158,8 @@ function draw(){
  if(s.wf<1){const f=lerp(1,1.674,(1-s.wf)/0.2);c=X.map(x=>interpArr(X,c,x/f))}
  const S=s50(c);
  $('s50').textContent=isNaN(S)?'> 150 Hz':Math.round(S)+' Hz';
- $('shift').textContent=isNaN(S)?'< 0,42×':fmt(S0/S)+'×';
- $('mm').textContent=isNaN(S)?'oltre la scala':Math.round(toMM(S)).toLocaleString('it-IT')+' mM';
+ $('shift').textContent=isNaN(S)?'< 0.42×':fmt(S0/S)+'×';
+ $('mm').textContent=isNaN(S)?'out of range':Math.round(toMM(S)).toLocaleString('en-US')+' mM';
  const sv1=$('chart'),{w,h}=sv(sv1),m={l:44,r:14,t:30,b:40},iw=w-m.l-m.r,ih=h-m.t-m.b;
  const xs=x=>m.l+(Math.log(x)-Math.log(25))/(Math.log(150)-Math.log(25))*iw,ys=y=>m.t+ih-y/100*ih;
  const path=arr=>arr.map((y,i)=>(i?'L':'M')+xs(X[i]).toFixed(1)+','+ys(y).toFixed(1)).join('');
@@ -167,7 +167,7 @@ function draw(){
  for(const y of [0,25,50,75,100])o+='<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+ys(y)+'" y2="'+ys(y)+'" stroke="var(--rule)"/><text class="ax" x="'+(m.l-8)+'" y="'+(ys(y)+4)+'" text-anchor="end">'+y+'</text>';
  for(const x of X)o+='<text class="ax" x="'+xs(x)+'" y="'+(h-m.b+18)+'" text-anchor="middle">'+x+'</text>';
  for(const x of [35,65,100,150])o+='<text class="ax" x="'+xs(x)+'" y="'+(m.t-10)+'" text-anchor="middle">'+Math.round(toMM(x)).toLocaleString('it-IT')+'</text>';
- o+='<text class="ax" x="'+(m.l+iw/2)+'" y="'+(h-4)+'" text-anchor="middle">GRN zucchero (Hz) · sopra: saccarosio equivalente (mM)</text>';
+ o+='<text class="ax" x="'+(m.l+iw/2)+'" y="'+(h-4)+'" text-anchor="middle">sugar GRNs (Hz) · top: equivalent sucrose (mM)</text>';
  o+='<line x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+ys(HALF)+'" y2="'+ys(HALF)+'" stroke="var(--dim)" stroke-dasharray="2 4"/>';
  o+='<path d="'+path(BASE)+'" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/>';
  o+='<path class="cur" d="'+path(c)+'" fill="none" stroke="var(--car)" stroke-width="3.5"/>';
@@ -179,11 +179,11 @@ function draw(){
  const bx=x=>M.l+x/150*IW,by=y=>M.t+IH-y/50*IH,bp=a=>a.map((y,i)=>(i?'L':'M')+bx(B[i]).toFixed(1)+','+by(y).toFixed(1)).join('');
  let q='';for(const y of [0,25,50])q+='<line x1="'+M.l+'" x2="'+(W-M.r)+'" y1="'+by(y)+'" y2="'+by(y)+'" stroke="var(--rule)"/><text class="ax" x="'+(M.l-8)+'" y="'+(by(y)+4)+'" text-anchor="end">'+y+'</text>';
  for(const x of B)q+='<text class="ax" x="'+bx(x)+'" y="'+(H-M.b+18)+'" text-anchor="middle">'+x+'</text>';
- q+='<text class="ax" x="'+(M.l+IW/2)+'" y="'+(H-2)+'" text-anchor="middle">GRN amaro (Hz)</text>';
+ q+='<text class="ax" x="'+(M.l+IW/2)+'" y="'+(H-2)+'" text-anchor="middle">bitter GRNs (Hz)</text>';
  q+='<path d="'+bp(bbase)+'" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/><path d="'+bp(bcur)+'" fill="none" stroke="var(--pru)" stroke-width="3.5"/>';
  sv2.innerHTML=q;
- const K=[['Dopamina',s.gDA,0.36,'+'],['Freno insulinico',s.gInR,0.4,'+'],['Guadagno totale GRN',s.g,1,'+'],['Stato cronico (mV)',s.dv,4,''],['Freno GABA amaro',s.gb,10,''],['Energia (pesi)',s.wf-1,0.2,'']];
- $('knobs').innerHTML=K.map(([n,v,mx,sg])=>{const pct=Math.min(100,Math.abs(v)/mx*100);return '<div class="knob"><span>'+n+'</span><div class="bar"><i class="'+(v<0?'neg':'')+'" style="left:0;width:'+pct.toFixed(1)+'%"></i></div><em>'+(v>0&&sg?'+':'')+fmt(v)+'</em></div>'}).join('')+'<p class="note">Freno insulinico: valore positivo = freno rilasciato (insulina sotto il basale).</p>';
+ const K=[['Dopamine',s.gDA,0.36,'+'],['Insulin brake',s.gInR,0.4,'+'],['Total GRN gain',s.g,1,'+'],['Chronic state (mV)',s.dv,4,''],['Bitter GABA brake',s.gb,10,''],['Energy (weights)',s.wf-1,0.2,'']];
+ $('knobs').innerHTML=K.map(([n,v,mx,sg])=>{const pct=Math.min(100,Math.abs(v)/mx*100);return '<div class="knob"><span>'+n+'</span><div class="bar"><i class="'+(v<0?'neg':'')+'" style="left:0;width:'+pct.toFixed(1)+'%"></i></div><em>'+(v>0&&sg?'+':'')+fmt(v)+'</em></div>'}).join('')+'<p class="note">Insulin brake: positive value = brake released (insulin below baseline).</p>';
 }
 function update(){draw()}
 for(const id of ['G','D','A','T','days','Dauto','Aauto','Tauto','Hglu','Hen'])$(id).addEventListener('input',()=>{if(['D'].includes(id))$('Dauto').checked=false;if(id=='A')$('Aauto').checked=false;if(id=='T')$('Tauto').checked=false;[...$('presets').children].forEach(b=>b.classList.remove('on'));update()});

@@ -91,7 +91,7 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     stim = con.index_of(stim_ids(v["stim"]), strict=True) if v.get("stim") else np.zeros(0, dtype=np.int64)
     stimuli = [engine.Stimulus(stim, float(rate), t_on=v["t_pre"], weight_mv=v.get("stim_weight_mv"))] if len(stim) else []
     if v.get("background"):
-        # attivita' di fondo: ingresso di Poisson indipendente e debole su ogni neurone, per tutta la prova
+        # background activity: weak independent Poisson input on every neuron, for the whole trial
         bg = v["background"]
         stimuli.append(engine.Stimulus(np.arange(con.n), float(bg["rate_hz"]), name="background",
                                        weight_mv=float(bg["weight_mv"])))
