@@ -99,6 +99,8 @@ footer a{color:var(--inter)}
         <div class="mcap" style="margin:-2px 0 6px">On: the blood values below come from the hours without food. Off, or as soon as you move a blood slider: you set the blood yourself, like a clinical clamp.</div>
         </div>
         <h3 style="margin:12px 0 2px;font:600 16px Inter,sans-serif">2 · Blood (haemolymph), × normal</h3>
+        <div class="mcap" style="margin-bottom:6px">Shortcuts: the standard clamps used in people, each setting glucose, infused insulin and the insulin cells below. Everything stays adjustable afterwards.</div>
+        <div class="presets" id="presets" style="margin-bottom:8px"></div>
         <div class="mcap" style="margin-bottom:6px">Fix the fly's blood chemistry directly. 1 is a normal fed fly; 2 is twice as much.</div>
         <div class="ctl">
         <label for="G">Glucose <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
@@ -222,6 +224,7 @@ function setup() {
     const o = []; for (let k = sim.ptr[i]; k < sim.ptr[i + 1]; k++) o.push([sim.tgt[k], sim.w[k]]);
     return o.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
   });
+  CLAMPS.forEach((c, k) => { const b = document.createElement('button'); b.textContent = c[0]; b.title = c[2]; b.onclick = () => clamp(k); $('presets').appendChild(b); });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('flyclamp2') || '{}'); } catch (e) {}
   for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
   for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
@@ -229,12 +232,33 @@ function setup() {
     if (['G','A','Aauto'].includes(id)) $('Cauto').checked = false;
     if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
     if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Aauto').checked = false; }
+    if (id !== 'sugar' && id !== 'bitter' && id !== 'speed') [...$('presets').children].forEach(b => b.style.borderColor = '');
     read(); }));
   if (saved.sugar === undefined) $('sugar').value = 65;
   read();
   $('load').remove();
 }
 
+// The standard human clamps, as combinations of glucose (G), infused insulin (X) and secretory capacity of the
+// insulin cells (K). In the pancreatic clamps the fly's own secretion is switched off, the way somatostatin is used
+// in people, so AKH is held at its normal level too, as glucagon is replaced there.
+const CLAMPS = [
+  ['Baseline', { G: 1, X: 0, K: 1, Aauto: true }, 'No infusion: the fly sets its own insulin.'],
+  ['Euglycaemic hyperinsulinaemic', { G: 1, X: 4, K: 1, Aauto: true }, "Insulin infused at normal glucose (DeFronzo). The fly's own insulin cells quieten down, as C-peptide falls in people."],
+  ['Hypoglycaemic hyperinsulinaemic', { G: 0.5, X: 4, K: 1, Aauto: true }, 'Insulin infused and glucose held low: the counter-regulatory state, with AKH rising.'],
+  ['Hyperglycaemic', { G: 3, X: 0, K: 1, Aauto: true }, 'Glucose raised and nothing infused: a test of how much insulin the fly can make.'],
+  ['Pancreatic, basal replacement', { G: 1, X: 1, K: 0, A: 1, Aauto: false }, 'Own secretion off and both hormones given back at normal levels: the loop is open, every value is set from outside.'],
+  ['Pancreatic, insulinopenia', { G: 1, X: 0, K: 0, A: 1, Aauto: false }, 'Own secretion off and no replacement: low insulin at normal glucose, which the blood sliders alone cannot reach.'],
+  ['Pancreatic, hyperinsulinaemic', { G: 1, X: 4, K: 0, A: 1, Aauto: false }, 'Own secretion off and insulin infused: the euglycaemic clamp with no response of the fly to blur it.'],
+];
+function clamp(k) {
+  const p = CLAMPS[k][1];
+  $('Cauto').checked = false;                      // a clamp fixes the blood, so it detaches from the clinical state
+  for (const q of ['G', 'X', 'K', 'A']) if (p[q] !== undefined) $(q).value = p[q];
+  $('Aauto').checked = p.Aauto;
+  [...$('presets').children].forEach((b, j) => b.style.borderColor = j === k ? 'var(--sugar)' : '');
+  read();
+}
 const clip = (x, a, b) => Math.max(a, Math.min(b, x)), L4 = Math.log(4), lerp = (a, b, t) => a + (b - a) * t, fmt = (v, d = 2) => v.toFixed(d);
 function interp(xs, ys, x) { if (x <= xs[0]) return ys[0]; if (x >= xs[xs.length - 1]) return ys[ys.length - 1]; for (let i = 0; i < xs.length - 1; i++) if (x <= xs[i + 1]) return lerp(ys[i], ys[i + 1], (x - xs[i]) / (xs[i + 1] - xs[i])); }
 const byNum = t => { const e = Object.entries(t).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0]); return { gs: e.map(x => x[0]), vs: e.map(x => x[1]) }; };
