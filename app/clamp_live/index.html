@@ -103,10 +103,10 @@ footer a{color:var(--inter)}
         <div class="ctl">
         <label for="G">Glucose <span id="Gv"></span></label><input type="range" id="G" min="0.25" max="6" step="0.05" value="1">
         <div class="mcap" style="margin:-2px 0 6px">Blood sugar. It drives the insulin cells and, when it falls, the hunger hormone AKH.</div>
-        <label for="D">Insulin (DILP) <span id="Dv"></span></label><input type="range" id="D" min="0.1" max="6" step="0.05" value="1">
-        <div class="mcap" style="margin:-2px 0 6px">The fly's insulin. Low insulin is the main hunger signal: it makes the sugar-tasting neurons more sensitive.</div>
-        <div class="chk"><input id="Dauto" type="checkbox"><label for="Dauto" style="margin:0">Insulin made by the fly's own insulin cells</label></div>
-        <div class="mcap" style="margin:-2px 0 6px">Off: the insulin you set is given from outside, like an injection. On: the fly's insulin cells sense the blood sugar and release insulin themselves.</div>
+        <label for="X">Insulin infused from outside <span id="Xv"></span></label><input type="range" id="X" min="0" max="4" step="0.05" value="0">
+        <div class="mcap" style="margin:-2px 0 6px">Insulin given by a drip, as in a clinical clamp. The fly's own insulin cells sense the extra insulin and release less of their own.</div>
+        <label for="D">Insulin in the blood (DILP), total <span id="Dv"></span></label><input type="range" id="D" min="0" max="6" step="0.01" value="1" disabled>
+        <div class="mcap" style="margin:-2px 0 6px">Read-only: the fly's own insulin plus any infused. The insulin cells make more when glucose is high or the fly is fed. Low insulin is the main hunger signal: it makes the sugar-tasting neurons more sensitive.</div>
         <label for="A">AKH, the hunger hormone <span id="Av"></span></label><input type="range" id="A" min="0.25" max="6" step="0.05" value="1">
         <div class="mcap" style="margin:-2px 0 6px">The fly's glucagon. It frees stored sugar and makes the hungry fly less put off by bitter food.</div>
         <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH rises when glucose falls</label></div>
@@ -217,12 +217,12 @@ function setup() {
     return o.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
   });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('flyclamp2') || '{}'); } catch (e) {}
-  for (const k of ['sugar','bitter','speed','G','D','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
-  for (const k of ['Cauto','Dauto','Aauto','Tauto','Hglu','DAspk','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
-  ['sugar','bitter','speed','G','D','A','T','fast','days','Cauto','Dauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
-    if (['G','D','A','Dauto','Aauto'].includes(id)) $('Cauto').checked = false;
-    if (id === 'D') $('Dauto').checked = false; if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
-    if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Dauto').checked = false; $('Aauto').checked = false; }
+  for (const k of ['sugar','bitter','speed','G','X','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
+  for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
+  ['sugar','bitter','speed','G','X','A','T','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
+    if (['G','A','Aauto'].includes(id)) $('Cauto').checked = false;
+    if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
+    if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Aauto').checked = false; }
     read(); }));
   if (saved.sugar === undefined) $('sugar').value = 65;
   read();
@@ -249,6 +249,11 @@ const R0 = { IPC: 5, DA0: 1, DA1: 28 };   // Hz: IPC at baseline DILP; drive of 
 // CB4202 then fires about 1.5 Hz fed and 25 Hz at full h, as TH-VUM in Marella 2012 (1 Hz fed, 25 Hz after 24 h)
 const FIRE = { DA0: 1, DA1: 24 };
 const secretion = G => 5 * G * G / (G * G + 4);   // assumed glucose sensitivity of the IPCs (DILP, × baseline)
+// insulin feedback on the IPCs (InR on all neurosecretory cells, McKim et al. 2026): their output is scaled by (S / total DILP)^IFB,
+// where S is their output without infusion, so without infusion nothing changes; with an infusion X the fly's own insulin
+// De solves De = S (S / (De + X))^IFB (closed form below, for IFB = 1). IFB = 1 is our assumption (with S = 1 and X = 3 the fly's own insulin falls by 70%).
+const IFB = 1;
+const endoDILP = (S, X) => X <= 0 ? S : (-X + Math.sqrt(X * X + 4 * S * S)) / 2;
 const daFromRate = r => clip((r - FIRE.DA0) / FIRE.DA1, 0, 1);   // CB4202 rate back to the scale of h (1 Hz -> 0, 25 Hz -> 1)
 // trehalose made by the fat body (revised law, lab notebook entry T1): a part from haemolymph glucose taken up with insulin,
 // a part from glycogen mobilised by AKH, which runs out with fasting. Baseline (G = DILP = AKH = 1, fed) gives T = 1.
@@ -263,33 +268,33 @@ const gInRof = dilp => 0.4 * lowIns(dilp), gDAof = h => 0.36 * h, gbOf = a => GB
 const GBMAX = 1;
 let ST, X = { I: 1, D: 0, A: 1 }, KN = {};
 function state() {
-  let G = +$('G').value, D = +$('D').value, A = +$('A').value, T = +$('T').value;
-  if ($('Cauto').checked) { ({ G, D, A } = fastLaw(+$('fast').value)); $('G').value = G; $('D').value = D; $('A').value = A; }
-  else {
-    if ($('Dauto').checked) { D = secretion(G); $('D').value = D; }
-    if ($('Aauto').checked) { A = 1 / G; $('A').value = A; }
-  }
+  let G = +$('G').value, A = +$('A').value, T = +$('T').value, S;
+  const Xin = +$('X').value;
+  // S: the fly's own insulin without infusion (fasting law in the clinical state, glucose-driven secretion in a clamp)
+  if ($('Cauto').checked) { let D0; ({ G, D: D0, A } = fastLaw(+$('fast').value)); S = D0; $('G').value = G; $('A').value = A; }
+  else { S = secretion(G); if ($('Aauto').checked) { A = 1 / G; $('A').value = A; } }
+  const De = endoDILP(S, Xin), D = De + Xin; $('D').value = D;
   if ($('Tauto').checked) { T = trehalose(G, D, A, +$('fast').value); $('T').value = T; }
-  // endogenous insulin: the IPCs secrete it and their rate is the haemolymph DILP (synapses + haemolymph).
-  // exogenous (clamp): the slider is the haemolymph DILP; the IPCs keep following glucose (synapses only).
-  const endo = $('Cauto').checked || $('Dauto').checked;
+  // insulin: total haemolymph DILP = the IPCs' own (De) + infused (Xin). It acts only through the haemolymph: the IPC
+  // synapses onto the circuit are left out of the network (notebook I1).
   const days = +$('days').value, Hglu = $('Hglu').checked, DAspk = $('DAspk').checked, E = G + T;
   const wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
-  return { G, D, A, T, days, Hglu, DAspk, endo, dv: dvDays(days), wf, rIPC: R0.IPC * (endo ? D : secretion(G)) };
+  return { G, D, S, Xin, De, A, T, days, Hglu, DAspk, dv: dvDays(days), wf, rIPC: R0.IPC * De };
 }
 // steady state of the knobs (where the slow part is heading): used for the curves
 function steady(st) {
   const h = lowIns(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
   return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC, daSpk: st.DAspk, gInR };
 }
-// slow part: the IPCs fire; haemolymph DILP follows their rate (endogenous) or the clamp slider (exogenous); dopamine and AKH -> sNPF with tau 1 s
+// slow part: the IPCs fire, braked by the total DILP; haemolymph DILP = their rate + infusion; dopamine and AKH -> sNPF with tau 1 s
 const TAU = 1000;
 function slow(dts) {
   if (!ST || dts <= 0) return;
   const k = 1 - Math.exp(-dts / TAU);
-  X.I += ((ST.endo ? Math.max(0.05, sim.modRate.IPC / R0.IPC) : ST.D) - X.I) * k;
+  // haemolymph DILP = the IPCs' own insulin (their measured rate) + infused insulin; the IPCs are braked by the total (InR)
+  X.I += (Math.max(0.05, sim.modRate.IPC / R0.IPC) + ST.Xin - X.I) * k;
   const h = lowIns(ST.Hglu ? ST.G : X.I);
-  sim.modHz.IPC = ST.rIPC; sim.modHz.DA = R0.DA0 + R0.DA1 * h;
+  sim.modHz.IPC = R0.IPC * ST.S * Math.pow(ST.S / Math.max(0.05, X.I), IFB); sim.modHz.DA = R0.DA0 + R0.DA1 * h;
   // dopamine gain: from the computed signal h (proxy, default) or from the measured rate of the hunger neuron CB4202 (switch)
   const hDA = ST.DAspk ? daFromRate(sim.modRate.DA) : h;
   X.D += (hDA - X.D) * k; X.A += (ST.A - X.A) * k;
@@ -308,10 +313,10 @@ function read() {
   sim.setDv(ST.dv);
   sim.sugarHz = lamFor('sugar', +$('sugar').value); sim.bitterHz = lamFor('bitter', +$('bitter').value);
   $('sugarV').textContent = $('sugar').value + ' Hz'; $('bitterV').textContent = $('bitter').value + ' Hz';
-  for (const [k, v] of [['G', ST.G], ['D', ST.D], ['A', ST.A], ['T', ST.T]]) $(k + 'v').textContent = fmt(v) + '×';
+  for (const [k, v] of [['G', ST.G], ['D', ST.D], ['X', ST.Xin], ['A', ST.A], ['T', ST.T]]) $(k + 'v').textContent = fmt(v) + '×';
   $('daysv').textContent = ST.days; $('fastv').textContent = $('fast').value + ' h'; $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
   slow(0.001); knobs(); requestCurve();
-  const sv = {}; for (const k of ['sugar','bitter','speed','G','D','A','T','fast','days']) sv[k] = +$(k).value; for (const k of ['Cauto','Dauto','Aauto','Tauto','Hglu','DAspk','Hen']) sv[k] = $(k).checked;
+  const sv = {}; for (const k of ['sugar','bitter','speed','G','X','A','T','fast','days']) sv[k] = +$(k).value; for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) sv[k] = $(k).checked;
   try { localStorage.setItem('flyclamp2', JSON.stringify(sv)); } catch (e) {}
 }
 // dose-response curves from the live network (worker; if the browser does not allow it, in chunks in the page)

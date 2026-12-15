@@ -1,6 +1,7 @@
 """Adds the modulatory neurons of the single model (M3) to data.json.
 
-- IPC (18, role endocrine_IPC): insulin cells of the pars intercerebralis.
+- IPC (18, role endocrine_IPC): insulin cells of the pars intercerebralis; inputs only (their outputs onto the circuit
+  are left out, notebook I1).
 - CB4202 (1, dopaminergic, role DA): the single midline dopamine neuron of the MX0 lineage, best FlyWire candidate
   for the hunger neuron TH-VUM (Marella et al. 2012; notebook V1). It gets no input from the sugar GRNs.
 - CB0573 (2, already among the 620) stays an ordinary network neuron: it is driven by the sugar GRNs, so it is not
@@ -36,9 +37,13 @@ c = c.groupby(['Presynaptic_ID', 'Postsynaptic_ID'])['Excitatory x Connectivity'
 E = D['edges']
 keep = [k for k in range(len(E['pre'])) if E['pre'][k] < nb and E['post'][k] < nb]
 E = dict(pre=[E['pre'][k] for k in keep], post=[E['post'][k] for k in keep], w=[E['w'][k] for k in keep])
+# IPC outputs onto the rest of the circuit are left out: driven at 100-400 Hz they change no neuron of the whole brain
+# beyond noise (notebook I1), so insulin acts only through the haemolymph. Their inputs and IPC -> IPC edges stay.
+ipc_set = set(ipc)
+c = c[~(c.Presynaptic_ID.isin(ipc_set) & ~c.Postsynaptic_ID.isin(ipc_set))]
 for r in c.itertuples(index=False):
     E['pre'].append(idx[r[0]]); E['post'].append(idx[r[1]]); E['w'].append(int(r[2]))
 print('IPC + CB4202', len(new), 'added<->rest synapses:', len(c), 'total weight', int(c['Excitatory x Connectivity'].abs().sum()))
 D['neurons'], D['edges'] = N, E
-D['meta'].update(n=len(N), e=len(E['w']), mod='M3: IPC (18) and CB4202 (1, hunger dopamine, candidate TH-VUM) as modulatory neurons')
+D['meta'].update(n=len(N), e=len(E['w']), mod='M3: IPC (18, inputs only) and CB4202 (1, hunger dopamine, candidate TH-VUM) as modulatory neurons')
 json.dump(D, open(P, 'w'), separators=(',', ':'))
