@@ -454,6 +454,12 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **DH44 checked too.** McKim warn that the two medial groups of 6 (DH44 and DMS) are told apart only indirectly. Our 6 `sensor_DH44_PI` ids all carry the FlyWire peptide annotation `Dh44` (known_nt), cell type DH44, hemibrain type PI1, and are disjoint from the 6 `NSC_DMS` ids already in `ids/fafb783_explore.csv`. No mix-up: nothing to change.
 - **Not re-run.** No sweep used the CN rule, so no past result changes.
 
+### M3b · 2026-12-15 · Silencing the insulin cells, so that low insulin at normal glucose is reachable again
+- **Problem.** Once the IPC were braked by total DILP through their own InR (McKim et al. 2026), haemolymph insulin stopped being a free input: it is now the IPC output plus any infusion, and the feedback defends it. The hypoinsulinaemic clamp at normal glucose, which M2 used to tell H-insulin from H-glucose apart, was no longer a reachable state.
+- **Change.** A slider K in the live app, secretory capacity of the IPC, from 1 (normal fly) to 0 (silenced), applied to their secretion S before the InR feedback, so the loop stays consistent. It is labelled as a genetic manipulation, not a clamp: IPC silencing or DILP knockdown (Broughton et al. 2005, doi:[10.1073/pnas.0405775102](https://doi.org/10.1073/pnas.0405775102)). Simone's framing: it is the fly equivalent of somatostatin in a human pancreatic clamp.
+- **Checked in the browser.** Normal fly: S50 64 Hz, 0.99×, IPC 5.1 Hz. K = 0 at normal glucose: haemolymph DILP 0.09×, IPC 0 Hz, hunger dopamine CB4202 19.8 Hz, S50 33 Hz (1.89×) — low insulin at normal glucose, restored. K = 0 with infusion 2×: DILP 2.00×, S50 66 Hz (0.95×) — a clean exogenous clamp with no feedback. Returning to K = 1 gives the fed numbers back.
+- **Note.** 1.89× at K = 0 is close to the 2.01× of a 24 h fast, because both act through the same low-insulin signal; the fast differs in also raising AKH and lowering glucose.
+
 ## 4. What is proven and what is not
 
 **Proven.**

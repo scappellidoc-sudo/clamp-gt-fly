@@ -121,6 +121,12 @@ footer a{color:var(--inter)}
         <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Low-energy hypothesis</label></div>
         <div class="mcap" style="margin:-2px 0 6px">If glucose plus trehalose fall below half the normal level, every neuron works a little weaker. An untested idea, off by default.</div>
         </div>
+        <h3 style="margin:12px 0 2px;font:600 16px Inter,sans-serif">3 · Genetic manipulation</h3>
+        <div class="mcap" style="margin-bottom:6px">Not a clamp: a change to the fly itself, kept apart from the blood settings above.</div>
+        <div class="ctl">
+        <label for="K">Insulin cells silenced <span id="Kv"></span></label><input type="range" id="K" min="0" max="1" step="0.05" value="1">
+        <div class="mcap" style="margin:-2px 0 6px">How much insulin the fly's own cells can still make: 1 is a normal fly, 0 is a fly whose insulin cells are switched off (IPC silencing, or DILP knockdown, as in Broughton et al. 2005). Use it to hold insulin low while blood sugar stays normal, which the blood sliders alone cannot do: the insulin cells sense their own hormone and push it back up. Set it to 0 and then infuse insulin for a clean clamp with no feedback, the way somatostatin is used in human clamp studies.</div>
+        </div>
       </div>
     <div class="col">
     <div class="card">
@@ -217,9 +223,9 @@ function setup() {
     return o.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
   });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('flyclamp2') || '{}'); } catch (e) {}
-  for (const k of ['sugar','bitter','speed','G','X','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
+  for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
   for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
-  ['sugar','bitter','speed','G','X','A','T','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
+  ['sugar','bitter','speed','G','X','K','A','T','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
     if (['G','A','Aauto'].includes(id)) $('Cauto').checked = false;
     if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
     if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Aauto').checked = false; }
@@ -269,17 +275,18 @@ const GBMAX = 1;
 let ST, X = { I: 1, D: 0, A: 1 }, KN = {};
 function state() {
   let G = +$('G').value, A = +$('A').value, T = +$('T').value, S;
-  const Xin = +$('X').value;
+  const Xin = +$('X').value, K = +$('K').value;   // K: secretory capacity of the IPCs (1 normal, 0 silenced)
   // S: the fly's own insulin without infusion (fasting law in the clinical state, glucose-driven secretion in a clamp)
   if ($('Cauto').checked) { let D0; ({ G, D: D0, A } = fastLaw(+$('fast').value)); S = D0; $('G').value = G; $('A').value = A; }
   else { S = secretion(G); if ($('Aauto').checked) { A = 1 / G; $('A').value = A; } }
+  S *= K;   // silencing the IPCs scales what they can secrete, before the InR feedback
   const De = endoDILP(S, Xin), D = De + Xin; $('D').value = D;
   if ($('Tauto').checked) { T = trehalose(G, D, A, +$('fast').value); $('T').value = T; }
   // insulin: total haemolymph DILP = the IPCs' own (De) + infused (Xin). It acts only through the haemolymph: the IPC
   // synapses onto the circuit are left out of the network (notebook I1).
   const days = +$('days').value, Hglu = $('Hglu').checked, DAspk = $('DAspk').checked, E = G + T;
   const wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
-  return { G, D, S, Xin, De, A, T, days, Hglu, DAspk, dv: dvDays(days), wf, rIPC: R0.IPC * De };
+  return { G, D, S, K, Xin, De, A, T, days, Hglu, DAspk, dv: dvDays(days), wf, rIPC: R0.IPC * De };
 }
 // steady state of the knobs (where the slow part is heading): used for the curves
 function steady(st) {
@@ -314,9 +321,10 @@ function read() {
   sim.sugarHz = lamFor('sugar', +$('sugar').value); sim.bitterHz = lamFor('bitter', +$('bitter').value);
   $('sugarV').textContent = $('sugar').value + ' Hz'; $('bitterV').textContent = $('bitter').value + ' Hz';
   for (const [k, v] of [['G', ST.G], ['D', ST.D], ['X', ST.Xin], ['A', ST.A], ['T', ST.T]]) $(k + 'v').textContent = fmt(v) + '×';
+  $('Kv').textContent = ST.K >= 1 ? 'no, normal fly' : ST.K <= 0 ? 'fully, makes none' : Math.round((1 - ST.K) * 100) + '%';
   $('daysv').textContent = ST.days; $('fastv').textContent = $('fast').value + ' h'; $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
   slow(0.001); knobs(); requestCurve();
-  const sv = {}; for (const k of ['sugar','bitter','speed','G','X','A','T','fast','days']) sv[k] = +$(k).value; for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) sv[k] = $(k).checked;
+  const sv = {}; for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) sv[k] = +$(k).value; for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) sv[k] = $(k).checked;
   try { localStorage.setItem('flyclamp2', JSON.stringify(sv)); } catch (e) {}
 }
 // dose-response curves from the live network (worker; if the browser does not allow it, in chunks in the page)
