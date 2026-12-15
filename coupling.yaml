@@ -6,9 +6,15 @@
 # `assumption` and must be swept, not trusted.
 #
 # Layers (protocol v0.3): B sensors, C IPC hypothesis, D trehalose energy via glia.
-# Layers H and B_h below hold the rules of experiment X1 (generic hunger h as a controlled
-# variable). The live clamp app (app/clamp_live, model M3) does not read this file: its state
-# rules are in app/clamp_live/index.html (see docs/QUADERNO.md, entries L2 and M3).
+#
+# Layer C is humoral, not synaptic. McKim et al. 2026 (doi:10.7554/eLife.102684) find almost no synaptic
+# output from the brain's neurosecretory cells, and our own experiment I1 (benchmarks/i1_report.md) confirms it
+# in this model: all 18 IPC driven at up to 400 Hz leave every other neuron of the brain unchanged. So a layer C
+# rule must act on its targets as a bath (gain or threshold on InR-expressing neurons), never by expecting the
+# IPC firing rate to travel along the graph. InR is expressed in every NSC class (McKim et al. 2026, Fig. 9).
+# Layers H and B_h below hold the rules of experiment X1 (generic hunger h as a controlled variable).
+# The live clamp app (app/clamp_live, model M3) does not read this file: its state rules are in
+# app/clamp_live/index.html (see docs/QUADERNO.md, entries L2, M3 and I1).
 
 rules:
   - name: DH44_glucose_sensor
@@ -24,13 +30,13 @@ rules:
 
   - name: CN_glucose_sensor
     layer: B
-    roles: [endocrine_CRZ_pars_lateralis]
+    roles: [CN_glucose_pair]
     mode: drive
     rmax_hz: 50
     inputs:
       - {var: G, K: 4.0, n: 2, w: 1.0}
       - {var: T, K: 20.0, n: 2, w: 0.3}
-    evidence: "Oh et al. 2019: CN respond to glucose 1-20 mM via Glut1, Hex-C, KATP. CN pair identity in FAFB still to verify (confidence: check)."
+    evidence: "Oh et al. 2019: CN respond to glucose 1-20 mM via Glut1, Hex-C, KATP. The pair is now identified: McKim et al. 2026 (doi:10.7554/eLife.102684) show only one of the three l-NSC-CRZ pairs is the glucose sensor, the others carry the branch to DNg27 (wings, egg laying). Split derived from the FAFB v783 connectome in experiments/crz_subgroups.py: 2 cells with no DNg27 output against 4 with 11-29 synapses onto it. Until 2026-12-15 this drive went to all 6, which also switched on the DNg27 branch."
     origin: legacy/02_per_overlay_sensori_v783.ipynb
 
   - name: Hugin_glucose
@@ -75,6 +81,9 @@ rules:
       - {var: hunger, K: 0.7, n: 4, w: 1.0}
     evidence: "Inagaki et al. 2014: starvation reduces bitter sensitivity only after about 24 hours, via AKH (corpora cardiaca) -> sNPF from the lateral neurosecretory cells -> sNPFR on GABAergic neurons -> inhibition of the bitter GRNs (indirect: sNPFR does not act on the bitter GRNs themselves) [corrected on 11/12: not tachykinin]. Here the effect is simplified as a reduced gain of the bitter GRNs. gmax and K: assumption."
 
+  # Note (2026-12-15): this rule drives the nutrient sensors themselves and asks what their synapses do.
+  # X1 found nothing reaches PER this way, and I1 now shows the same for the IPC alone at extreme rates.
+  # Kept as the definition of the X1 experiment; do not reuse it as a model of hormone action.
   - name: X1_satiety_sensors
     layer: B_h
     roles: [sensor_Hugin_RG, sensor_DH44_PI, endocrine_CRZ_pars_lateralis, endocrine_IPC]

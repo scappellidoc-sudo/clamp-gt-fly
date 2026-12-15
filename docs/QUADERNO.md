@@ -437,6 +437,23 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Transcriptomic atlases.** The central brain atlas of 2025 (Cell Genomics, portal flycns.com; about 330,000 neurons, cerebrum and gnathal ganglia) links transcriptomic clusters to FlyWire hemilineages. The 6 GABA neurons are three primary (embryonic) types, CB0159, CB0211 and CB0860, without a hemilineage in FlyWire, so they cannot be linked directly. The portal is not reachable from this environment's network.
 - **Conclusion.** sNPFR in the 6 GABA neurons stays a hypothesis: Inagaki 2014 show sNPFR is needed in GABA neurons (vGAT knockdown), not which ones. The experiment that would decide: the sNPF-R knock-in T2A-GAL4 line (Deng et al. 2019, chemoconnectome) matched to CB0159, CB0211 and CB0860 by NeuronBridge, or the flycns.com atlas if its primary GABAergic gnathal clusters can be told apart.
 
+### I1 · 2026-12-15 · Do the insulin-producing cells act on the taste circuit through synapses?
+- **Question (Simone).** Before removing the IPC synapses, prove that even a very high IPC firing rate has no synaptic effect on any neuron of the circuit we study.
+- **Why.** McKim et al. 2026 (doi:[10.7554/eLife.102684](https://doi.org/10.7554/eLife.102684)) report almost no synaptic output from the brain's neurosecretory cells. The M3 app instead gave the IPC a fast synaptic effect.
+- **Design.** Whole brain, 30 trials of 1.2 s per condition. All 18 IPC driven with the hard Poisson stimulus at 100, 200 and 400 Hz, sweet GRNs (left) silent or at 65 Hz (soft stimulus), against two independent controls. Positive control: the dopaminergic pair CB0573 at 200 Hz (direct synapses on the sweet GRNs). Readout: every neuron of the brain, plus MN9 per trial. `configs/i1_ipc_output.yaml`, `experiments/report_i1.py`.
+- **Result.** With the sugar off and the IPC at 385 Hz, no other neuron in the brain fires a single spike. With sugar at 65 Hz no neuron changes beyond the noise between the two controls, and the MN9 difference contains zero at every rate (IPC 400 Hz: −2.1 to +2.4 Hz). The positive control changes 132 circuit neurons and raises MN9 by 6.3 Hz (3.9 to 8.6), so the test does detect real effects.
+- **Live sub-circuit.** Same answer: with the same random stream, deleting the 7 IPC → circuit edges (9 synapses) changes 0 of 53,726 circuit spikes over 10 trials at IPC 400 Hz. 21 of the 28 outgoing IPC edges in the app data are IPC → IPC.
+- **Correction to M3.** The "IPC at 20 Hz: −3 Hz on MN9 near threshold" reported in M3 was noise, not an effect.
+- **Consequence.** Layer C must be humoral. A hormone rule acts as a bath on InR-expressing targets; the IPC firing rate must never be expected to travel along the graph. Noted at the top of `coupling.yaml`.
+- **Evidence.** `benchmarks/i1_report.md`, `benchmarks/i1_summary.csv`, `benchmarks/i1_subcircuit.json`.
+
+### L4 · 2026-12-15 · Which corazonin neurons are the glucose sensors
+- **Problem.** `CN_glucose_sensor` sent the glucose drive to all 6 `endocrine_CRZ_pars_lateralis`. McKim et al. 2026 show only one pair are the internal glucose sensors of Oh et al. 2019; the others carry the branch to the descending neuron DNg27 (wing neuropil, egg laying). The drive was therefore also switching on a motor branch.
+- **Method.** Their supplementary table is not reachable from this environment, so the split was derived from the FAFB v783 connectome itself (`experiments/crz_subgroups.py`, `benchmarks/crz_subgroups.csv`).
+- **Result.** A clean 2 + 4 split, one cell per side on each side of it: 720575940609268316 (left, 4 output synapses) and 720575940620332141 (right, 18) have no DNg27 output at all; the other four send 11 to 29 synapses to DNg27 and have it as their strongest target. The pair with no DNg27 output is the glucose sensor pair, now the role `CN_glucose_pair` in `ids/fafb783_mckim2026.csv`; the branch is `CRZ_DNg27_branch`.
+- **DH44 checked too.** McKim warn that the two medial groups of 6 (DH44 and DMS) are told apart only indirectly. Our 6 `sensor_DH44_PI` ids all carry the FlyWire peptide annotation `Dh44` (known_nt), cell type DH44, hemibrain type PI1, and are disjoint from the 6 `NSC_DMS` ids already in `ids/fafb783_explore.csv`. No mix-up: nothing to change.
+- **Not re-run.** No sweep used the CN rule, so no past result changes.
+
 ## 4. What is proven and what is not
 
 **Proven.**
@@ -454,6 +471,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 12. The two Inagaki routes work specifically in the model: the gain of the sugar GRNs shifts S50 (2× at g = 1) with no evident limit; the gain of the 6 GABA neurons shifts B50 up to 2.3× (g = 10), with diminishing returns, without touching the response to sugar (M1c).
 13. With the soft stimulus the 620-neuron sub-circuit reproduces the whole brain on all the knobs of M1c and M2b (182 conditions, r ≥ 0.996, mean error about 1 Hz): it can be the live model (M3).
 
+14. In this model the IPC have no synaptic effect on the taste circuit, nor on any other neuron of the brain, even at 400 Hz (I1). Hormone layers must be humoral.
 **Not proven.**
 1. No effect of biochemical quantities (glucose, trehalose, insulin): X1 uses a generic hunger. The neuromodulation parameters are not yet calibrated on behavioural data.
 2. No biological validation of our own: the correspondence between MN9 activity in the model and the PER in the animal rests on Shiu's work, not on our own comparison with behavioural data.
@@ -483,6 +501,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-13 | Everything on GitHub is written in English; the conversation stays in Italian | Simone's choice |
 | 2026-12-14 | The clinical state (hours of fasting, days of sugar diet) is its own layer, outside the haemolymph: in the live app it sets G, DILP and AKH unless the haemolymph is clamped. Fasting law = log-linear through the former presets (0 h: 1, 1, 1; 6 h: 0.8, 0.5, 1.5; 24 h: 0.6, 0.25, 4), an assumption | Simone's request, to keep "who the fly is" apart from the hormones and the stimulus |
 | 2026-12-14 | Insulin has two sources in the live app. Endogenous (clinical state, or "DILP secreted by the IPCs"): the IPCs fire at 5 Hz × 5G²/(G²+4) (assumed glucose sensitivity) and their rate is the haemolymph DILP, so insulin acts through IPC synapses and the haemolymph. Exogenous (clamp): the DILP slider sets the haemolymph directly and the IPCs keep following glucose, so the added insulin acts only through the haemolymph | Simone's request: in a clamp the insulin comes from outside |
+| 2026-12-15 | Layer C (hormones) is humoral, never synaptic; the CN glucose drive goes to the 2 sensor cells only | I1, L4, McKim et al. 2026 |
 | 2026-12-15 | Insulin in the live app revised (I1, McKim 2026): IPC → circuit synapses removed (no effect at 100-400 Hz); total DILP = the IPCs' own + infused; the IPCs are braked by the total DILP through InR, De = S·(S/(De+X))^β with β = 1 (assumed), unchanged without infusion; InR brake on the GRNs and low-insulin signal read the total. Supersedes the previous row | Simone's choice (decision card after McKim 2026) |
 | 2026-12-14 | The dopamine gain keeps the computed hunger h as a proxy (default). A test switch in the live app makes it follow the measured CB0573 rate (2 Hz → 0, 30 Hz → full) instead; with it the fed fly already has dopamine gain 0.36 from the sugar stimulus alone (S50 64 → 55 Hz, 1.16×), which shows the unverified sugar → dopamine loop | Simone's choice (decision card) |
 | 2026-12-14 | Trehalose law revised (T1): T = 0.7 · G · √DILP + 0.3 · AKH · e^(−hours/12). AKH raises trehalose by mobilising glycogen, which runs out with fasting; insulin helps the fat body take up glucose. Replaces T = G · √(1/AKH), which went the wrong way for AKH | Simone's request; literature in T1 |
