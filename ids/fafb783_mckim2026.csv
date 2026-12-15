@@ -1,0 +1,9 @@
+role,confidence,root_id,side,cell_type,hemibrain_type,note
+CN_glucose_pair,high,720575940609268316,left,CRZ,,"l-NSC-CRZ with no DNg27 output (4 outgoing synapses in all): the internal glucose sensor pair of Oh et al. 2019. Subgroup split derived from the FAFB v783 connectome after McKim et al. 2026 (doi:10.7554/eLife.102684)"
+CN_glucose_pair,high,720575940620332141,right,CRZ,,"l-NSC-CRZ with no DNg27 output (18 outgoing synapses in all): the internal glucose sensor pair of Oh et al. 2019. Subgroup split derived from the FAFB v783 connectome after McKim et al. 2026 (doi:10.7554/eLife.102684)"
+CRZ_DNg27_branch,high,720575940610895474,left,CRZ,,"l-NSC-CRZ projecting to DNg27 (29 synapses): wing neuropil and egg laying branch, not a glucose sensor (McKim et al. 2026)"
+CRZ_DNg27_branch,high,720575940614254534,left,CRZ,,"l-NSC-CRZ projecting to DNg27 (16 synapses): wing neuropil and egg laying branch, not a glucose sensor (McKim et al. 2026)"
+CRZ_DNg27_branch,high,720575940619845552,right,CRZ,,"l-NSC-CRZ projecting to DNg27 (21 synapses): wing neuropil and egg laying branch, not a glucose sensor (McKim et al. 2026)"
+CRZ_DNg27_branch,high,720575940642666440,right,CRZ,,"l-NSC-CRZ projecting to DNg27 (11 synapses): wing neuropil and egg laying branch, not a glucose sensor (McKim et al. 2026)"
+control_DA_CB0573,high,720575940625867056,left,CB0573,,"Positive control for I1: dopaminergic pair with direct synapses on sweet GRNs (FlyWire annotations, Schlegel et al. 2024)"
+control_DA_CB0573,high,720575940631349335,right,CB0573,,"Positive control for I1: dopaminergic pair with direct synapses on sweet GRNs (FlyWire annotations, Schlegel et al. 2024)"

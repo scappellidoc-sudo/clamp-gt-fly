@@ -332,6 +332,23 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 - **Limite.** Per l'amaro sotto fame il cervello intero non ha la tabella con guadagno zucchero e freno GABA insieme: lì la curva dal vivo non ha riferimento.
 - **App.** `app/clamp_live/`, [Clamp sulla mosca virtuale (dal vivo)](https://claude.ai/artifact/HaShgERsUpkvgWN7nJrdvp).
 
+### I1 · 2026-12-15 · Do the insulin-producing cells act on the taste circuit through synapses?
+- **Question (Simone).** Before removing the IPC synapses, prove that even a very high IPC firing rate has no synaptic effect on any neuron of the circuit we study.
+- **Why.** McKim et al. 2026 (doi:[10.7554/eLife.102684](https://doi.org/10.7554/eLife.102684)) report almost no synaptic output from the brain's neurosecretory cells. The M3 app instead gave the IPC a fast synaptic effect.
+- **Design.** Whole brain, 30 trials of 1.2 s per condition. All 18 IPC driven with the hard Poisson stimulus at 100, 200 and 400 Hz, sweet GRNs (left) silent or at 65 Hz (soft stimulus), against two independent controls. Positive control: the dopaminergic pair CB0573 at 200 Hz (direct synapses on the sweet GRNs). Readout: every neuron of the brain, plus MN9 per trial. `configs/i1_ipc_output.yaml`, `experiments/report_i1.py`.
+- **Result.** With the sugar off and the IPC at 385 Hz, no other neuron in the brain fires a single spike. With sugar at 65 Hz no neuron changes beyond the noise between the two controls, and the MN9 difference contains zero at every rate (IPC 400 Hz: −2.1 to +2.4 Hz). The positive control changes 132 circuit neurons and raises MN9 by 6.3 Hz (3.9 to 8.6), so the test does detect real effects.
+- **Live sub-circuit.** Same answer: with the same random stream, deleting the 7 IPC → circuit edges (9 synapses) changes 0 of 53,726 circuit spikes over 10 trials at IPC 400 Hz. 21 of the 28 outgoing IPC edges in the app data are IPC → IPC.
+- **Correction to M3.** The "IPC at 20 Hz: −3 Hz on MN9 near threshold" reported in M3 was noise, not an effect.
+- **Consequence.** Layer C must be humoral. A hormone rule acts as a bath on InR-expressing targets; the IPC firing rate must never be expected to travel along the graph. Noted at the top of `coupling.yaml`.
+- **Evidence.** `benchmarks/i1_report.md`, `benchmarks/i1_summary.csv`, `benchmarks/i1_subcircuit.json`.
+
+### L4 · 2026-12-15 · Which corazonin neurons are the glucose sensors
+- **Problem.** `CN_glucose_sensor` sent the glucose drive to all 6 `endocrine_CRZ_pars_lateralis`. McKim et al. 2026 show only one pair are the internal glucose sensors of Oh et al. 2019; the others carry the branch to the descending neuron DNg27 (wing neuropil, egg laying). The drive was therefore also switching on a motor branch.
+- **Method.** Their supplementary table is not reachable from this environment, so the split was derived from the FAFB v783 connectome itself (`experiments/crz_subgroups.py`, `benchmarks/crz_subgroups.csv`).
+- **Result.** A clean 2 + 4 split, one cell per side on each side of it: 720575940609268316 (left, 4 output synapses) and 720575940620332141 (right, 18) have no DNg27 output at all; the other four send 11 to 29 synapses to DNg27 and have it as their strongest target. The pair with no DNg27 output is the glucose sensor pair, now the role `CN_glucose_pair` in `ids/fafb783_mckim2026.csv`; the branch is `CRZ_DNg27_branch`.
+- **DH44 checked too.** McKim warn that the two medial groups of 6 (DH44 and DMS) are told apart only indirectly. Our 6 `sensor_DH44_PI` ids all carry the FlyWire peptide annotation `Dh44` (known_nt), cell type DH44, hemibrain type PI1, and are disjoint from the 6 `NSC_DMS` ids already in `ids/fafb783_explore.csv`. No mix-up: nothing to change.
+- **Not re-run.** No sweep used the CN rule, so no past result changes.
+
 ## 4. Cosa è dimostrato e cosa no
 
 **Dimostrato.**
@@ -349,6 +366,8 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 12. Le due vie di Inagaki funzionano nel modello in modo specifico: il guadagno dei GRN zucchero sposta S50 (2× a g = 1) senza limite evidente; il guadagno dei 6 neuroni GABA sposta B50 fino a 2,3× (g = 10), con rendimento decrescente, senza toccare la risposta allo zucchero (M1c).
 
 13. Con lo stimolo morbido il sottocircuito di 620 neuroni riproduce il cervello intero su tutte le manopole di M1c e M2b (182 condizioni, r ≥ 0,996, errore medio circa 1 Hz): può essere il modello dal vivo (M3).
+
+14. In this model the IPC have no synaptic effect on the taste circuit, nor on any other neuron of the brain, even at 400 Hz (I1). Hormone layers must be humoral.
 
 **Non dimostrato.**
 1. Nessun effetto di grandezze biochimiche (glucosio, trealosio, insulina): X1 usa una fame generica. I parametri della neuromodulazione non sono ancora calibrati su dati comportamentali.
@@ -374,6 +393,7 @@ Il braccio C di X1 è la versione "imposta a mano" del punto 3. (Aggiornamento d
 | 2026-12-10 | Sweep restano su GitHub Actions (motore NumPy); GPU in riserva | E7: una T4 vale un job di Actions |
 | 2026-12-12 | Integrare gli zuccheri con un bagno interno con bersagli (strategia S2) | Scelta di Simone; documento "M1 · Strategia S2" |
 | 2026-12-12 | Primo uso del bagno: clamp classici a gradini (basale, iperinsulinemico euglicemico, iperglicemico a 6 gradini con sensibilità al glucosio delle DILP scelta); rampa rimandata | Scelta di Simone: gli stati stazionari si adattano al test PER di 1 s |
+| 2026-12-15 | Layer C (hormones) is humoral, never synaptic; the CN glucose drive goes to the 2 sensor cells only | I1, L4, McKim et al. 2026 |
 | 2026-12-13 | Modello unico nell'app: 640 neuroni con stimolo morbido, IPC e CB0573 come neuroni modulatori, curve dose-risposta dalla stessa rete; cervello intero come riferimento | Scelta di Simone; M3 |
 | 2026-12-12 | Stimolo morbido di riferimento: 0,25 mV per evento, λ dalla curva di `benchmarks/calib/transfer.csv` | C1, regola fissata prima |
 
