@@ -1,0 +1,182 @@
+[
+ {
+  "sugar_grn_hz": 0,
+  "condition": "control_B",
+  "ipc_hz": 0,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 0,
+  "largest_change_neuron": "-",
+  "mn9_control": 0,
+  "mn9": 0,
+  "mn9_diff_ci95": [
+   0,
+   0
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 0,
+  "condition": "IPC_50",
+  "ipc_hz": 45,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 0,
+  "largest_change_neuron": "-",
+  "mn9_control": 0,
+  "mn9": 0,
+  "mn9_diff_ci95": [
+   0,
+   0
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 0,
+  "condition": "IPC_100",
+  "ipc_hz": 81.6,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 0,
+  "largest_change_neuron": "-",
+  "mn9_control": 0,
+  "mn9": 0,
+  "mn9_diff_ci95": [
+   0,
+   0
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 0,
+  "condition": "IPC_200",
+  "ipc_hz": 139.2,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 0,
+  "largest_change_neuron": "-",
+  "mn9_control": 0,
+  "mn9": 0,
+  "mn9_diff_ci95": [
+   0,
+   0
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 0,
+  "condition": "IPC_400",
+  "ipc_hz": 212.5,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 0,
+  "largest_change_neuron": "-",
+  "mn9_control": 0,
+  "mn9": 0,
+  "mn9_diff_ci95": [
+   0,
+   0
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 0,
+  "condition": "positive_CB0573_200",
+  "ipc_hz": 0,
+  "n_circuit_neurons_changed": 6,
+  "largest_change_hz": 140.13,
+  "largest_change_neuron": "CB0573",
+  "mn9_control": 0,
+  "mn9": 0,
+  "mn9_diff_ci95": [
+   0,
+   0
+  ],
+  "changed": "CB0159 7.5; CB0812 18.2; CB0573 140.1; CB0016 3.3; CB0573 139.8; CB0812 5.2"
+ },
+ {
+  "sugar_grn_hz": 65,
+  "condition": "control_B",
+  "ipc_hz": 0,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 2.27,
+  "largest_change_neuron": "CB0911",
+  "mn9_control": 37.2,
+  "mn9": 38.5,
+  "mn9_diff_ci95": [
+   -0.8,
+   3.5
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 65,
+  "condition": "IPC_50",
+  "ipc_hz": 45,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 1.53,
+  "largest_change_neuron": "LB3b",
+  "mn9_control": 37.2,
+  "mn9": 37.1,
+  "mn9_diff_ci95": [
+   -1.9,
+   1.8
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 65,
+  "condition": "IPC_100",
+  "ipc_hz": 81.9,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 1.53,
+  "largest_change_neuron": "LB3b",
+  "mn9_control": 37.2,
+  "mn9": 37.1,
+  "mn9_diff_ci95": [
+   -1.9,
+   1.8
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 65,
+  "condition": "IPC_200",
+  "ipc_hz": 139,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 1.53,
+  "largest_change_neuron": "LB3b",
+  "mn9_control": 37.2,
+  "mn9": 37.1,
+  "mn9_diff_ci95": [
+   -1.9,
+   1.8
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 65,
+  "condition": "IPC_400",
+  "ipc_hz": 212.4,
+  "n_circuit_neurons_changed": 0,
+  "largest_change_hz": 1.53,
+  "largest_change_neuron": "LB3b",
+  "mn9_control": 37.2,
+  "mn9": 37.1,
+  "mn9_diff_ci95": [
+   -1.9,
+   1.8
+  ],
+  "changed": ""
+ },
+ {
+  "sugar_grn_hz": 65,
+  "condition": "positive_CB0573_200",
+  "ipc_hz": 0,
+  "n_circuit_neurons_changed": 128,
+  "largest_change_hz": 117.97,
+  "largest_change_neuron": "CB0573",
+  "mn9_control": 37.2,
+  "mn9": 43.5,
+  "mn9_diff_ci95": [
+   4.3,
+   8.4
+  ],
+  "changed": "DNge040 1.9; CB0553 4.7; CB0473 6.6; DNge101 4.1; CB0896 2.2; DNg38 2.0; CB0538 2.4; CB0807 3.6"
+ }
+]

@@ -1,0 +1,3 @@
+role,confidence,root_id,side,cell_type,hemibrain_type,note
+control_DA_CB0573,high,720575940625867056,left,CB0573,,"Positive control for I1: dopaminergic pair with direct synapses on sweet GRNs (FlyWire annotations, Schlegel et al. 2024)"
+control_DA_CB0573,high,720575940631349335,right,CB0573,,"Positive control for I1: dopaminergic pair with direct synapses on sweet GRNs (FlyWire annotations, Schlegel et al. 2024)"
