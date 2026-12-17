@@ -76,6 +76,11 @@ groups:
       - {name: chronic sugar diet, value: "dv up to 2.6 mV at 7 days", unit: mV, status: calibrated, sweep: "dv 1 to 4 mV (M2b)", source: "M2b with L2: the presynaptic GRN calcium of May et al. 2019 (0.79 at 3 days, 0.69 at 7) corresponds to dv ≈ 1.7 and ≈ 2.6 mV.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const dvDays = d => d <= 1 ? 0 : 2.6 *"}}
       - {name: low-energy hypothesis (H-energy), value: "weights × (1 − 0.2·clip((1 − G − T)/0.5))", status: assumed, sweep: "weights × 0.9 and × 0.8 (M2b)", source: "Our own option: trehalose shortage weakens every synapse. Not calibrated; off by default."}
 
+      - {name: lambda transfer table, value: "GRN target Hz to Poisson lambda, 800 to 9000 Hz", status: derived, source: "C1: measured input-output curve of the sweet and bitter GRNs at 0.25 mV per event (benchmarks/calib/transfer.csv). Lets a stimulus be commanded in GRN Hz, as Shiu defines it.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const TR = { lam: [800, 1100, 1300, 1500, 2500, 3750, 5000, 6500, 8500, 9000]"}}
+      - {name: hunger-neuron firing scale, value: "1 Hz to 25 Hz maps to h 0 to 1", status: published, source: "Marella et al. 2012: TH-VUM fires at about 1 Hz fed and 25 Hz after 24 h. Used to read the gain off the neuron's own measured rate (the optional switch), which agrees with the proxy h (V2).", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const FIRE = { DA0: 1, DA1: 24 }"}}
+      - {name: haemolymph DILP filter, value: 1, unit: s, status: assumed, source: "M3: the haemolymph insulin follows the IPC rate with a first-order filter; the time constant is ours, chosen so the live state settles within a few seconds of a slider move.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const TAU = 1000"}}
+      - {name: trials per point in the live app, value: 4, unit: trials, status: assumed, sweep: "8 per point when checking against the whole brain (V2)", source: "Chosen for interactivity; the whole-brain sweeps use 30. Points near threshold are therefore noisy in the app, which is why the calibration points are read off the sweeps, not the app.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "SEEDS = 4"}}
+
   - id: bridge
     title: Concentration to GRN frequency bridge
     note: >-
@@ -84,3 +89,20 @@ groups:
     params:
       - {name: frequency-concentration exponent, value: 0.305, unit: "", status: assumed, source: "L2: obtained by matching the shape of two psychometric curves (PER over about 1.5 decades of concentration in Arntsen et al. 2026; MN9 from 10% to 90% between about 42 and 120 Hz of GRN in B0m), not measured. A shift F in concentration is worth F^0.3 in frequency: starvation 7.5× → 1.85×, Inagaki 4.6× → 1.59×, bitter 4.8× → 1.61×. To be replaced with measured GRN dose-response curves.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "toMM = hz => 638 * Math.pow(hz / S0, 1 / 0.305)"}}
       - {name: fed reference sensitivity, value: 638, unit: mM sucrose, status: published, source: "Arntsen et al. 2026, Fig. 2A: S50 of fed wild-type females, read from the figure (±3 percentage points on the bars). Anchors the mM scale shown in the app.", where: app/clamp_live/index.html}
+
+# Numeric constants of the live app that are not model parameters. The completeness check in
+# experiments/params_table.py fails if a constant is neither in the table above nor set aside here,
+# so a new knob cannot be added to the app without appearing in one of the two places.
+app_constants_ignored:
+  COL: colours of the neuron groups in the display
+  ORDER: drawing order of the neuron groups
+  SPEEDS: playback speeds of the animation
+  cv: canvas element
+  bgc: offscreen canvas for the background
+  byNum: helper that sorts a table's numeric keys
+  matchedSugar: helper that reads a state's own S50 off the table (Inagaki's protocol)
+  BASE: the fed control curve, read from the whole-brain table
+  BX: the bitter dose axis of the whole-brain table
+  endoDILP: closed form of the InR feedback, whose exponent IFB is in the table
+  daFromRate: maps the measured CB4202 rate to h, with the scale FIRE in the table
+  trehalose: the trehalose law, whose constants TRE are in the table
