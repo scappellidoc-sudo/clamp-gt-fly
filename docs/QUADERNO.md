@@ -481,6 +481,13 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Reading.** This is the quantitative form of a rule the project already followed: report state effects as ratios between conditions measured at the same w_syn, never as thresholds in Hz. It also sets the resolution of the model: a state effect smaller than about 1.2× is not distinguishable from a calibration error in w_syn.
 - **Evidence.** run [50109514188](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/50109514188); `benchmarks/w1_report.md`, `benchmarks/w1_summary.csv`.
 
+### V1 · 2026-12-17 · CB4202 on the template brain: does it look like TH-VUM?
+- **Question.** The last of the three checks on the hunger dopamine neuron (V2 and V3 are above): does the FlyWire candidate CB4202 (root 720575940621875821) sit where Marella et al. 2012 put TH-VUM, that is unpaired, on the midline, with broad arbors in the ventral SEZ? Run by the preprint thread; scripts in `experiments/vum/v1_*.py` with `README_v1.md` (PR [#14](https://github.com/scappellidoc-sudo/clamp-gt-fly/pull/14)).
+- **Method.** The skeleton is streamed out of the Zenodo supplement of Schlegel et al. 2024 (doi:[10.5281/zenodo.10877326](https://doi.org/10.5281/zenodo.10877326), 5.3 GB) one row group at a time, then registered FAFB14 → JRC2018F with navis, through a bridging path that ends in an elastix transform, and drawn inside the template mesh.
+- **Result.** 36,134 nodes, 19,093.8 µm of cable, no soma in the skeleton. In JRC2018F the arbor spans y 147.2-255.1 µm against a template range of 16.7-268.3, so it lies in the ventral half of the brain, and it straddles the midline (x = 313.5) with roughly symmetric spread on the two sides. Dense and broad. Qualitatively that is the TH-VUM morphology of Marella 2012.
+- **Limits, and they matter.** The comparison is against a template brain, not against the original light-microscopy stacks, which are not reachable from our environment; and there is no quantitative shape score, because NBLAST against the hemibrain cannot help when the hemibrain does not contain the SEZ (V2). This is a consistency check, not an identification. Simone will compare by eye with the published figures.
+- **Where the three checks leave us.** V1 says the shape fits, V2 says CB4202 is the only unpaired dopaminergic neuron of the VUM lineage, V3 says it has no synapses with the gustatory neurons. The wording the project will use is "the best connectomic candidate for TH-VUM, by these criteria and with these limits", not an identification. Nothing in the model changes: the dopamine gain stays an equation on the sugar GRNs.
+
 ## 4. What is proven and what is not
 
 **Proven.**
