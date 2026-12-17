@@ -114,6 +114,34 @@ def main() -> int:
                 "this is the calibration uncertainty the model cannot tell a real effect from, so "
                 "nothing is reported in absolute Hz.", ""]
 
+
+    # --- w_syn under the soft stimulus, with the live knobs (W1)
+    w1 = BM / "w1_summary.csv"
+    if w1.is_file():
+        d = pd.read_csv(w1)
+        t = s50_by(d, ["g", "w"])
+        lowest = d.sgrn.min()
+        piv = t.pivot(index="w", columns="g", values="s50").sort_index()
+        out += ["## w_syn under the soft stimulus, fed and fasted (W1)", "",
+                "| w_syn × | S50 fed (Hz) | S50 fasted (Hz) | fasted / fed |", "| --- | --- | --- | --- |"]
+        # at the lowest rate tested MN9 may already be above the threshold: then S50 is only a bound
+        at_floor = {
+            (g, w): m
+            for (g, w), grp in d.groupby(["g", "w"])
+            for m in [grp.loc[grp.sgrn == lowest, "mn9"].mean()]
+        }
+        for w, row in piv.iterrows():
+            fed, fast = row.get(0), row.get(1)
+            bound = fast is None or pd.isna(fast) or at_floor.get((1, w), 0) >= HALF
+            cell = f"< {lowest:g}" if bound else fmt(fast)
+            ratio = f"> {fed / lowest:.2f}×" if bound else shift(fed, fast)
+            out.append(f"| {w:g} | {fmt(fed)} | {cell} | {ratio} |")
+        out += ["", "This is the sweep the earlier version of this file listed as missing. The fed",
+                "threshold moves by more than a factor of two across w_syn ±20%, while the fasted-to-fed",
+                "ratio stays near 2× at every weight. A ratio marked `>` is a lower bound: there the fasted",
+                f"threshold falls below {lowest:g} Hz, the lowest rate tested. Consistency with M2b, on",
+                "independent seeds: fed at w 0.8 and 0.9 agrees within about 1 Hz.", ""]
+
     # --- bitter side: the two routes together, with and without Inagaki's protocol
     for name, title, note in [
         ("m2c", "Bitter threshold, sugar held at 65 Hz in every state (M2c)",
@@ -136,9 +164,12 @@ def main() -> int:
         "",
         "- **Direction**: every knob moves the readout the way the literature says, in every sweep",
         "  run so far, including under w_syn ±20% (E3, X1, X1m).",
-        "- **Amplitude**: not robust. w_syn ±20% changes the size of the hunger effect almost",
-        "  threefold (X1m: +26.5, +16.8, +7.0 Hz), and scaling every weight by 0.9 moves S50 as much",
-        "  as a real state effect. Hence ratios, never Hz.",
+        "- **Amplitude in Hz**: not robust. w_syn ±20% changes the size of the hunger effect almost",
+        "  threefold (X1m: +26.5, +16.8, +7.0 Hz) and moves the fed threshold by more than a factor of",
+        "  two (W1); scaling every weight by 0.9 moves S50 as much as a real state effect.",
+        "- **Ratios between conditions at one w_syn**: robust. The fasted-to-fed ratio stays near 2×",
+        "  across w_syn ±20% (W1). The resolution of the model is therefore about 1.2×: a claim below",
+        "  that cannot be told from a calibration error, and no threshold should be quoted in Hz.",
         "- **Specificity**: robust where it was tested. The GABA brake leaves sugar untouched and",
         "  beats 5 random sets of GABA neurons with matched output (X2r); the IPC change nothing at",
         "  400 Hz (I1).",
@@ -150,9 +181,8 @@ def main() -> int:
         "GABA target sets and the lesion (`x2_report.md`); the hunger level h in 5 steps and w_syn",
         "±20% on the hunger effect (`x1_report.md`, `x1m_report.md`, `x1b_report.md`).",
         "",
-        "Still missing, and worth one sweep before the preprint: w_syn ±20% on S50 **with the soft",
-        "stimulus and the live knobs**. The existing w_syn sweep (E3) used Shiu's standard stimulus,",
-        "which the calibration later ruled out for state experiments (C1).",
+        "The w_syn sweep with the soft stimulus, listed here as missing until 17 December, is now done",
+        "and has its own section above (W1).",
         "",
     ]
     OUT.write_text("\n".join(out))

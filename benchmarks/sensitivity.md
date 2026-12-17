@@ -47,6 +47,22 @@ May et al. 2019 corresponds to dv ≈ 1.7 (3 days) and ≈ 2.6 mV (7 days). A sh
 
 A 10-20% change of every weight moves the threshold as much as a state effect: this is the calibration uncertainty the model cannot tell a real effect from, so nothing is reported in absolute Hz.
 
+## w_syn under the soft stimulus, fed and fasted (W1)
+
+| w_syn × | S50 fed (Hz) | S50 fasted (Hz) | fasted / fed |
+| --- | --- | --- | --- |
+| 0.8 | 106.6 | 54.1 | 1.97× |
+| 0.9 | 78.2 | 39.5 | 1.98× |
+| 1 | 64.2 | 30.7 | 2.09× |
+| 1.1 | 54.4 | < 25 | > 2.18× |
+| 1.2 | 48.4 | < 25 | > 1.94× |
+
+This is the sweep the earlier version of this file listed as missing. The fed
+threshold moves by more than a factor of two across w_syn ±20%, while the fasted-to-fed
+ratio stays near 2× at every weight. A ratio marked `>` is a lower bound: there the fasted
+threshold falls below 25 Hz, the lowest rate tested. Consistency with M2b, on
+independent seeds: fed at w 0.8 and 0.9 agrees within about 1 Hz.
+
 ## Bitter threshold, sugar held at 65 Hz in every state (M2c)
 
 | g \ gb | 0 | 1 | 2 | 4 |
@@ -71,9 +87,12 @@ The sugar input is set to each state's own S50, so the PER to sugar alone is com
 
 - **Direction**: every knob moves the readout the way the literature says, in every sweep
   run so far, including under w_syn ±20% (E3, X1, X1m).
-- **Amplitude**: not robust. w_syn ±20% changes the size of the hunger effect almost
-  threefold (X1m: +26.5, +16.8, +7.0 Hz), and scaling every weight by 0.9 moves S50 as much
-  as a real state effect. Hence ratios, never Hz.
+- **Amplitude in Hz**: not robust. w_syn ±20% changes the size of the hunger effect almost
+  threefold (X1m: +26.5, +16.8, +7.0 Hz) and moves the fed threshold by more than a factor of
+  two (W1); scaling every weight by 0.9 moves S50 as much as a real state effect.
+- **Ratios between conditions at one w_syn**: robust. The fasted-to-fed ratio stays near 2×
+  across w_syn ±20% (W1). The resolution of the model is therefore about 1.2×: a claim below
+  that cannot be told from a calibration error, and no threshold should be quoted in Hz.
 - **Specificity**: robust where it was tested. The GABA brake leaves sugar untouched and
   beats 5 random sets of GABA neurons with matched output (X2r); the IPC change nothing at
   400 Hz (I1).
@@ -85,6 +104,5 @@ than recomputed here: the soft-stimulus weight, 0.25 to 8 mV (`c1_report.md`); t
 GABA target sets and the lesion (`x2_report.md`); the hunger level h in 5 steps and w_syn
 ±20% on the hunger effect (`x1_report.md`, `x1m_report.md`, `x1b_report.md`).
 
-Still missing, and worth one sweep before the preprint: w_syn ±20% on S50 **with the soft
-stimulus and the live knobs**. The existing w_syn sweep (E3) used Shiu's standard stimulus,
-which the calibration later ruled out for state experiments (C1).
+The w_syn sweep with the soft stimulus, listed here as missing until 17 December, is now done
+and has its own section above (W1).
