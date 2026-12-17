@@ -472,6 +472,15 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Consequence for the model.** Nothing changes: the dopamine gain stays an equation on the sugar GRNs (DopEcR acts by diffusion and is not in the connectome), and CB4202's own synapses move MN9 within the noise (V1, V2). The identity claim stays a candidate.
 - **Open.** V.1 (registration on JRC2018 and comparison with the TH-VUM image) is not done: the FlyWire skeletons are on Zenodo (5.3 GB) and the FlyLight image stacks are not reachable from this environment, so the comparison would be visual against the published figure. The maleCNS and BANC leg of V.2 needs a run on Actions, as for the earlier BANC checks.
 
+### W1 · 2026-12-17 · How much does w_syn move the PER threshold, with the soft stimulus?
+- **Why.** w_syn is the critical parameter of the platform, and X1 and E3 swept it ±20% with Shiu's standard stimulus, which C1 later ruled out for state experiments. The robustness statement therefore did not cover the protocol actually in use. Asked for by the preprint thread (roadmap step 1.6); sweeps are run here.
+- **Design.** w_syn × 0.8, 0.9, 1.0, 1.1, 1.2, crossed with the fed state (g = 0) and the fasted one (g = 1), soft stimulus, 8 sugar rates, 30 trials: 80 jobs (`configs/w1_wsyn_soft.yaml`, `experiments/report_w1.py`).
+- **Consistency with the earlier tables.** Fed, w 0.8: S50 106.6 Hz here against 105.6 in M2b; w 0.9: 78.2 against 79.1; w 1: 64.2 against 63.1 (M2 control). Independent seeds, within about 1 Hz: the grid can be trusted.
+- **Result, absolute thresholds: not robust.** Fed S50 runs from 106.6 Hz at w 0.8 to 48.4 Hz at w 1.2, that is 0.60× to 1.32× in sensitivity. A ±20% error in w_syn moves the threshold more than a sugar-rich diet of 7 days does (0.72×).
+- **Result, the state effect: robust.** Within each w_syn the fed/fasted ratio is 1.97, 1.98, 2.09, > 2.18 and > 1.94 for w 0.8 to 1.2 (the last two are lower bounds: the fasted S50 falls below 25 Hz, the lowest rate tested). The hunger effect stays at about 2× across the whole range, while the absolute numbers move by a factor of two.
+- **Reading.** This is the quantitative form of a rule the project already followed: report state effects as ratios between conditions measured at the same w_syn, never as thresholds in Hz. It also sets the resolution of the model: a state effect smaller than about 1.2× is not distinguishable from a calibration error in w_syn.
+- **Evidence.** run [50109514188](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/50109514188); `benchmarks/w1_report.md`, `benchmarks/w1_summary.csv`.
+
 ## 4. What is proven and what is not
 
 **Proven.**
@@ -498,7 +507,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 ## 5. Known limits
 - The LIF model has no neuromodulation, plasticity, gap junctions or slow dynamics: metabolic effects can enter only as current, threshold or gain.
 - Synaptic signs inferred from the predicted neurotransmitter.
-- Strong sensitivity to w_syn: a state effect equal to a 20% gain change cannot be told apart from a calibration error.
+- Strong sensitivity to w_syn: a state effect equal to a 20% gain change cannot be told apart from a calibration error. Quantified with the soft stimulus in W1: absolute thresholds move 0.60× to 1.32× over ±20%, the fed/fasted ratio does not; effects below about 1.2× are below the resolution of the model.
 - Right gustatory side of FAFB incomplete.
 
 ## 6. Decisions
