@@ -505,6 +505,15 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Said plainly in `coupling.yaml`.** No corazonin neuron shares a single synapse with any of the 18 IPC, in either direction, nor with any DH44 neuron. Oh et al. 2019 show GRASP and functional coupling, not synapses, and attribute the signal to sNPF on its receptor, so this does not contradict them; but it means any coupling from CN to insulin in our model is an assumption written in that file, never a connection read off the graph. The evidence line now says so.
 - **Not done here.** Reports do not yet print the per-neuron breakdown; the E10 report is the natural first place for it. No sweep has been re-run: existing results keep only the role means.
 
+### H2 · 2026-12-21 · Do the two corazonin subgroups answer glucose the same way? (predictions written before the run)
+- **Why.** H1 gave the sweeps a per-neuron readout; the corazonin role is where it should be pointed first. The six l-NSC-CRZ cells split in two, on two independent features: the pair 720575940609268316 (left) and 720575940620332141 (right) sends nothing to DNg27 and takes its input from ascending neurons, while the other four send 11-29 synapses to DNg27 and take theirs from the sensory pair CB4246 (preprint thread, PR #17, `benchmarks/crz_identity.md`). Every sweep run so far averaged the role over all six, so an effect in opposite directions would never have been seen.
+- **Design.** `configs/h2_crz_glucose.yaml` (`experiments/make_h2_config.py`), 14 jobs: haemolymph glucose clamped at 1, 2.5, 5, 7.5, 10, 15 and 20 mM, trehalose at 20 mM, sugar GRNs at 100 Hz with the soft stimulus, background as in E10, 30 trials. Layer B rules on in the `glucosio` arm and **off** in `glucosio_senza_regole`, which runs the same glucose levels with no coupling rule at all, so that whatever moves there is the simulation's own noise. Read per neuron: both corazonin roles, the 18 IPC, DH44 and Hugin. Report `experiments/report_h2.py`.
+- **Predictions, written before the run (asked for by the preprint thread, so the result cannot be read after the fact).**
+  1. The four cells of `CRZ_DNg27_branch` should answer little or not at all, since their input is CB4246 and not the glucose path.
+  2. Nothing should reach the IPC through synapses, because there are none: no corazonin neuron shares a single synapse with any of the 18 insulin cells. If the IPC rate moves, it moves through a rule we wrote in `coupling.yaml`, or it is noise.
+- **New capability needed for this.** Sweeps could clamp only the generic hunger variable; `glucose_levels` and `trehalose_mm` now clamp G and T, which the layer B rules read. Same arm machinery as the hunger levels, no change to the physics.
+- **Status.** Pipeline tested locally on two conditions with 2 trials; the 14 jobs go to Actions. Result to be written here under this entry.
+
 ## 4. What is proven and what is not
 
 **Proven.**

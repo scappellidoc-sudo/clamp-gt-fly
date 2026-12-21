@@ -36,8 +36,10 @@ def load_cfg(path):
         a = {**cfg["defaults"], **(a or {})}
         for h in a.get("hunger_levels", [None]):
             for bh in a.get("bitter_levels", [0]):
-                name = arm + ("" if h is None else f"_h{h:g}") + (f"_b{bh:g}" if bh else "")
-                variants[name] = {**a, "arm": arm, "hunger": h, "bitter_hz": bh}
+                for g in a.get("glucose_levels", [None]):
+                    name = (arm + ("" if h is None else f"_h{h:g}") + (f"_b{bh:g}" if bh else "")
+                            + ("" if g is None else f"_g{g:g}"))
+                    variants[name] = {**a, "arm": arm, "hunger": h, "bitter_hz": bh, "glucose_mm": g}
     cfg["_variants"] = variants
     return cfg
 
@@ -72,15 +74,26 @@ def readout_ids(cfg):
 
 
 def state_arrays(v, con):
-    """Clamped hunger state of a variant as per-neuron arrays (shared by all trials), or None."""
-    if v.get("hunger") is None or not (v.get("layers") or v.get("inline_rules")):
+    """Clamped state of a variant as per-neuron arrays (shared by all trials), or None.
+
+    `hunger` is the generic hunger variable of X1; `glucose_mm` clamps haemolymph glucose, which
+    the layer B rules of coupling.yaml read as G (trehalose follows it at the resting ratio
+    unless `trehalose_mm` is given).
+    """
+    if not (v.get("layers") or v.get("inline_rules")):
+        return None
+    if v.get("hunger") is None and v.get("glucose_mm") is None:
         return None
     rules = state.load_rules(layers=set(v["layers"])) if v.get("layers") else []
     if v.get("rules"):
         rules = [r for r in rules if r["name"] in set(v["rules"])]
     rules = rules + list(v.get("inline_rules") or [])
-    h = float(v["hunger"])
-    sa = state.apply([state.MetabolicState(levels={"hunger": h, "satiety": 1.0 - h})], con, rules)
+    h = None if v.get("hunger") is None else float(v["hunger"])
+    levels = {} if h is None else {"hunger": h, "satiety": 1.0 - h}
+    g = v.get("glucose_mm")
+    ms = state.MetabolicState(G=0.0 if g is None else float(g),
+                              T=float(v.get("trehalose_mm", 0.0)), levels=levels)
+    sa = state.apply([ms], con, rules)
     first = lambda x: None if x is None else x[0]
     return engine.StateArrays(drive_hz=first(sa.drive_hz), dv_th=first(sa.dv_th), out_gain=first(sa.out_gain))
 
@@ -141,6 +154,7 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     df.insert(2, "arm", v.get("arm", variant))
     df.insert(3, "hunger", v.get("hunger"))
     df.insert(4, "bitter_hz", v.get("bitter_hz", 0))
+    df.insert(5, "glucose_mm", v.get("glucose_mm"))
     df.to_csv(out / f"trials_{variant}_{rate:g}.csv", index=False)
     if grows:
         gdf = pd.DataFrame(grows)
