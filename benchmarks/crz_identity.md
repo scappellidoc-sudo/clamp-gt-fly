@@ -138,3 +138,56 @@ the corazonin and sNPF co-expression, the efferent projection by the NCC, the co
 insulin-producing cells, and the ascending arborisation. The two-group split is firm and now
 rests on three independent features, but the identification of the pair as Oh's CN pair still
 rests entirely on McKim's criterion and on our own reading of it. The `check` flag stays.
+
+## Why all four criteria fail: they describe the class, not the pair
+
+The bibliography thread found the explanation, from Kapan N, Lushchak OV, Luo J, Nässel DR,
+*Cell Mol Life Sci* 69(23):4051-66, 2012, doi:10.1007/s00018-012-1097-z, and the review of
+Nässel and colleagues, *Frontiers in Physiology* 4:252, 2013, doi:10.3389/fphys.2013.00252
+(PMC3775311). Those two papers were read by that thread, not here.
+
+The cells Oh et al. call CN belong to a group described before them: the DLP, dorsal lateral
+peptidergic neurons, part of the lateral neurosecretory cells. **As a group**, and not as a
+subset of it, the DLP co-express sNPF and corazonin, and their axons project to the dendritic
+region of the insulin-producing cells in the pars intercerebralis, as well as to the
+tritocerebrum and the corpora cardiaca.
+
+So the molecular and morphological criteria of Oh et al. are properties of the whole class. They
+could not have separated a pair out of it, and the four negative results above were predictable
+rather than surprising. Oh's pair is defined by an intersection of genetic drivers — by what a
+line happens to label — and not by any anatomical or molecular trait that a connectome carries.
+
+That also explains the specific failure of the measurement attempted here: the literature says
+the projection is to the *dendritic region* of the IPCs, and the distances measured above were
+to IPC somata, which lie in the cortex. The region was wrong, independently of the result.
+
+**Consequence for the paper.** The pair cannot be identified as Oh's CN pair from FlyWire by any
+route we have found, and probably not by any route at all, because the defining criterion is not
+of a kind that a connectome records. The two-group split is firm, on three independent features.
+The identification is not, and the `check` flag should be treated as permanent rather than
+pending, unless someone registers a Gal4 intersection against the volume.
+
+## An open question: fructose, and the fourteen unidentified cells
+
+Also from the bibliography thread: Nässel reports that the Gr43a-expressing brain neurons are
+four pairs in the region of the lateral neurosecretory cells, and Miyamoto and Amrein, *Fly*
+8(1):19-25, 2014, doi:10.4161/fly.27241, state in their abstract that activation of Gr43a in the
+brain is probably mediated by corazonin. If those were the same cells, our corazonin role would
+also be a fructose sensor.
+
+What FlyWire can and cannot say about it:
+
+- There is **no Gr43a annotation anywhere** in the Schlegel et al. 2024 table, so the question
+  cannot be settled here.
+- The lateral neurosecretory cells of FlyWire comprise the 6 CRZ, 8 ITP, 5 to 6 DH31, and
+  **14 cells typed only as `lNSC_unknown`**, in exactly seven left-right pairs, all endocrine,
+  all efferent by the NCC, none with a recorded transmitter. If the four Gr43a pairs are in this
+  region, those fourteen are where they would be, and they are not the corazonin six.
+- Those fourteen have **zero synapses with the corazonin cells and zero with the IPCs**, in
+  either direction, which is the same neurohaemal picture found above for the corazonin cells
+  themselves.
+
+This does not decide between "the Gr43a cells are the corazonin cells" and "the Gr43a cells are
+some of the unknown fourteen". It does say that if the second is true, our corazonin role is not
+a fructose sensor, and that the question is answerable by anyone who can put a Gr43a marker
+against this volume.
