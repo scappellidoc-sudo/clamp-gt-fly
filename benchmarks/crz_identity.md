@@ -80,3 +80,61 @@ Oh criterion that a reconstruction could still show.
 
 Reproduce with `experiments/crz_subgroups.py`; this file adds the input side and the IPC and DH44
 tests.
+
+## Addendum: the morphology, and why Oh's fourth criterion fails too
+
+All six skeletons were pulled from the Zenodo supplement of Schlegel et al. 2024
+(10.5281/zenodo.10877326) and measured. `benchmarks/crz_morphology.csv` holds the table.
+
+| root_id | group | nodes | cable µm | branch points | min dist to IPC soma | cable within 30 µm | bp within 30 µm | % of own cable near | % of own bp near |
+|---|---|---|---|---|---|---|---|---|---|
+| 720575940609268316 | pair | 9570 | 6420.8 | 1470 | 17.7 µm | 112.6 | 18 | 1.75 | 1.22 |
+| 720575940620332141 | pair | 5843 | 3501.1 | 747 | 21.7 µm | 58.2 | 11 | 1.66 | 1.47 |
+| 720575940610895474 | four | 2831 | 1513.7 | 259 | 18.0 µm | 53.8 | 3 | 3.56 | 1.16 |
+| 720575940614254534 | four | 2867 | 1531.3 | 263 | 19.6 µm | 48.6 | 0 | 3.17 | 0.00 |
+| 720575940642666440 | four | 2789 | 1521.4 | 252 | 23.1 µm | 33.1 | 1 | 2.18 | 0.40 |
+| 720575940619845552 | four | 2571 | 1422.2 | 220 | 22.3 µm | 42.1 | 1 | 2.96 | 0.45 |
+
+### The ascending branch does not separate them either
+
+The one criterion of Oh et al. still live was the ascending branch arborising in the pars
+intercerebralis, as opposed to a fibre merely passing through on its way out by the nervi
+corporis cardiaci. It does not separate these cells.
+
+All six come within 18 to 23 µm of an IPC soma, so all six pass close by. The pair has more
+absolute cable and more branch points near the IPCs, 112.6 and 58.2 µm against 33.1 to 53.8,
+but it also has two to four times more cable everywhere. **As a fraction of each neuron's own
+arbor the comparison runs the other way**: the pair has 1.7% of its cable within 30 µm of an
+IPC soma, the four have 2.2% to 3.6%. On branch points the fractions overlap, 1.2% and 1.5% for
+the pair against 0% to 1.2% for the four.
+
+A first attempt used a box around the IPC somata instead. It is recorded here because the result
+looked clean and was not: at 15 µm of padding the pair had 5 and 1 branch points inside and the
+four had none, which reads as a textbook confirmation, but at 10 µm of padding no corazonin
+neuron has a single node inside the box, and at 20 µm all but one of the four have branch points
+inside as well. The separation existed only at the one padding value that was tried first. The
+distance-based measure above is reported instead because it needs no such choice.
+
+A box around somata is in any case the wrong region: IPC somata sit in the cortex, and the
+arbors they make are elsewhere. Testing Oh's criterion properly needs either the IPC skeletons,
+so that proximity can be measured to their arbors rather than their cell bodies, or registration
+to JRC2018F and a neuropil mesh. Neither is done here.
+
+### What the morphology does show
+
+The pair is a much larger neuron than the four, and this is the third feature to separate the
+same two groups, after the DNg27 output and the input split:
+
+- cable: 6421 and 3501 µm for the pair, 1422 to 1531 µm for the four, with no overlap
+- branch points: 1470 and 747 for the pair, 220 to 263 for the four, with no overlap
+
+Caveat: skeleton size partly reflects how completely a neuron was reconstructed, so this is
+weaker evidence than the partner split, which does not depend on completeness in the same way.
+
+### Standing conclusion
+
+Four of Oh et al. 2019's criteria have now been tried and none of them discriminates in FlyWire:
+the corazonin and sNPF co-expression, the efferent projection by the NCC, the contact with the
+insulin-producing cells, and the ascending arborisation. The two-group split is firm and now
+rests on three independent features, but the identification of the pair as Oh's CN pair still
+rests entirely on McKim's criterion and on our own reading of it. The `check` flag stays.
