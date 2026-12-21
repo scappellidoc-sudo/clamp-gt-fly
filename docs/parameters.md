@@ -11,7 +11,7 @@ in CI, together with a completeness check that no numeric constant of the live a
 - **calibrated** — fitted by us on a cited data point, so agreement with that point is not independent evidence
 - **assumed** — chosen by us, no published fit; to be swept, not trusted
 
-Of the 42 parameters below: 13 published, 4 derived, 4 calibrated, 21 assumed.
+Of the 44 parameters below: 14 published, 4 derived, 4 calibrated, 22 assumed.
 
 ## Network model (M3)
 
@@ -28,6 +28,7 @@ Taken unchanged from Shiu et al. 2024 (Nature, PMID 39358519), whose own values 
 | t_rfc | 2.2 ms | published | — | Shiu et al. 2024 (refractory period) | `flystate/engine.py` |
 | t_dly | 1.8 ms | published | — | Shiu et al. 2024 (synaptic delay) | `flystate/engine.py` |
 | w_syn | 0.275 mV per synapse | published | ±20% (E3, X1, X1m) | Shiu et al. 2024. The critical parameter of the whole platform: ±20% moves MN9 at 100 Hz from 49 to 16 Hz (E3), so effects are reported relative to control, never as absolute rates. | `flystate/engine.py` |
+| synapse-count threshold | none synapses | published | — | Shiu et al. 2024 use every connection of the table; 82% of the 15,091,983 connections of FAFB v783 have fewer than 5 synapses, so a threshold of 5 would be another model and would void every calibration. A threshold of 5 is our convention for descriptive partner counts only (Simone's choice, 2026-12-21). | `flystate/data.py` |
 | f_poi | 250.0 × w_syn | published | — | Shiu et al. 2024 (weight of the Poisson stimulus) | `flystate/engine.py` |
 
 ## Stimulus and readout protocol
@@ -51,6 +52,7 @@ Hill functions h = x^n / (K^n + x^n). No K or n here is a published fit; they se
 | DH44 glucose | K 7.0 mM, n 2, w 1.0, rmax 50 Hz | assumed | — | Dus et al. 2015: DH44 PI neurons are excited by glucose. K is the midpoint of the published curve, not a fit. | `coupling.yaml` |
 | DH44 trehalose | K 20.0 mM, n 2, w 0.5 | assumed | — | Carried over from the v0.3 notebooks. | `coupling.yaml` |
 | CN glucose | K 4.0 mM, n 2, w 1.0, rmax 50 Hz | assumed | — | Oh et al. 2019: CN respond to glucose over 1-20 mM via Glut1, Hex-C and KATP. Restricted to the sensor pair after L4 and McKim et al. 2026. | `coupling.yaml` |
+| fructose (F) | not modelled | assumed | to sweep: K 5 to 25 mM (Miyamoto et al. 2012) | No rule reads F. The only dose-response for a circulating-fructose sensor on our cells is Oh et al. 2019 on the CN, who see a response at 20 mM, above the postprandial 5.8-19.2 mM of Miyamoto et al. 2012 (doi:10.1016/j.cell.2012.10.024); the brain Gr43a neurons that respond from 5 mM are not known to be these cells. Declared as a choice, 2026-12-21. |  |
 | Hugin glucose | K 7.0 mM, n 2, w 1.0, rmax 50 Hz | assumed | — | Carried over from the v0.3 notebooks; no dose-response curve cited. | `coupling.yaml` |
 | IPC glucose (disabled) | K 7.5 mM, n 2 | assumed | — | Adult IPC glucose sensing via KATP (Nassel reviews); K is the adult glucose band 5-10 mM. Rule disabled: I1 shows the IPC have no synaptic effect, so layer C must be humoral. | `coupling.yaml` |
 | X1 sweet GRN gain | gmax 0.5, K 0.3, n 4 | assumed | h from 0 to 1 in 5 steps (X1, X1b, X1m) | Inagaki et al. 2014 and Marella et al. 2012 give the direction (dopamine raises the PER to sugar) but not gmax or K. Defines the X1 experiment, not the calibrated model. | `coupling.yaml` |
