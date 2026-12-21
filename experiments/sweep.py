@@ -7,6 +7,8 @@
 Each job writes:
     trials_<variant>_<rate>.csv   effector readout per trial (rate, peak, latency, response)
     neurons_<variant>_<rate>.csv  mean rate of every neuron that spiked, over the trials
+    groups_<variant>_<rate>.csv   mean rate of each group_readout role, per trial
+    cells_<variant>_<rate>.csv    rate of every neuron of those roles, per trial, zeros included
 """
 from __future__ import annotations
 
@@ -104,7 +106,8 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     ridx = con.index_of(rid, strict=True)
     silence = con.index_of(v["silence"], strict=True) if v.get("silence") else None
     groups = {g: con.index_of(neurons.ids(g), strict=True) for g in cfg.get("group_readout", [])}
-    grows = []
+    gmeta = neurons.table().drop_duplicates("root_id").set_index("root_id") if groups else None
+    grows, crows = [], []
     n, bsz, t0 = cfg["seeds"], cfg["batch"], time.time()
     tables, counts = [], np.zeros(con.n)
     for k in range(0, n, bsz):
@@ -112,8 +115,20 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
         res = net.run(m, cfg["t_run"], stimuli, sa, silence=silence,
                       seed=zlib.crc32(f"{variant}|{rate:g}|{k}|{seed}".encode()))
         for g, gi in groups.items():
-            gr = res.rates(gi, v["t_pre"], cfg["t_run"]).mean(1)
+            # trial x neuron, before any averaging: the group mean hides neurons of the same
+            # class that move in opposite directions (Endres et al. 2026, preprint
+            # doi:10.64898/2026.09.08.750118), so both the mean and the members are written out
+            rr = res.rates(gi, v["t_pre"], cfg["t_run"])
+            gr = rr.mean(1)
             grows += [dict(trial=k + b, group=g, rate_hz=float(gr[b])) for b in range(m)]
+            for j, ci in enumerate(gi):
+                rid_j = int(con.root_ids[ci])
+                meta = gmeta.loc[rid_j] if rid_j in gmeta.index else None
+                for b in range(m):
+                    crows.append(dict(trial=k + b, group=g, root_id=rid_j,
+                                      cell_type=None if meta is None else meta.cell_type,
+                                      side=None if meta is None else meta.side,
+                                      rate_hz=float(rr[b, j])))
         df = readout.effector_table(res, ridx, labs, t_on=v["t_pre"], p_thresh_hz=cfg["readout"]["p_thresh_hz"])
         df["trial"] += k
         tables.append(df)
@@ -132,6 +147,11 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
         gdf.insert(0, "variant", variant)
         gdf.insert(1, "input_hz", rate)
         gdf.to_csv(out / f"groups_{variant}_{rate:g}.csv", index=False)
+    if crows:
+        cdf = pd.DataFrame(crows)
+        cdf.insert(0, "variant", variant)
+        cdf.insert(1, "input_hz", rate)
+        cdf.to_csv(out / f"cells_{variant}_{rate:g}.csv", index=False)
     win_s = (cfg["t_run"] - v["t_pre"]) / 1000.0
     nz = np.nonzero(counts)[0]
     pd.DataFrame({"variant": variant, "input_hz": rate, "root_id": con.root_ids[nz],

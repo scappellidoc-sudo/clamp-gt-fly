@@ -12,6 +12,11 @@ and acts in one of three ways:
     threshold shift of spike threshold in mV:   dv_th    += dv_max * w * h
     gain      multiplier on outgoing synapses:  out_gain *= 1 + gmax * w * h
 
+A rule can name a whole role, a subset of one (by the `side` or `cell_type` column of the id
+tables), or bare root ids: endocrine classes are heterogeneous, so a rule that applies to all of
+a class is a choice to be made explicitly, not the only option (McKim et al. 2026,
+doi:10.7554/eLife.102684; Endres et al. 2026, doi:10.64898/2026.09.08.750118, preprint).
+
 A neuron that no rule names does not see the state. Effects from several variables on the
 same neuron add (drive, threshold) or multiply (gain); they are never merged into a single sugar.
 """
@@ -82,8 +87,25 @@ def apply(states: list[MetabolicState], con: Connectome, rules: list[dict]) -> S
 
 
 def _rule_ids(rule: dict) -> list[int]:
+    """The neurons a rule acts on: whole roles, subsets of a role, and bare root ids.
+
+    A role is either a name or a mapping that selects inside it with the `side` and
+    `cell_type` columns of ids/fafb783_*.csv:
+
+        roles: [endocrine_IPC]                          # the whole role
+        roles: [{role: endocrine_IPC, side: left}]      # one side of it
+        roles: [{role: NSC_CRZ, cell_type: [CRZ_lNSC]}]  # one cell type of it
+
+    `side` and `cell_type` given at the top level of the rule apply to every role it names.
+    A subset that matches no neuron raises, so a typo cannot silently empty a rule.
+    """
     out = []
+    side0, type0 = rule.get("side"), rule.get("cell_type")
     for role in rule.get("roles", []):
-        out += neurons.ids(role)
+        if isinstance(role, dict):
+            out += neurons.ids(role["role"], side=role.get("side", side0),
+                               cell_type=role.get("cell_type", type0))
+        else:
+            out += neurons.ids(role, side=side0, cell_type=type0)
     out += [int(i) for i in rule.get("root_ids", [])]
     return out
