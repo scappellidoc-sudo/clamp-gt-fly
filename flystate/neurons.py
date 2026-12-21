@@ -26,13 +26,15 @@ def _as_list(x) -> list[str] | None:
 
 
 def ids(role: str, dataset: str = "fafb_v783", side: str | None = None,
-        cell_type=None) -> list[int]:
+        cell_type=None, root_ids=None) -> list[int]:
     """Root ids for a role of the inventory, or for a subset of one.
 
-    `side` and `cell_type` select inside the role: either a single value or a list of them,
-    e.g. ids('endocrine_IPC', side='left') or ids('sensor_DH44_PI', cell_type=['DH44']).
-    A filter that matches nothing raises, so a mistyped subset fails loudly instead of
-    quietly applying a rule to no neuron.
+    `side`, `cell_type` and `root_ids` select inside the role: each takes a single value or a
+    list, e.g. ids('endocrine_IPC', side='left') or ids('sensor_DH44_PI', cell_type=['DH44']).
+    `root_ids` is the selector of last resort, for a split that no column carries: the two
+    glucose-sensing corazonin cells, for instance, share their cell_type with the other four
+    and do not split by side. Ids that do not belong to the role raise, so a subset cannot
+    silently name a neuron from somewhere else, and a filter that matches nothing raises too.
     """
     t = table(dataset)
     t = t[t.role == role]
@@ -41,6 +43,13 @@ def ids(role: str, dataset: str = "fafb_v783", side: str | None = None,
         t = t[t.side.isin(sides)]
     if types is not None:
         t = t[t.cell_type.astype(str).isin(types)]
+    if root_ids is not None:
+        want = {int(i) for i in (root_ids if isinstance(root_ids, (list, tuple, set)) else [root_ids])}
+        stray = want - set(t.root_id.astype("int64"))
+        if stray:
+            raise KeyError(f"root_ids {sorted(stray)} are not in role={role!r} "
+                           f"side={side!r} cell_type={cell_type!r}")
+        t = t[t.root_id.astype("int64").isin(want)]
     if t.empty:
         raise KeyError(f"no neurons with role={role!r} side={side!r} cell_type={cell_type!r}")
     return t.root_id.astype("int64").tolist()

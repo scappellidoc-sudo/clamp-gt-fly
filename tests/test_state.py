@@ -50,3 +50,11 @@ def test_subset_rule_reaches_only_its_subset():
                 inputs=[{"var": "G", "K": 1.0, "n": 2, "w": 1.0}], evidence="test")
     sa = state.apply([state.MetabolicState(G=10)], FakeCon(), [rule])
     assert int((sa.drive_hz[0] > 0).sum()) == len(state._rule_ids(rule))
+
+
+def test_root_ids_select_inside_a_role_and_reject_strangers():
+    pair = [720575940609268316, 720575940620332141]      # the CN glucose pair (L4, crz_identity)
+    got = state._rule_ids({"roles": [{"role": "endocrine_CRZ_pars_lateralis", "root_ids": pair}]})
+    assert sorted(got) == sorted(pair)
+    with pytest.raises(KeyError):                         # an id from another role is not silently kept
+        state._rule_ids({"roles": [{"role": "endocrine_CRZ_pars_lateralis", "root_ids": [pair[0], 1]}]})

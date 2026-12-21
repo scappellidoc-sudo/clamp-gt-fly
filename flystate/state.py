@@ -95,6 +95,12 @@ def _rule_ids(rule: dict) -> list[int]:
         roles: [endocrine_IPC]                          # the whole role
         roles: [{role: endocrine_IPC, side: left}]      # one side of it
         roles: [{role: NSC_CRZ, cell_type: [CRZ_lNSC]}]  # one cell type of it
+        roles: [{role: NSC_CRZ, root_ids: [720575940609268316, 720575940620332141]}]  # named cells
+
+    `root_ids` inside a role is for a split that no column carries, as with the two
+    glucose-sensing corazonin cells, which share cell_type with the other four of their class
+    and are one per hemisphere, so neither `cell_type` nor `side` separates them
+    (benchmarks/crz_identity.md). An id that is not in the role raises.
 
     `side` and `cell_type` given at the top level of the rule apply to every role it names.
     A subset that matches no neuron raises, so a typo cannot silently empty a rule.
@@ -104,7 +110,8 @@ def _rule_ids(rule: dict) -> list[int]:
     for role in rule.get("roles", []):
         if isinstance(role, dict):
             out += neurons.ids(role["role"], side=role.get("side", side0),
-                               cell_type=role.get("cell_type", type0))
+                               cell_type=role.get("cell_type", type0),
+                               root_ids=role.get("root_ids"))
         else:
             out += neurons.ids(role, side=side0, cell_type=type0)
     out += [int(i) for i in rule.get("root_ids", [])]
