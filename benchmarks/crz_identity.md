@@ -164,30 +164,42 @@ to IPC somata, which lie in the cortex. The region was wrong, independently of t
 **Consequence for the paper.** The pair cannot be identified as Oh's CN pair from FlyWire by any
 route we have found, and probably not by any route at all, because the defining criterion is not
 of a kind that a connectome records. The two-group split is firm, on three independent features.
-The identification is not, and the `check` flag should be treated as permanent rather than
-pending, unless someone registers a Gal4 intersection against the volume.
+The identification is not. The `check` flag should be read as "not resolvable from connectivity
+and morphology alone": settling it needs a registration onto a common template, so that a Gal4
+intersection can be put against the volume. That is routine rather than remote, since FlyLight
+images and FlyWire skeletons can be brought into the same space, but it is not something the
+connectome answers by itself.
 
-## An open question: fructose, and the fourteen unidentified cells
+## An open question: fructose
 
-Also from the bibliography thread: Nässel reports that the Gr43a-expressing brain neurons are
-four pairs in the region of the lateral neurosecretory cells, and Miyamoto and Amrein, *Fly*
-8(1):19-25, 2014, doi:10.4161/fly.27241, state in their abstract that activation of Gr43a in the
-brain is probably mediated by corazonin. If those were the same cells, our corazonin role would
-also be a fructose sensor.
+From the bibliography thread, which read the papers. Miyamoto et al., *Cell* 151(5):1113-1125,
+2012, doi:10.1016/j.cell.2012.10.024 (PMC3509419), report that Gr43a-Gal4 labels two to four
+neurons per hemisphere, about six in the brain in all, in the **posterior superior lateral
+protocerebrum**. They never mention corazonin, and never mention the pars lateralis. The
+description of these as "four pairs in the region of the lateral neurosecretory cells" is a
+later paraphrase and not what the authors state.
 
-What FlyWire can and cannot say about it:
+An earlier draft of this file took that paraphrase at face value and proposed the fourteen
+FlyWire cells typed `lNSC_unknown` as the candidates. That proposal is withdrawn: the region the
+authors give is not the region of the lateral neurosecretory cells, so the suggestion had
+position in the graph going for it and nothing in the stated anatomy. The FlyWire facts behind
+it stand on their own and are worth recording: the lateral neurosecretory cells comprise the
+6 CRZ, 8 ITP, 5 to 6 DH31 and 14 cells typed only `lNSC_unknown`, in exactly seven left-right
+pairs, all endocrine, all efferent by the NCC, none with a recorded transmitter; and those
+fourteen have zero synapses with the corazonin cells and zero with the IPCs, in either
+direction, which is the same neurohaemal picture found throughout this group.
 
-- There is **no Gr43a annotation anywhere** in the Schlegel et al. 2024 table, so the question
-  cannot be settled here.
-- The lateral neurosecretory cells of FlyWire comprise the 6 CRZ, 8 ITP, 5 to 6 DH31, and
-  **14 cells typed only as `lNSC_unknown`**, in exactly seven left-right pairs, all endocrine,
-  all efferent by the NCC, none with a recorded transmitter. If the four Gr43a pairs are in this
-  region, those fourteen are where they would be, and they are not the corazonin six.
-- Those fourteen have **zero synapses with the corazonin cells and zero with the IPCs**, in
-  either direction, which is the same neurohaemal picture found above for the corazonin cells
-  themselves.
+There is no Gr43a annotation anywhere in the Schlegel et al. 2024 table, and no paper has been
+found that counts the DLP and the Gr43a cells together or says whether they overlap. The only
+link between fructose sensing and corazonin remains the conditional statement in the abstract of
+Miyamoto and Amrein, *Fly* 8(1):19-25, 2014, doi:10.4161/fly.27241, whose full text PubMed
+Central does not distribute. So the question stays open, and our corazonin role should carry a
+note that it may or may not also be a fructose sensor.
 
-This does not decide between "the Gr43a cells are the corazonin cells" and "the Gr43a cells are
-some of the unknown fourteen". It does say that if the second is true, our corazonin role is not
-a fructose sensor, and that the question is answerable by anyone who can put a Gr43a marker
-against this volume.
+## Fructose is not negligible after a meal
+
+Separately, and more consequential for the model than the identity question. Oh et al. set
+fructose aside on the grounds that haemolymph fructose is below 2 mM. That is the fasted value.
+Miyamoto et al. measure 5.8 to 19.2 mM after a meal, against a response threshold between 1 and
+5 mM. So fructose crosses its threshold in the fed state, and dismissing it on the fasted figure
+is not safe. Raised with the model thread.
