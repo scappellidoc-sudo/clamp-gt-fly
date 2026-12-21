@@ -526,6 +526,16 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Consequence.** The threshold is not adopted in the simulation. M2's calibration point (63 Hz of GRN firing → about 32 Hz on MN9, fitted on Inagaki 2014) would move to 22 Hz, so every calibration from C1 to W1 would have to be redone, and the comparison with Shiu et al. 2024 would be lost. The convention stays: no threshold in the simulated network, 5 synapses in descriptive partner counts, each count saying which it uses.
 - **Caveat.** Four sugar levels, 10 trials, one protocol, bitter off and state rules off. It shows that the threshold moves the working point; it does not say whether a state effect measured as a *ratio* would survive, which would need a state sweep on both graphs (W1 already shows that ratios are more robust than absolute rates).
 
+### H4 · 2026-12-21 · Has the model anywhere for a meal-scale fructose signal to enter? (predictions written before the run)
+- **Why.** Miyamoto et al. 2012 make haemolymph fructose the indicator of a meal (about 1.9 mM fasted, 5.8-19.2 mM after a carbohydrate meal, brain response thresholding between 1 and 5 mM), and our CN rule leaves F out. The first question looked like "which K", and it is not.
+- **Structure, checked on the graph before running anything.** The CN pair is a leaf. 720575940609268316 makes 4 output synapses onto 4 partners, 720575940620332141 makes 18 onto 14, no edge above 3 synapses, none onto MN9 or the sugar GRNs, and **no two-step route to MN9 at all**. The four cells of the DNg27 branch are not leaves: 204 output synapses and 402 synapses two steps from MN9 through 6 intermediates. Confirmed independently by the preprint thread, which adds that neither cell of the pair has a single edge of 5 synapses or more, so the pair is a leaf at any threshold one would defend in print.
+- **Design.** `configs/h4_fructose.yaml` (`experiments/make_h4_config.py`), 15 jobs: fructose clamped at 0, 1.9, 5, 10 and 19.2 mM with glucose held at 5 mM and trehalose at 20, sugar GRNs at λ 3065.9, 30 trials; three arms, no fructose rule, a fructose drive on the CN pair with K = 5 mM, and the same with K = 25 mM. Sweeps could not clamp F before this (`fructose_levels`, as for glucose).
+- **Predictions, written before the run.**
+  1. The CN pair answers fructose in the arms that carry the rule, as a Hill curve with the K it is given, and not at all in `senza_F`.
+  2. MN9 does not move at any fructose level in any arm, nor do the IPC: the drive enters the pair and dies there, because the pair drives nothing.
+  3. If 1 and 2 both hold, the result is **not** "fructose does not matter". It is that this model has no place for a meal-scale signal to enter, which is a statement about our architecture and not about the fly.
+- **Why it is worth running at all, given that the structure already says the answer.** The structural argument and the simulation can disagree only if something in the model carries the signal by a route we have not noticed, which is exactly what a null result would rule out. Reported either way, as agreed with the preprint thread.
+
 ## 4. What is proven and what is not
 
 **Proven.**
