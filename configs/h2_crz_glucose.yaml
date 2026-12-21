@@ -8,7 +8,7 @@ t_run: 700
 seeds: 30
 batch: 10
 rates:
-- 100
+- 3065.9
 readout:
   roles:
   - PER_output_MN9

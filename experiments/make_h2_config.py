@@ -24,6 +24,9 @@ GLUCOSE_MM = [1.0, 2.5, 5.0, 7.5, 10.0, 15.0, 20.0]
 
 def main():
     bg = dict(rate_hz=200.0, weight_mv=1.0)          # the background of E10, same units
+    # The sugar input is the soft stimulus, whose rate is a Poisson lambda and not a firing
+    # rate: lambda 3065.9 Hz at 0.25 mV/event is the 63 Hz GRN calibration point of M2
+    # (benchmarks/calib/transfer.csv). A lambda of 100 would leave the GRNs silent.
     arms = {
         "glucosio": dict(stim=[dict(role="GRN_sugar_annot")], layers=["B"],
                          glucose_levels=GLUCOSE_MM, trehalose_mm=20.0, background=bg),
@@ -31,7 +34,7 @@ def main():
                                       glucose_levels=GLUCOSE_MM, background=bg),
     }
     cfg = dict(name="h2_crz_glucose", report="report_h2", t_run=700, seeds=30, batch=10,
-               rates=[100], readout=dict(roles=["PER_output_MN9"], p_thresh_hz=20),
+               rates=[3065.9], readout=dict(roles=["PER_output_MN9"], p_thresh_hz=20),
                group_readout=["CN_glucose_pair", "CRZ_DNg27_branch", "endocrine_IPC",
                               "sensor_DH44_PI", "sensor_Hugin_RG"],
                defaults=dict(t_pre=200, w_scale=1.0, stim_weight_mv=0.25), arms=arms)

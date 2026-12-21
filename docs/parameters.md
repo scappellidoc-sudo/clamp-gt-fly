@@ -11,7 +11,7 @@ in CI, together with a completeness check that no numeric constant of the live a
 - **calibrated** — fitted by us on a cited data point, so agreement with that point is not independent evidence
 - **assumed** — chosen by us, no published fit; to be swept, not trusted
 
-Of the 42 parameters below: 13 published, 4 derived, 4 calibrated, 21 assumed.
+Of the 43 parameters below: 14 published, 4 derived, 4 calibrated, 21 assumed.
 
 ## Network model (M3)
 
@@ -28,6 +28,7 @@ Taken unchanged from Shiu et al. 2024 (Nature, PMID 39358519), whose own values 
 | t_rfc | 2.2 ms | published | — | Shiu et al. 2024 (refractory period) | `flystate/engine.py` |
 | t_dly | 1.8 ms | published | — | Shiu et al. 2024 (synaptic delay) | `flystate/engine.py` |
 | w_syn | 0.275 mV per synapse | published | ±20% (E3, X1, X1m) | Shiu et al. 2024. The critical parameter of the whole platform: ±20% moves MN9 at 100 Hz from 49 to 16 Hz (E3), so effects are reported relative to control, never as absolute rates. | `flystate/engine.py` |
+| synapse-count threshold | none synapses | published | — | Shiu et al. 2024 use every connection of the table; 82% of the 15,091,983 connections of FAFB v783 have fewer than 5 synapses, so a threshold of 5 would be another model and would void every calibration. A threshold of 5 is our convention for descriptive partner counts only (Simone's choice, 2026-12-21). | `flystate/data.py` |
 | f_poi | 250.0 × w_syn | published | — | Shiu et al. 2024 (weight of the Poisson stimulus) | `flystate/engine.py` |
 
 ## Stimulus and readout protocol
