@@ -40,7 +40,7 @@ def main():
         "F_K5": {**base, "layers": ["B"], "inline_rules": [fructose_rule(5.0)]},
         "F_K25": {**base, "layers": ["B"], "inline_rules": [fructose_rule(25.0)]},
     }
-    cfg = dict(name="h4_fructose", report="report_h2", t_run=1200, seeds=30, batch=10,
+    cfg = dict(name="h4_fructose", report="report_h4", t_run=1200, seeds=30, batch=10,
                rates=[3065.9], readout=dict(roles=["PER_output_MN9"], p_thresh_hz=20),
                group_readout=["CN_glucose_pair", "CRZ_DNg27_branch", "endocrine_IPC",
                               "sensor_DH44_PI"],
