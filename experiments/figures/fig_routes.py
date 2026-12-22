@@ -142,6 +142,14 @@ def draw(out: Path):
             if len(q) > 1:
                 print(f"    {label:22s} fed {q['mean'].iloc[0]:5.1f} Hz -> starved {q['mean'].iloc[-1]:5.1f} Hz"
                       f"  ({q['mean'].iloc[-1] - q['mean'].iloc[0]:+5.1f})")
+    print("  both routes minus the rules alone, by hunger level (sugar alone):")
+    c = a[a.arm == "C_neuromod"].set_index("hunger")
+    e = a[a.arm == "E_rete_e_neuromod"].set_index("hunger")
+    for h in HUNGER:
+        if h in c.index and h in e.index:
+            se = float(np.sqrt(c.loc[h, "sd"]**2/30 + e.loc[h, "sd"]**2/30))
+            d = float(e.loc[h, "mean"] - c.loc[h, "mean"])
+            print(f"    hunger {h:4.2f}  {d:+5.1f} Hz   t = {d/se:+5.2f}")
     print("  B50 shift, g x gb:")
     print("   ", r.pivot(index="g", columns="gb", values="shift").round(2).to_dict("index"))
     return fig
