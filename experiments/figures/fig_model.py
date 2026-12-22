@@ -78,23 +78,24 @@ def draw(out: Path):
     # the readout
     box(ax, 0.775, 0.38, 0.19, 0.13, f"MN9 ({n['PER_output_MN9']})", fc="white", ec=BLUE,
         color=BLUE, bold=True, fontsize=8)
-    ax.text(0.87, 0.345, "proboscis extension", ha="center", fontsize=7.5, color=BLUE)
-    ax.text(0.87, 0.295, "read as S50 and B50:\nthe rates that halve it",
-            ha="center", va="top", fontsize=7, color=GREY)
+    ax.text(0.87, 0.545, "proboscis extension", ha="center", fontsize=7.5, color=BLUE)
+    ax.text(0.785, 0.29, "S50: the sugar rate\nat half of MN9's\nmaximum\n\nB50: the bitter rate\nthat halves MN9",
+            ha="left", va="top", fontsize=7, color=GREY)
 
     # rules we wrote (dashed)
     arrow(ax, (0.185, 0.72), (0.272, 0.71), dashed=True, color=BLUE)
     ax.text(0.228, 0.745, "drive", fontsize=7, color=BLUE, ha="center")
     arrow(ax, (0.185, 0.54), (0.272, 0.46), dashed=True, color=BLUE)
     ax.text(0.222, 0.525, "gain", fontsize=7, color=BLUE, ha="center")
-    arrow(ax, (0.185, 0.47), (0.600, 0.372), dashed=True, color=BLUE, rad=0.30)
+    arrow(ax, (0.185, 0.46), (0.600, 0.372), dashed=True, color=BLUE, rad=0.30)
 
     # synapses (solid)
     arrow(ax, (0.370, 0.595), (0.370, 0.515))
     arrow(ax, (0.610, 0.595), (0.610, 0.515))
-    arrow(ax, (0.370, 0.375), (0.370, 0.275))
-    arrow(ax, (0.610, 0.375), (0.610, 0.275))
-    arrow(ax, (0.710, 0.445), (0.772, 0.445), color=BLUE)
+    arrow(ax, (0.330, 0.375), (0.330, 0.275))
+    arrow(ax, (0.650, 0.375), (0.650, 0.275))
+    # MN9 is driven by the network, not by the bitter neurons alone
+    arrow(ax, (0.730, 0.19), (0.800, 0.372), rad=-0.30)
 
     # key
     ax.plot([0.02, 0.07], [0.305, 0.305], color=GREY, lw=1.2)

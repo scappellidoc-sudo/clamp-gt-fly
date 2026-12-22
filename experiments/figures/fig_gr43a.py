@@ -56,7 +56,7 @@ def draw(out: Path):
     ax.set_ylim(floor / 6, 2.2e-1)
     ax.set_xlim(-0.55, 3.75)
     ax.set_xticks(range(len(TARGETS)), [l for _, l in TARGETS], fontsize=7)
-    ax.set_ylabel("share of the target's input reached\nin up to three steps")
+    ax.set_ylabel("share of the target's input reached in up to\nthree steps, on edges of at least 5 synapses")
     ax.set_title("How much of the target they reach")
     ax.axhline(floor, color="#DDDDDD", lw=0.8, zorder=0)
     ax.text(3.42, floor / 1.6, "nothing\nreached", fontsize=7, color=GREY, va="center", ha="left")
@@ -71,13 +71,13 @@ def draw(out: Path):
     ax.set_yticks(y, [l for _, l in TARGETS], fontsize=7)
     ax.set_xlim(0, 0.68)
     ax.set_xticks([0, 0.25, 0.5], ["0", "25%", "50%"])
-    ax.set_xlabel("matched random groups that are\nas close, or closer")
+    ax.set_xlabel("matched random groups that are as close,\nor closer, on edges of at least 5 synapses")
     ax.set_title("How close they are")
     ax.text(0.02, 3.6, "the candidates are three steps from every target",
             fontsize=7, color=BLUE, va="top")
     ax.set_ylim(-0.6, 3.9)
 
-    for ax, letter, dx in zip(axes, "ab", (-0.30, -0.34)):
+    for ax, letter, dx in zip(axes, "ab", (-0.40, -0.34)):
         ax.text(dx, 1.10, letter, transform=ax.transAxes, fontsize=10, fontweight="bold")
 
     out.parent.mkdir(parents=True, exist_ok=True)
