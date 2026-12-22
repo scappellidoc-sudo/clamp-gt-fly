@@ -1,12 +1,16 @@
-"""Structure behind H7, computed before the run: how far are the glucose sensors from MN9?
+"""Structure behind H7, computed before the run: how far are the sensors from MN9?
 
-For each role that reads G in layer B, and for the Gr43a fructose sensor as a yardstick whose
-simulated answer is already known (H6, null): outgoing synapses, partners at both conventions,
-the shortest path to MN9, and the weighted input fraction arriving on MN9 over up to three steps.
+For every role that reads a haemolymph sugar, and for two yardsticks whose simulated answer is
+already known: outgoing synapses, partners at both conventions, and the weighted share of MN9's
+own incoming weight that the role can reach in up to three steps.
 
-The weighted input fraction is the share of MN9's own incoming weight that the role can reach:
-at each step a neuron passes on (weight of the edge / total incoming weight of the target), and
-the paths are summed. It is the same measure the Gr43a thread used, so the numbers compare.
+The share is defined once and reported four ways, because the project uses two conventions and
+the preprint has to declare which. At each step a neuron passes on (weight of the edge / **total
+incoming weight of the target on the published graph**) and the paths are summed over one, two
+and three steps; edges back into the source set are dropped. `thr` is the graph the path runs
+on, 1 (every connection, the graph we simulate) or 5 (the descriptive convention); the
+denominator is the published graph in both cases. `signed` uses Shiu's Excitatory column, so a
+negative value means the net path is inhibitory.
 
     python experiments/h7_reach.py
 """
@@ -15,7 +19,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,51 +27,58 @@ from flystate import neurons  # noqa: E402
 
 ROLES = ["sensor_DH44_PI", "sensor_Hugin_RG", "CN_glucose_pair", "CRZ_DNg27_branch",
          "Gr43a_brain_candidate"]
+MAXSTEP = 3
 
 
 def main():
     c = pd.read_parquet(ROOT / "data" / "Connectivity_783.parquet",
-                        columns=["Presynaptic_ID", "Postsynaptic_ID", "Connectivity"])
-    mn9 = set(int(r) for r in neurons.ids("PER_output_MN9"))
-    # incoming weight of every neuron, for the input fraction
+                        columns=["Presynaptic_ID", "Postsynaptic_ID", "Connectivity",
+                                 "Excitatory x Connectivity"])
     tot_in = c.groupby("Postsynaptic_ID").Connectivity.sum()
+    mn9 = set(int(r) for r in neurons.ids("PER_output_MN9"))
+
+    def share(src, thr, signed):
+        g = c[c.Connectivity >= thr] if thr > 1 else c
+        front, tot, first = {i: 1.0 for i in src}, 0.0, None
+        for step in range(1, MAXSTEP + 1):
+            nxt = {}
+            for pre, post, w, sw in g[g.Presynaptic_ID.isin(front)].itertuples(index=False):
+                if post in src:
+                    continue
+                s = front[pre] * (sw if signed else w) / max(1, tot_in.get(post, 1))
+                if post in mn9:
+                    tot += s
+                    first = step if first is None else first
+                elif step < MAXSTEP:
+                    nxt[post] = nxt.get(post, 0.0) + s
+            front = nxt
+            if not front:
+                break
+        return tot, first
+
     rows = []
     for role in ROLES:
         src = set(int(r) for r in neurons.ids(role))
         out = c[c.Presynaptic_ID.isin(src) & ~c.Postsynaptic_ID.isin(src)]
-        # breadth-first over up to 4 steps, and the weighted fraction over up to 3
-        frontier = {i: 1.0 for i in src}
-        steps_to_mn9, frac = None, 0.0
-        seen = set(src)
-        for step in range(1, 5):
-            nxt = {}
-            e = c[c.Presynaptic_ID.isin(frontier)]
-            for pre, post, w in e.itertuples(index=False):
-                if post in src:
-                    continue
-                share = frontier[pre] * w / max(1, tot_in.get(post, 1))
-                if post in mn9:
-                    if steps_to_mn9 is None:
-                        steps_to_mn9 = step
-                    if step <= 3:
-                        frac += share
-                elif step < 3:
-                    nxt[post] = nxt.get(post, 0.0) + share
-            seen |= set(nxt)
-            frontier = nxt
-            if not frontier:
-                break
-        rows.append(dict(role=role, cells=len(src), out_synapses=int(out.Connectivity.sum()),
-                         out_partners=out.Postsynaptic_ID.nunique(),
-                         out_partners_ge5=out[out.Connectivity >= 5].Postsynaptic_ID.nunique(),
-                         direct_onto_mn9=int(out[out.Postsynaptic_ID.isin(mn9)].Connectivity.sum()),
-                         steps_to_mn9=steps_to_mn9, input_fraction_on_mn9=frac))
+        r = dict(role=role, cells=len(src), out_synapses=int(out.Connectivity.sum()),
+                 out_partners=out.Postsynaptic_ID.nunique(),
+                 out_partners_ge5=out[out.Connectivity >= 5].Postsynaptic_ID.nunique(),
+                 direct_onto_mn9=int(out[out.Postsynaptic_ID.isin(mn9)].Connectivity.sum()))
+        for thr in (1, 5):
+            for signed in (False, True):
+                f, step = share(src, thr, signed)
+                tag = f"thr{thr}" + ("_signed" if signed else "")
+                r[f"fraction_{tag}"] = f
+                if not signed:
+                    r[f"steps_{tag}"] = step
+        rows.append(r)
     df = pd.DataFrame(rows)
     out = ROOT / "benchmarks" / "h7_reach.csv"
     df.to_csv(out, index=False)
-    with pd.option_context("display.width", 200, "display.max_columns", 20):
+    with pd.option_context("display.width", 250, "display.max_columns", 30):
         print(df.to_string(index=False))
-    print(f"\nMN9 incoming weight: {int(sum(tot_in.get(i, 0) for i in mn9))} synapses")
+    print(f"\nMN9 incoming weight on the published graph: "
+          f"{int(sum(tot_in.get(i, 0) for i in mn9))} synapses")
     print(out)
 
 

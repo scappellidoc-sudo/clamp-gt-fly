@@ -128,4 +128,4 @@ A delta of the same size at every lambda is a shifted curve; one that grows with
 
 ---
 
-*Added by hand after the run.* **Scope.** The three arms move the glucose rule across the corazonin cells only. `DH44_glucose_sensor` and `Hugin_glucose` also read haemolymph glucose in layer B and were switched off in every arm, so this run says nothing about them: the null result is about the corazonin route, not about layer B as a whole. The run resolves a change of 2.7 Hz at λ 2500 and 3065.9 and 2.1 Hz at λ 3750, that is 18%, 7.6% and 4.1% of MN9's baseline.
+*Added by hand after the run.* **Scope.** The three arms move the glucose rule across the corazonin cells only. `DH44_glucose_sensor` and `Hugin_glucose` also read haemolymph glucose in layer B and were switched off in every arm, so this run says nothing about them: the null result is about the corazonin route, not about layer B as a whole. H7 has since run those two, alone and together with the corazonin rule, and found the same null. The run resolves a change of 2.7 Hz at λ 2500 and 3065.9 and 2.1 Hz at λ 3750, that is 18%, 7.6% and 4.1% of MN9's baseline.
