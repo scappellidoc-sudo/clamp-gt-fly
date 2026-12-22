@@ -1,0 +1,112 @@
+# Every parameter of the model, with its provenance. Single source of truth for the
+# methods section and for the parameter table of the preprint.
+#
+# Rendered to docs/parameters.md by `python experiments/params_table.py`, which also
+# checks each entry that carries a `check:` against the code it lives in, so the table
+# cannot drift from the model (tests/test_params.py runs that check in CI).
+#
+# status, the only field a reader needs to judge a number:
+#   published   measured or fitted in a cited paper, used as published
+#   derived     computed from published values or from our own tables, no freedom left
+#   calibrated  fitted by us on a cited data point; the agreement with that point is
+#               therefore not independent evidence
+#   assumed     chosen by us, no published fit; must be swept, not trusted
+#
+# `sweep` says over which range the parameter was varied, where it was.
+
+groups:
+  - id: network
+    title: Network model (M3)
+    note: >-
+      Taken unchanged from Shiu et al. 2024 (Nature, PMID 39358519), whose own values were
+      fitted there on hemibrain data. Our engine reproduces that model spike for spike (E1, E3).
+    params:
+      - {name: dt, value: 0.1, unit: ms, status: published, source: "Shiu et al. 2024 (Brian2 default)", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "dt=0.1"}}
+      - {name: v_0, value: -52.0, unit: mV, status: published, source: "Shiu et al. 2024", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "v_0=-52.0"}}
+      - {name: v_rst, value: -52.0, unit: mV, status: published, source: "Shiu et al. 2024", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "v_rst=-52.0"}}
+      - {name: v_th, value: -45.0, unit: mV, status: published, source: "Shiu et al. 2024", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "v_th=-45.0"}}
+      - {name: t_mbr, value: 20.0, unit: ms, status: published, source: "Shiu et al. 2024 (membrane time constant)", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "t_mbr=20.0"}}
+      - {name: tau, value: 5.0, unit: ms, status: published, source: "Shiu et al. 2024 (synaptic time constant)", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "tau=5.0"}}
+      - {name: t_rfc, value: 2.2, unit: ms, status: published, source: "Shiu et al. 2024 (refractory period)", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "t_rfc=2.2"}}
+      - {name: t_dly, value: 1.8, unit: ms, status: published, source: "Shiu et al. 2024 (synaptic delay)", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "t_dly=1.8"}}
+      - {name: w_syn, value: 0.275, unit: mV per synapse, status: published, sweep: "±20% (E3, X1, X1m)", source: "Shiu et al. 2024. The critical parameter of the whole platform: ±20% moves MN9 at 100 Hz from 49 to 16 Hz (E3), so effects are reported relative to control, never as absolute rates.", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "w_syn=0.275"}}
+      - {name: synapse-count threshold, value: none, unit: synapses, status: published, source: "Shiu et al. 2024 use every connection of the table; 82% of the 15,091,983 connections of FAFB v783 have fewer than 5 synapses, so a threshold of 5 would be another model and would void every calibration. A threshold of 5 is our convention for descriptive partner counts only (Simone's choice, 2026-12-21).", where: flystate/data.py, check: {file: flystate/data.py, pattern: "SYNAPSE_COUNT_THRESHOLD = None"}}
+      - {name: f_poi, value: 250.0, unit: "× w_syn", status: published, source: "Shiu et al. 2024 (weight of the Poisson stimulus)", where: flystate/engine.py, check: {file: flystate/engine.py, pattern: "f_poi=250.0"}}
+
+  - id: protocol
+    title: Stimulus and readout protocol
+    params:
+      - {name: soft stimulus weight, value: 0.25, unit: mV per event, status: derived, sweep: "0.25 to 8 mV plus Shiu's standard (C1)", source: "C1, by a rule fixed before the data: the largest weight at which the effects of inhibition no longer depend on the weight. Shiu's standard stimulus fires the GRNs at every Poisson event and so cannot be inhibited, which makes it unusable for state experiments.", where: configs/*.yaml, check: {file: configs/m2d_amaro_pareggiato.yaml, pattern: "stim_weight_mv: 0.25"}}
+      - {name: pre-stimulus, value: 200, unit: ms, status: assumed, source: "Protocol v0.3; shown to be neutral (E3, p 0.26-0.87)."}
+      - {name: readout window, value: 1000, unit: ms, status: assumed, source: "Protocol v0.3; 1.2 s trials with the last 1000 ms read from B0m onwards."}
+      - {name: trials per condition, value: 30, unit: trials, status: derived, source: "E3: 30 trials detect a 4 Hz difference on MN9 (alpha 0.05, power 80%); 18-23 would be needed for 5 Hz."}
+      - {name: PER threshold on MN9, value: 20, unit: Hz, status: assumed, source: "Chosen by us. The map from MN9 rate to PER probability is not calibrated: this is the readout gap of the model."}
+      - {name: half-maximum reference (S50), value: 36.2, unit: Hz, status: derived, source: "Half of the control maximum of the fed curve (B0m); used to read S50 off every curve.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const HALF = 36.2"}}
+      - {name: background activity, value: "200 Hz × 1 mV", unit: "", status: assumed, source: "E10: gives a median of about 3 Hz and 72% of neurons active. Not calibrated on recordings; used only in the exploratory sweep."}
+
+  - id: coupling
+    title: State-to-neuron coupling (coupling.yaml)
+    note: >-
+      Hill functions h = x^n / (K^n + x^n). No K or n here is a published fit; they set where
+      a curve bends, and the direction of each effect, not its size, is what the literature gives.
+    params:
+      - {name: DH44 glucose, value: "K 7.0 mM, n 2, w 1.0, rmax 50 Hz", status: assumed, source: "Dus et al. 2015: DH44 PI neurons are excited by glucose. K is the midpoint of the published curve, not a fit.", where: coupling.yaml, check: {file: coupling.yaml, pattern: "{var: G, K: 7.0, n: 2, w: 1.0}"}}
+      - {name: DH44 trehalose, value: "K 20.0 mM, n 2, w 0.5", status: assumed, source: "Carried over from the v0.3 notebooks.", where: coupling.yaml}
+      - {name: CN glucose, value: "K 4.0 mM, n 2, w 1.0, rmax 50 Hz", status: assumed, source: "Oh et al. 2019: CN respond to glucose over 1-20 mM via Glut1, Hex-C and KATP. Restricted to the sensor pair after L4 and McKim et al. 2026.", where: coupling.yaml, check: {file: coupling.yaml, pattern: "{var: G, K: 4.0, n: 2, w: 1.0}"}}
+      - {name: fructose (F), value: "K 10.0 mM, n 2, w 1.0, rmax 50 Hz, on the 4 Gr43a candidates", status: assumed, sweep: "to sweep: K 5 to 25 mM (Miyamoto et al. 2012)", source: "Rule Gr43a_fructose_sensor, added 2026-12-22 on Simone's go. The cells are a probable identification (ids/fafb783_gr43a.csv): FlyWire CRZ01,CRZ02, corazonin+, not the six l-NSC-CRZ. K = 10 mM is ours, between the modest response at 5 mM and the strong one at 25 and 100, nothing at 1 (Miyamoto et al. 2012, doi:10.1016/j.cell.2012.10.024; Fujii et al. 2015, doi:10.1016/j.cub.2014.12.058). n, w and rmax are assumptions. Until 2026-12-21 no rule read F.", where: coupling.yaml, check: {file: coupling.yaml, pattern: "{var: F, K: 10.0, n: 2, w: 1.0}"}}
+      - {name: Hugin glucose, value: "K 7.0 mM, n 2, w 1.0, rmax 50 Hz", status: assumed, source: "Carried over from the v0.3 notebooks; no dose-response curve cited.", where: coupling.yaml}
+      - {name: IPC glucose (disabled), value: "K 7.5 mM, n 2", status: assumed, source: "Adult IPC glucose sensing via KATP (Nassel reviews); K is the adult glucose band 5-10 mM. Rule disabled: I1 shows the IPC have no synaptic effect, so layer C must be humoral.", where: coupling.yaml}
+      - {name: X1 sweet GRN gain, value: "gmax 0.5, K 0.3, n 4", status: assumed, sweep: "h from 0 to 1 in 5 steps (X1, X1b, X1m)", source: "Inagaki et al. 2014 and Marella et al. 2012 give the direction (dopamine raises the PER to sugar) but not gmax or K. Defines the X1 experiment, not the calibrated model.", where: coupling.yaml, check: {file: coupling.yaml, pattern: "gmax: 0.5"}}
+      - {name: X1 bitter GRN gain, value: "gmax -0.5, K 0.7, n 4", status: assumed, source: "Inagaki et al. 2014: starvation lowers bitter sensitivity after about 24 h. Simplified here as a reduced gain of the bitter GRNs; superseded in the live model by the GABA brake.", where: coupling.yaml, check: {file: coupling.yaml, pattern: "gmax: -0.5"}}
+      - {name: X1 satiety sensors, value: "rmax 50 Hz, K 0.5, n 2", status: assumed, source: "Defines the synaptic route tested in X1, which carries nothing to the PER. Not a model of hormone action.", where: coupling.yaml}
+
+  - id: live
+    title: Live model, state and hormones (app/clamp_live)
+    note: >-
+      These rules are not in coupling.yaml: they live in the app's own code. Three of them
+      are calibrated on a single data point each, which is stated in the source column.
+    params:
+      - {name: fasting law, value: "0 h (G 1, DILP 1, AKH 1); 6 h (0.8, 0.5, 1.5); 24 h (0.6, 0.25, 4), log-linear between", status: assumed, source: "Our own assumption, from the earlier presets. The clinical state is a layer of its own, outside the haemolymph.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const FAST = { h: [0, 6, 24], G: [1, 0.8, 0.6], D: [1, 0.5, 0.25], A: [1, 1.5, 4] }"}}
+      - {name: IPC glucose sensitivity, value: "S = 5·G²/(G²+4) Hz", status: assumed, source: "Assumed Hill sensitivity of insulin secretion to glucose; 5 Hz at baseline glucose.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const secretion = G => 5 * G * G / (G * G + 4)"}}
+      - {name: Gr43a fructose sensor (app), value: "K 10 mM, n 2, rmax 50 Hz", status: assumed, source: "The app's copy of the rule Gr43a_fructose_sensor of coupling.yaml, shown as a readout: the four cells are a probable identification and sit outside the 639 neurons of this subcircuit, so the slider drives nothing in the app. K between the modest fructose response at 5 mM and the strong one at 25 (Miyamoto et al. 2012, Fujii et al. 2015); n and rmax are assumptions.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const GR43A = { K: 10, n: 2, rmax: 50 }"}}
+      - {name: InR feedback exponent (IFB), value: 1, unit: "", status: assumed, source: "InR is expressed in every neurosecretory class (McKim et al. 2026, Fig. 9), so the IPC are braked by total DILP; the exponent is ours and leaves the fly unchanged without infusion.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const IFB = 1"}}
+      - {name: hunger dopamine drive (CB4202), value: "1 + 28·h Hz, firing 1 to 25 Hz", status: published, source: "Marella et al. 2012: TH-VUM fires tonically at about 1 Hz fed and 25 Hz after 24 h of deprivation. The neuron's identity is a candidate, not an identification (V1, V3).", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const R0 = { IPC: 5, DA0: 1, DA1: 28 }"}}
+      - {name: dopamine gain on sweet GRNs, value: "0.36·h", status: calibrated, sweep: "g 0 to 4 (M1c), 12 values of g_s (M2)", source: "L2: of the 7.5× starvation shift of Arntsen et al. 2026, about half on a log scale is left to dopamine once the insulin brake is released, which the M2 table turns into g ≈ 0.36 at full signal.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "gDAof = h => 0.36 * h"}}
+      - {name: insulin brake on sweet GRNs, value: "0.4 · lowIns(DILP)", status: calibrated, source: "L2, Arntsen et al. 2026: blocking InR in fed flies makes them 2.8× more sensitive, i.e. ln 2.8 / ln 7.5 ≈ 0.5 of the starvation shift. More insulin than normal does not lower the PER further, so the satiety side is flat.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "gInRof = dilp => 0.4 * lowIns(dilp)"}}
+      - {name: GABA brake at full AKH (GBMAX), value: 1, unit: "", status: calibrated, sweep: "gb 0, 1, 2, 4 (M2c, M2d); 0 to 10 (M1c)", source: "M2d: with the sugar gain on and Inagaki's own protocol (sugar matched to each state) gb = 1 gives 1.62× against the 1.61× target of Inagaki et al. 2014. The earlier value of 4 came from M1c, calibrated with the sugar gain off. The agreement with the bitter target is therefore a fit, not evidence.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const GBMAX = 1"}}
+      - {name: low-insulin signal, value: "clip(−ln(DILP)/ln 4, 0, 1)", status: assumed, source: "Our own scale: 0 at baseline DILP, 1 at a quarter of it or less.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const lowIns = x => clip(-Math.log(x) / L4, 0, 1)"}}
+      - {name: trehalose law, value: "T = 0.7·G·√DILP + 0.3·AKH·e^(−h/12); alpha 0.3, c 0.5, tauR 12 h", status: assumed, source: "T1: AKH raises haemolymph sugars by mobilising fat-body glycogen, which runs out within about a day. c = 0.5 is set so that IPC ablation gives T 0.84, about the −15% of Broughton et al. 2005; alpha and tauR are not measured.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const TRE = { alpha: 0.3, c: 0.5, tauR: 12 }"}}
+      - {name: chronic sugar diet, value: "dv up to 2.6 mV at 7 days", unit: mV, status: calibrated, sweep: "dv 1 to 4 mV (M2b)", source: "M2b with L2: the presynaptic GRN calcium of May et al. 2019 (0.79 at 3 days, 0.69 at 7) corresponds to dv ≈ 1.7 and ≈ 2.6 mV.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const dvDays = d => d <= 1 ? 0 : 2.6 *"}}
+      - {name: low-energy hypothesis (H-energy), value: "weights × (1 − 0.2·clip((1 − G − T)/0.5))", status: assumed, sweep: "weights × 0.9 and × 0.8 (M2b)", source: "Our own option: trehalose shortage weakens every synapse. Not calibrated; off by default."}
+
+      - {name: lambda transfer table, value: "GRN target Hz to Poisson lambda, 800 to 9000 Hz", status: derived, source: "C1: measured input-output curve of the sweet and bitter GRNs at 0.25 mV per event (benchmarks/calib/transfer.csv). Lets a stimulus be commanded in GRN Hz, as Shiu defines it.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const TR = { lam: [800, 1100, 1300, 1500, 2500, 3750, 5000, 6500, 8500, 9000]"}}
+      - {name: hunger-neuron firing scale, value: "1 Hz to 25 Hz maps to h 0 to 1", status: published, source: "Marella et al. 2012: TH-VUM fires at about 1 Hz fed and 25 Hz after 24 h. Used to read the gain off the neuron's own measured rate (the optional switch), which agrees with the proxy h (V2).", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const FIRE = { DA0: 1, DA1: 24 }"}}
+      - {name: haemolymph DILP filter, value: 1, unit: s, status: assumed, source: "M3: the haemolymph insulin follows the IPC rate with a first-order filter; the time constant is ours, chosen so the live state settles within a few seconds of a slider move.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "const TAU = 1000"}}
+      - {name: trials per point in the live app, value: 4, unit: trials, status: assumed, sweep: "8 per point when checking against the whole brain (V2)", source: "Chosen for interactivity; the whole-brain sweeps use 30. Points near threshold are therefore noisy in the app, which is why the calibration points are read off the sweeps, not the app.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "SEEDS = 4"}}
+
+  - id: bridge
+    title: Concentration to GRN frequency bridge
+    note: >-
+      Every comparison with data expressed in concentration passes through this one exponent,
+      which is the largest single assumption of the quantitative part of the model.
+    params:
+      - {name: frequency-concentration exponent, value: 0.305, unit: "", status: assumed, source: "L2: obtained by matching the shape of two psychometric curves (PER over about 1.5 decades of concentration in Arntsen et al. 2026; MN9 from 10% to 90% between about 42 and 120 Hz of GRN in B0m), not measured. A shift F in concentration is worth F^0.305 in frequency: starvation 7.5× → 1.85×, Inagaki 4.6× → 1.59×, bitter 4.8× → 1.61×. The rounded form 0.3 is used in prose; code and targets use 0.305 (7.5^0.305 = 1.849, 4.6^0.305 = 1.593, 4.8^0.305 = 1.614, all as stated above), so 0.3 is a rounding and not a second value. To be replaced with measured GRN dose-response curves.", where: app/clamp_live/index.html, check: {file: app/clamp_live/index.html, pattern: "toMM = hz => 638 * Math.pow(hz / S0, 1 / 0.305)"}}
+      - {name: fed reference sensitivity, value: 638, unit: mM sucrose, status: published, source: "Arntsen et al. 2026, Fig. 2A: S50 of fed wild-type females, read from the figure (±3 percentage points on the bars). Anchors the mM scale shown in the app.", where: app/clamp_live/index.html}
+
+# Numeric constants of the live app that are not model parameters. The completeness check in
+# experiments/params_table.py fails if a constant is neither in the table above nor set aside here,
+# so a new knob cannot be added to the app without appearing in one of the two places.
+app_constants_ignored:
+  COL: colours of the neuron groups in the display
+  ORDER: drawing order of the neuron groups
+  SPEEDS: playback speeds of the animation
+  cv: canvas element
+  bgc: offscreen canvas for the background
+  byNum: helper that sorts a table's numeric keys
+  matchedSugar: helper that reads a state's own S50 off the table (Inagaki's protocol)
+  BASE: the fed control curve, read from the whole-brain table
+  BX: the bitter dose axis of the whole-brain table
+  endoDILP: closed form of the InR feedback, whose exponent IFB is in the table
+  daFromRate: maps the measured CB4202 rate to h, with the scale FIRE in the table
+  trehalose: the trehalose law, whose constants TRE are in the table
+  gr43a: the Hill curve of the fructose sensor, whose constants GR43A are in the table

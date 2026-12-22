@@ -13,6 +13,11 @@
 # rule must act on its targets as a bath (gain or threshold on InR-expressing neurons), never by expecting the
 # IPC firing rate to travel along the graph. InR is expressed in every NSC class (McKim et al. 2026, Fig. 9).
 # Layers H and B_h below hold the rules of experiment X1 (generic hunger h as a controlled variable).
+# Fructose (F) appears in no rule of this file and in no parameter of params.yaml. That is a
+# choice, not an oversight: the one dose-response we have for a circulating-fructose sensor is
+# Oh et al. 2019 on the CN, who see a response at 20 mM, above the 5.8-19.2 mM that Miyamoto
+# et al. 2012 measure after a meal. The brain Gr43a neurons of Miyamoto respond from 5 mM, but
+# they are not known to be these cells (docs/QUADERNO.md, open questions).
 # The live clamp app (app/clamp_live, model M3) does not read this file: its state rules are in
 # app/clamp_live/index.html (see docs/QUADERNO.md, entries L2, M3 and I1).
 
@@ -36,7 +41,7 @@ rules:
     inputs:
       - {var: G, K: 4.0, n: 2, w: 1.0}
       - {var: T, K: 20.0, n: 2, w: 0.3}
-    evidence: "Oh et al. 2019: CN respond to glucose 1-20 mM via Glut1, Hex-C, KATP. The pair is now identified: McKim et al. 2026 (doi:10.7554/eLife.102684) show only one of the three l-NSC-CRZ pairs is the glucose sensor, the others carry the branch to DNg27 (wings, egg laying). Split derived from the FAFB v783 connectome in experiments/crz_subgroups.py: 2 cells with no DNg27 output against 4 with 11-29 synapses onto it. Until 2026-12-15 this drive went to all 6, which also switched on the DNg27 branch."
+    evidence: "Oh et al. 2019 (doi:10.1038/s41586-019-1675-4): the CN pair responds to D-glucose from 1 to 20 mM via Glut1, Hex-C and K_ATP. What is measured there is calcium in isolated brains, never a firing rate, and it is not monotonic: from 1 to 5 mM every response parameter rises, while from 10 to 20 mM the number and frequency of the oscillations fall and only peak amplitude and duration keep rising (Extended Data Fig. 3). So K = 4 mM with n = 2 is defensible if this drive stands for the amplitude or the duration of the response, not if it is read as a frequency; K, n and rmax_hz are our assumptions. Trehalose carries a low weight because the CN answer it only after about twelve minutes. Fructose is left out of this rule, but **not for the reason Oh et al. give**: they set it aside because the CN answer it at 20 mM while haemolymph holds 'much less, below 2 mM', which is the fasting value. After a carbohydrate meal haemolymph fructose rises three- to tenfold, to 5.8-19.2 mM (Miyamoto et al. 2012, doi:10.1016/j.cell.2012.10.024, estimated from heads, not measured in haemolymph), which is inside or just below the range where Oh sees a response. Fructose is therefore left out because 20 mM sits at the very top of that postprandial range and above it in a fasted fly, not because haemolymph never holds much fructose. Whether a fructose term with K between 5 and 25 mM belongs here is open, and is to be swept rather than assumed (docs/QUADERNO.md, open questions). CN and DH44 are not functionally coupled (P2X2 in both directions), so the two rules act independently. What Oh et al. show between CN and the insulin cells is GRASP and functional coupling, not synapses, and they attribute the signal to sNPF on its receptor: in FAFB v783 no corazonin neuron shares a single synapse with any of the 18 IPC, in either direction, nor with any DH44 neuron (benchmarks/crz_identity.md). So any coupling from this rule to insulin is an assumption written here, never a connection read off the connectome. Full reading: /mnt/project-files/bibliografia/nota-CN-Oh2019.md. The pair is the best connectomic candidate, not an identified one (benchmarks/crz_identity.md: four of Oh's own criteria have been tried against FlyWire and none discriminates, because they are properties of the whole DLP class, while Oh's pair is defined by an intersection of genetic drivers that a connectome does not record; the split into two groups is firm on three independent features). McKim et al. 2026 (doi:10.7554/eLife.102684) show only one of the three l-NSC-CRZ pairs is the glucose sensor, the others carry the branch to DNg27 (wings, egg laying). Split derived from the FAFB v783 connectome in experiments/crz_subgroups.py: 2 cells with no DNg27 output against 4 with 11-29 synapses onto it. Until 2026-12-15 this drive went to all 6, which also switched on the DNg27 branch."
     origin: legacy/02_per_overlay_sensori_v783.ipynb
 
   - name: Hugin_glucose
@@ -48,6 +53,35 @@ rules:
       - {var: G, K: 7.0, n: 2, w: 1.0}
     evidence: "Carried over from the v0.3 notebooks; no dose-response curve cited (assumption)."
     origin: legacy/02_per_overlay_sensori_v783.ipynb
+
+  - name: Gr43a_fructose_sensor
+    layer: B
+    roles: [Gr43a_brain_candidate]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: F, K: 10.0, n: 2, w: 1.0}
+    evidence: 'Haemolymph fructose read by the brain Gr43a neurons. The cells are a probable
+      identification, not a certain one: FlyWire type CRZ01,CRZ02, four cells, corazonin and sNPF
+      positive and not neurosecretory, distinct from the six l-NSC-CRZ and sharing no synapse with
+      them (ids/fafb783_gr43a.csv and /mnt/project-files/gr43a/nota-Gr43a-connettoma.md, which
+      lists what does not add up: the literature gives four cells per hemisphere where FlyWire
+      annotates two per side, and the lateral horn arborisations of light microscopy are almost
+      absent in the reconstruction). K = 10 mM is ours, placed between the modest response at 5 mM
+      and the strong one at 25 and 100, with nothing at 1 mM (Miyamoto et al. 2012,
+      doi:10.1016/j.cell.2012.10.024; Fujii et al. 2015, doi:10.1016/j.cub.2014.12.058, where two
+      of the four cells answer 10 mM strongly and two weakly, a split this rule does not
+      reproduce). n = 2 and rmax_hz = 50 are assumptions, as in every other sensor rule here. The
+      drive is excitatory: in the simulated graph all 1121 outgoing edges of these cells are
+      excitatory, and the FlyWire prediction gives GABA and glutamate 0.00-0.06, so that they are
+      not inhibitory is solid while the transmitter itself is not. Two things this rule cannot do.
+      It cannot invert with state, where Miyamoto has these neurons promoting feeding in a starved
+      fly and suppressing it in a sated one. And the route it opens is weak and diffuse: three
+      steps to MN9, the IPC and the DH44, with a weighted input fraction of 7e-7 on MN9 and 1e-5
+      on the IPC, above the median of random groups of the same out-degree but tiny in absolute
+      terms, so small effects are expected. With F = 0, which is the default of every config that
+      does not clamp it, this rule contributes nothing and changes no earlier result.'
+    origin: /mnt/project-files/gr43a/nota-Gr43a-connettoma.md
 
   - name: IPC_beta_cell_like
     layer: C

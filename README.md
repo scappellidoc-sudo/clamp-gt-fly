@@ -6,6 +6,23 @@ The full plan is in the document "Plan: from the connectome to metabolic state t
 
 The log of methods, experiments and results is [docs/QUADERNO.md](docs/QUADERNO.md) (the lab notebook; file names are kept from earlier versions so that links from runs and documents stay valid).
 
+## Where the project stands
+
+The state-to-behaviour question has an answer in this model, and it is a negative one, bounded by what the runs can resolve.
+
+Every sensor that reads a haemolymph sugar here has now been driven over its full range, alone and together, with MN9 (the proboscis motor neuron) read along its whole sugar dose-response and 100 trials per condition:
+
+| Run | What was driven | Result |
+| --- | --- | --- |
+| H5 | the glucose rule moved across all three corazonin targets | MN9 unmoved, largest \|t\| 1.05 of 9 comparisons |
+| H6 | fructose on the four brain Gr43a candidates | MN9 unmoved, largest \|t\| 0.72 of 3 |
+| H7 | DH44, Hugin, then all three glucose sensors at once | MN9 unmoved, largest \|t\| 2.41 of 9 |
+
+In every case the driven cells go from about 1-13 Hz to about 45-57 Hz (Welch t between 45 and 69 per neuron) while MN9 stays where it was. **So in this model a haemolymph sugar reaches behaviour only through a rule written in `coupling.yaml`, not through the connectome, to within the resolution of these runs**: 2.7 Hz at the calibration point, 7.6% of MN9's baseline, and 4.3% at the highest sugar level. That is a statement about this architecture, not about the fly, and it is the reason the peptidergic routes are declared as rules rather than read off the graph.
+
+`benchmarks/h7_reach.csv` gives the structural counterpart, with positive controls: the share of MN9's 11,465 incoming synapses that a group can reach in up to three steps is 3.4e-03 for the sugar GRNs and 2.2e-03 for the bitter ones, both of which do move MN9, against 9.2e-07 to 1.7e-04 for every sensor above, none of which does.
+
+
 ## Architecture
 
 Four modules, each with a single interface:
@@ -58,7 +75,7 @@ One detail that matters: Brian2 discards synaptic input that reaches a refractor
 | B1 | starvation increases the PER to sugar | to do (milestone 1) |
 | B2 | starvation reduces the bitter veto | to do |
 | B3 | Giant Fiber insensitive to state (negative control) | to do |
-| B4 | glucose excites CN and DH44 | to do |
+| B4 | glucose excites CN and DH44 | done: they answer glucose on their Hill curves and MN9 does not follow (H2, H5, H7) |
 
 ### B0, 8 December 2026
 
@@ -88,6 +105,10 @@ At 100 Hz the legacy notebook gave 44.7 ± 4.5 and 60.7 ± 2.5 Hz (3 trials), Br
 
 FAFB / FlyWire v783 for now. BANC v888 when the output is a motor neuron of the nerve cord: IDs are never mixed.
 
+## Licences and citation
+
+The code is MIT (`LICENSE`). The connectome data is not ours and carries its own terms, CC BY-NC 4.0 for FlyWire: `DATA_LICENSE.md` says what may be redistributed and how to cite the connectome and model papers. `CITATION.cff` is the citation for this repository.
+
 ## Language
 
-Everything in this repository is written in English.
+Everything in this repository is written in English. Two exceptions, both deliberate: `docs/QUADERNO.md` keeps its Italian file name so that links from earlier runs and documents stay valid, and the arms of a sweep carry Italian names in the configs and in the generated reports (`coppia`, `quattro`, `nessuna_regola`, `fruttosio`, `tutti_i_sensori`), because they are identifiers agreed in conversation and renaming them would break the comparison with the runs already recorded. Their meaning is given in English in each config's docstring and in the notebook.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clamp on the virtual fly (live)</title>
-<meta name="claude:search" content="Metabolic clamp on a virtual fly: sliders for glucose, insulin (DILP), AKH, trehalose and days of sugar diet move the neural knobs, while 620 neurons of the taste circuit taken from the FlyWire connectome fire live in a 3D brain with a raster. Next to it, the dose-response curve of the proboscis reflex computed on the whole brain. Night-time neural oscilloscope style.">
+<meta name="claude:search" content="Metabolic clamp on a virtual fly: sliders for glucose, insulin (DILP), AKH, trehalose, fructose and days of sugar diet move the neural knobs, while 643 neurons of the taste circuit taken from the FlyWire connectome fire live in a 3D brain with a raster. Next to it, the dose-response curve of the proboscis reflex computed on the whole brain. Night-time neural oscilloscope style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ footer a{color:var(--inter)}
 <body>
 <header>
   <h1>Clamp on the virtual fly</h1>
-  <p>A virtual fruit fly whose brain wiring comes from a real electron-microscopy map. Set how hungry it is or fix its blood chemistry, give it sugar or bitter, and watch 639 neurons of its taste circuit fire live and decide whether it sticks out its proboscis to feed.</p>
+  <p>A virtual fruit fly whose brain wiring comes from a real electron-microscopy map. Set how hungry it is or fix its blood chemistry, give it sugar or bitter, and watch 643 neurons of its taste circuit fire live and decide whether it sticks out its proboscis to feed.</p>
 </header>
 <main>
   <div class="leftcol">
@@ -116,10 +116,13 @@ footer a{color:var(--inter)}
         <div class="mcap" style="margin:-2px 0 6px">The insect's main blood sugar, made from glucose and from stored glycogen. It only matters with the low-energy option below.</div>
         <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose made by the fat body</label></div>
         <div class="mcap" style="margin:-2px 0 6px">On: computed from glucose, insulin and AKH; it runs low after a long fast, when the glycogen store is used up.</div>
+        <label for="F">Fructose in the blood <span id="Fv"></span></label><input type="range" id="F" min="0" max="25" step="0.1" value="1.9">
+        <div class="mcap" style="margin:-2px 0 6px">In millimoles, not multiples: fructose starts near zero, so there is no useful baseline to multiply. About 1.9 mM in a fasted fly and 5.8 to 19.2 mM after a meal of carbohydrate (Miyamoto et al. 2012, estimated from heads). It is the one blood sugar that marks a meal, because glucose and trehalose are held steady by the fat body while fructose rises several fold.</div>
+        <div class="mcap" style="margin:-2px 0 10px;color:#c9a227">It drives the four cells that read fructose, now in the brain above (green, "Gr43a (candidate)"), and almost nothing else follows. They are a <b>probable identification</b>, not a certain one: corazonin-positive like the insulin-signalling pair but not secretory, and they skirt the lateral horn rather than innervate it, where the light microscopy describes dense branches there. They touch this circuit with four single synapses and sit two steps from MN9, worth about four parts in a hundred thousand of its input. So this knob shows a signal entering the fly and stopping, which is the result rather than a gap in the model.</div>
         <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Hunger read from glucose instead of insulin</label></div>
         <div class="mcap" style="margin:-2px 0 6px">An alternative idea to test: the hunger signal to the sugar neurons comes from low blood sugar rather than low insulin.</div>
         <div class="chk"><input id="DAspk" type="checkbox"><label for="DAspk" style="margin:0">Dopamine gain read from the hunger neuron's firing</label></div>
-        <div class="mcap" style="margin:-2px 0 6px">The hunger neuron (CB4202) is a single dopamine cell that fires faster the hungrier the fly is and ignores the taste of sugar. Off: the sugar neurons' boost follows the hunger signal directly. On: it follows this neuron's actual firing. Both give the same curves; on is noisier.</div>
+        <div class="mcap" style="margin:-2px 0 6px">The hunger neuron (CB4202, candidate) is a single unpaired cell on the midline, predicted dopaminergic by FlyWire, our candidate for the hunger dopamine neuron recorded in live flies (TH-VUM, Marella 2012): in the model it fires faster the hungrier the fly is and ignores the taste of sugar. The match comes from the lineage, the arbor's size and symmetry on the template brain, and the wiring, and it falls short of an identification. Off: the sugar neurons' boost follows the hunger signal directly. On: it follows this neuron's actual firing. Both give the same curves; on is noisier.</div>
         <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Low-energy hypothesis</label></div>
         <div class="mcap" style="margin:-2px 0 6px">If glucose plus trehalose fall below half the normal level, every neuron works a little weaker. An untested idea, off by default.</div>
         </div>
@@ -170,7 +173,7 @@ footer a{color:var(--inter)}
       <span><i style="background:var(--sugar)"></i>sugar GRNs</span>
       <span><i style="background:var(--bitter)"></i>bitter GRNs</span>
       <span><i style="background:var(--inter)"></i>interneurons</span>
-      <span><i style="background:#5ee8a0"></i>modulatory (IPC, dopamine)</span>
+      <span><i style="background:#5ee8a0"></i>modulatory (insulin, dopamine, fructose)</span>
       <span><i style="background:var(--out)"></i>descending and motor</span>
       <span><i style="background:var(--sens)"></i>other sensory</span>
       <span><i style="background:#fff"></i>MN9</span>
@@ -181,10 +184,11 @@ footer a{color:var(--inter)}
   <h2 style="font:600 20px 'Space Grotesk',Inter,sans-serif;color:var(--ink);margin:10px 0 4px">About this project</h2>
   <p><b>The question.</b> How does what is in the blood (sugar, insulin, hunger hormones) change what an animal decides to do? We study it in the fruit fly, whose whole brain has been mapped synapse by synapse, on one simple decision: whether to extend the proboscis and drink. The long-term aim is a virtual fly on which human metabolic data, such as glucose monitor traces, insulin doses or clinical clamps, could one day be replayed.</p>
   <p><b>The brain.</b> The wiring comes from FlyWire, the electron-microscopy map of an adult fly brain (about 139,000 neurons and 50 million synapses). Each neuron is a simple spiking unit, as in the whole-brain model of Shiu et al. (2024), which already reproduces the feeding reflex when the sugar-tasting neurons fire. The wiring is never changed.</p>
-  <p><b>What we add: four layers, from the outside in.</b> 1. The fly's state: hours without food and days of sugary diet. 2. Its blood: glucose, insulin, the hunger hormone AKH and trehalose, either following the state or fixed by hand as in a clinical clamp. 3. A few knobs where hormones act on neurons, chosen from experiments: hunger (low insulin, dopamine) turns up the sugar-tasting neurons, insulin turns them down, AKH through the peptide sNPF strengthens a brake of six inhibitory neurons on the bitter-tasting neurons, and a sugary diet dulls the sugar neurons. 4. The connectome, which turns taste into the firing of MN9, the motor neuron of the proboscis.</p>
+  <p><b>What we add: four layers, from the outside in.</b> 1. The fly's state: hours without food and days of sugary diet. 2. Its blood: glucose, insulin, the hunger hormone AKH, trehalose and fructose, either following the state or fixed by hand as in a clinical clamp. Fructose is the one that marks a meal, because the others are held steady by the fat body; it is read by four cells that are a probable identification and whose route to the proboscis, in this model, carries about one part in a million of MN9's input. 3. A few knobs where hormones act on neurons, chosen from experiments: hunger (low insulin, dopamine) turns up the sugar-tasting neurons, insulin turns them down, AKH through the peptide sNPF strengthens a brake of six inhibitory neurons on the bitter-tasting neurons, and a sugary diet dulls the sugar neurons. 4. The connectome, which turns taste into the firing of MN9, the motor neuron of the proboscis.</p>
   <p><b>What is measured and what is assumed.</b> The size of each knob is set so that the model reproduces published experiments: the sugar threshold of hungry flies (Arntsen 2026), their tolerance for bitter (Inagaki 2014) and the dulling after a sugary diet (May 2019). How the blood changes between those points, and how strongly the hormones move each knob in between, are our assumptions, stated in the lab notebook.</p>
-  <p><b>This page.</b> The 620 neurons of the taste circuit, the 18 insulin cells and the hunger dopamine neuron run live in your browser and draw the curves from the same network. Checked against the whole brain on more than 300 conditions, they agree within about 1 Hz; the white dots show the whole-brain runs.</p>
-  <p><b>Limits.</b> The connectome contains no hormones, receptors or slow chemistry, so where hormones act is our choice, guided by experiments. Firing rates are model units, not measurements; the direction and relative size of the effects are what the model is for. The hunger dopamine neuron, CB4202, is our best match in the wiring for the one described in live flies (Marella 2012), not a proven one, and the receptors it acts through are not in the map. This is a research tool, not a validated predictor.</p>
+  <p><b>This page.</b> The 620 neurons of the taste circuit, the 18 insulin cells, the hunger dopamine neuron and the 4 fructose-sensing candidates run live in your browser and draw the curves from the same network. Checked against the whole brain on more than 300 conditions, they agree within about 1 Hz; the white dots show the whole-brain runs.</p>
+  <p><b>Limits.</b> The connectome contains no hormones, receptors or slow chemistry, so where hormones act is our choice, guided by experiments. Firing rates are model units, not measurements; the direction and relative size of the effects are what the model is for. CB4202 is the best connectomic candidate for the hunger dopamine neuron of live flies (TH-VUM, Marella 2012), not an identified one: it is the only unpaired dopamine-predicted cell of the VUM lineage (FlyWire transmitter prediction 0.70, no measurement) and its position and symmetry on the template brain fit, but it has no synapses onto the taste neurons, and the morphological comparison is against a template brain and the published figures rather than the original light microscopy stacks, a check of size and symmetry, not a shape score, so it would not tell CB4202 apart from another wide-field neuron of the same size in the same region. The arbor straddles the midline with its centre of mass 2.1 µm off it, measured on the skeleton, and spans 156 µm across against 142 µm for the published arbor, 10% wider, on a scale bar read to about ±3%. The heights are not compared, because the published panels are cropped at the top edge. The receptors it acts through are not in the map either. This is a research tool, not a validated predictor.</p>
+  <p><b>Credit and terms.</b> The wiring shown here is derived from the FlyWire public release of the adult fly brain (FAFB v783), built by the FlyWire community of proofreaders and annotators: Dorkenwald et al. 2024 and Schlegel et al. 2024, with the connectivity used as in Shiu et al. 2024. That data is published under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>, so the neurons and synapses in this page carry the same non-commercial terms (see the <a href="https://flywire.ai/guidelines">FlyWire citing guidelines</a>). The code of this page is MIT.</p>
   <p>Code, lab notebook and data: <a href="https://github.com/scappellidoc-sudo/clamp-gt-fly">clamp-gt-fly</a>.</p>
 </footer>
 <script src="sim.js"></script>
@@ -228,7 +232,7 @@ function setup() {
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('flyclamp2') || '{}'); } catch (e) {}
   for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
   for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
-  ['sugar','bitter','speed','G','X','K','A','T','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
+  ['sugar','bitter','speed','G','X','K','A','T','F','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
     if (['G','A','Aauto'].includes(id)) $('Cauto').checked = false;
     if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
     if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Aauto').checked = false; }
@@ -278,6 +282,12 @@ const dvDays = d => d <= 1 ? 0 : 2.6 * (1 - Math.exp(-(d - 1) / 1.8)) / (1 - Mat
 const R0 = { IPC: 5, DA0: 1, DA1: 28 };   // Hz: IPC at baseline DILP; drive of the hunger dopamine neuron CB4202 at rest and extra at full signal h
 // CB4202 then fires about 1.5 Hz fed and 25 Hz at full h, as TH-VUM in Marella 2012 (1 Hz fed, 25 Hz after 24 h)
 const FIRE = { DA0: 1, DA1: 24 };
+// brain Gr43a fructose sensor (rule Gr43a_fructose_sensor of coupling.yaml): Hill on haemolymph fructose in mM,
+// K = 10 mM between the modest response at 5 and the strong one at 25 (Miyamoto et al. 2012; Fujii et al. 2015),
+// n = 2 and rmax = 50 Hz assumed. The four cells are a probable identification and sit outside this subcircuit,
+// so this rate is a readout and drives nothing here.
+const GR43A = { K: 10, n: 2, rmax: 50 };
+const gr43a = F => GR43A.rmax * Math.pow(F, GR43A.n) / (Math.pow(F, GR43A.n) + Math.pow(GR43A.K, GR43A.n));
 const secretion = G => 5 * G * G / (G * G + 4);   // assumed glucose sensitivity of the IPCs (DILP, × baseline)
 // insulin feedback on the IPCs (InR on all neurosecretory cells, McKim et al. 2026): their output is scaled by (S / total DILP)^IFB,
 // where S is their output without infusion, so without infusion nothing changes; with an infusion X the fly's own insulin
@@ -309,13 +319,14 @@ function state() {
   // insulin: total haemolymph DILP = the IPCs' own (De) + infused (Xin). It acts only through the haemolymph: the IPC
   // synapses onto the circuit are left out of the network (notebook I1).
   const days = +$('days').value, Hglu = $('Hglu').checked, DAspk = $('DAspk').checked, E = G + T;
+  const F = +$('F').value;   // haemolymph fructose, mM (absolute, not a multiple of baseline)
   const wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
-  return { G, D, S, K, Xin, De, A, T, days, Hglu, DAspk, dv: dvDays(days), wf, rIPC: R0.IPC * De };
+  return { G, D, S, K, Xin, De, A, T, F, rGr43a: gr43a(F), days, Hglu, DAspk, dv: dvDays(days), wf, rIPC: R0.IPC * De };
 }
 // steady state of the knobs (where the slow part is heading): used for the curves
 function steady(st) {
   const h = lowIns(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
-  return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC, daSpk: st.DAspk, gInR };
+  return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC, rGr43a: st.rGr43a, daSpk: st.DAspk, gInR };
 }
 // slow part: the IPCs fire, braked by the total DILP; haemolymph DILP = their rate + infusion; dopamine and AKH -> sNPF with tau 1 s
 const TAU = 1000;
@@ -326,6 +337,7 @@ function slow(dts) {
   X.I += (Math.max(0.05, sim.modRate.IPC / R0.IPC) + ST.Xin - X.I) * k;
   const h = lowIns(ST.Hglu ? ST.G : X.I);
   sim.modHz.IPC = R0.IPC * ST.S * Math.pow(ST.S / Math.max(0.05, X.I), IFB); sim.modHz.DA = R0.DA0 + R0.DA1 * h;
+  sim.modHz.GR = ST.rGr43a;   // the fructose sensor: an open-loop drive, it feeds back on nothing
   // dopamine gain: from the computed signal h (proxy, default) or from the measured rate of the hunger neuron CB4202 (switch)
   const hDA = ST.DAspk ? daFromRate(sim.modRate.DA) : h;
   X.D += (hDA - X.D) * k; X.A += (ST.A - X.A) * k;
@@ -334,9 +346,10 @@ function slow(dts) {
   sim.setKnobs(KN.g, KN.gb, ST.wf);
 }
 function knobs() {
-  const K = [['IPC (insulin)', sim.modRate.IPC, 25, ' Hz'], ['Haemolymph DILP', X.I, 4, '×'], ['Hunger dopamine CB4202', sim.modRate.DA, 30, ' Hz'],
+  const K = [['IPC (insulin)', sim.modRate.IPC, 25, ' Hz'], ['Haemolymph DILP', X.I, 4, '×'], ['Hunger dopamine CB4202 (candidate)', sim.modRate.DA, 30, ' Hz'],
     ['Dopamine gain', KN.gDA || 0, 0.36, ''], ['Insulin brake', KN.gInR || 0, 0.4, ''], ['GRN gain', KN.g || 0, 1, ''],
-    ['Chronic state', ST.dv, 4, ' mV'], ['AKH → sNPF → GABA', KN.gb || 0, 1, ''], ['Energy (weights)', ST.wf - 1, 0.2, '']];
+    ['Chronic state', ST.dv, 4, ' mV'], ['AKH → sNPF → GABA', KN.gb || 0, 1, ''], ['Energy (weights)', ST.wf - 1, 0.2, ''],
+    ['Gr43a fructose sensor (candidate)', sim.modRate.GR, 50, ' Hz']];
   $('knobs').innerHTML = K.map(([n, v, mx, u]) => '<div class="knob"><span>' + n + '</span><div class="kb"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + Math.min(100, Math.abs(v) / mx * 100).toFixed(1) + '%"></i></div><em>' + fmt(v, u === ' Hz' ? 1 : 2) + u + '</em></div>').join('');
 }
 function read() {
@@ -345,6 +358,7 @@ function read() {
   sim.sugarHz = lamFor('sugar', +$('sugar').value); sim.bitterHz = lamFor('bitter', +$('bitter').value);
   $('sugarV').textContent = $('sugar').value + ' Hz'; $('bitterV').textContent = $('bitter').value + ' Hz';
   for (const [k, v] of [['G', ST.G], ['D', ST.D], ['X', ST.Xin], ['A', ST.A], ['T', ST.T]]) $(k + 'v').textContent = fmt(v) + '×';
+  $('Fv').textContent = fmt(ST.F) + ' mM';
   $('Kv').textContent = ST.K >= 1 ? 'no, normal fly' : ST.K <= 0 ? 'fully, makes none' : Math.round((1 - ST.K) * 100) + '%';
   $('daysv').textContent = ST.days; $('fastv').textContent = $('fast').value + ' h'; $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
   slow(0.001); knobs(); requestCurve();
@@ -441,7 +455,7 @@ function drawBg() {
     D.neurons.forEach((u, i) => { if (u.g === g && u.st) { sx += proj[i * 3]; sy2 += proj[i * 3 + 1]; c++; my = Math.max(my, proj[i * 3 + 1]); } });
     if (c) { bx.fillStyle = COL[g]; bx.fillText(name, sx / c + (g === 'sugar' ? -48 : 48), my + 22); }
   }
-  for (const [md, name] of [['IPC', 'IPC (insulin)'], ['DA', 'hunger dopamine CB4202']]) {
+  for (const [md, name] of [['IPC', 'IPC (insulin)'], ['DA', 'hunger dopamine CB4202 (candidate)']]) {
     let sx = 0, sy2 = 0, c = 0, mn = 1e9;
     D.neurons.forEach((u, i) => { if (u.mod === md) { sx += proj[i * 3]; sy2 += proj[i * 3 + 1]; c++; mn = Math.min(mn, proj[i * 3 + 1]); } });
     if (c) { bx.fillStyle = COL.mod; if (md === 'IPC') { bx.textAlign = 'left'; bx.fillText(name, sx / c + 18, sy2 / c + 4); bx.textAlign = 'center'; } else bx.fillText(name, sx / c, sy2 / c - 16); }
