@@ -38,7 +38,7 @@ ARM_NAME = {"coppia": "Corazonin pair",
             "fruttosio": "Gr43a (fructose)",
             "DH44": "DH44",
             "Hugin": "Hugin",
-            "tutti_i_sensori": "All sensors together"}
+            "tutti_i_sensori": "DH44, Hugin and corazonin together"}
 
 ROLE_NAME = {"sensor_DH44_PI": "DH44",
              "sensor_Hugin_RG": "Hugin",
@@ -110,11 +110,17 @@ def draw(out: Path) -> None:
         ax.set_title(LEVEL_TITLE[level])
         ax.set_xlim(-4.4, 4.4)
         ax.set_xticks([-4, -2, 0, 2, 4])
-        ax.set_ylim(-0.6, len(order) - 0.4)
+        ax.set_ylim(-0.55, len(order) + 0.35)
         ax.set_yticks(y)
         ax.set_yticklabels([ARM_NAME[a] for a in order] if i == 0 else [])
-        ax.text(0, -0.52, f"detectable: {mdd:.1f} Hz", ha="center", va="bottom",
+        ax.text(0, len(order) + 0.22, f"detectable: {mdd:.1f} Hz", ha="center", va="top",
                 fontsize=7, color="#6B6B6B")
+        # The one interval that does not cover zero; it still does not clear the cut-off.
+        worst = sub.delta.abs().idxmax()
+        if level == max(levels):
+            w = sub.loc[worst]
+            ax.text(0.7, y[list(order).index(worst)], f"|t| = {abs(w.delta / w.se):.1f}",
+                    fontsize=7, color="#6B6B6B", ha="left", va="center")
         if i == 0:
             ax.text(-0.92, 1.14, "a", transform=ax.transAxes, fontsize=10, fontweight="bold")
         if i == 1:
@@ -145,6 +151,10 @@ def draw(out: Path) -> None:
     fig.savefig(out)
     plt.close(fig)
     print(f"wrote {out.relative_to(ROOT)}")
+    out_of_zero = e[(e.delta.abs() - 1.96 * e.se) > 0]
+    print("intervals excluding zero:",
+          [(r.arm, r.input_hz, round(r.delta, 2), round(abs(r.delta / r.se), 2))
+           for _, r in out_of_zero.iterrows()] or "none")
     print(f"largest |change| {e.delta.abs().max():.2f} Hz; "
           f"detectable {e.groupby('input_hz').mdd.mean().min():.1f}-"
           f"{e.groupby('input_hz').mdd.mean().max():.1f} Hz; "
