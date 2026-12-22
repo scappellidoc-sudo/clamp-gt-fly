@@ -32,11 +32,11 @@
     let s = (seed >>> 0) || 1;
     const rnd = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
     // modulatory neurons (M3): strong Poisson drive, like Shiu's stimulus; slow rate estimated with tau
-    const MOD = { DA: [], IPC: [] };
+    const MOD = { DA: [], IPC: [], GR: [] };
     D.neurons.forEach((u, i) => { if (u.mod) MOD[u.mod].push(i); });
-    const modOf = new Int8Array(n).fill(-1); MOD.DA.forEach(i => modOf[i] = 0); MOD.IPC.forEach(i => modOf[i] = 1);
+    const modOf = new Int8Array(n).fill(-1); MOD.DA.forEach(i => modOf[i] = 0); MOD.IPC.forEach(i => modOf[i] = 1); MOD.GR.forEach(i => modOf[i] = 2);
     const TAUM = 200, dm = Math.exp(-P.dt / TAUM);
-    const sim = { MOD, modHz: { DA: 0, IPC: 0 }, modRate: { DA: 0, IPC: 0 }, mode: 'hard', vth, n, t: 0, step: 0, sugarHz: 0, bitterHz: 0, ptr, tgt, w, sug, bit, v };
+    const sim = { MOD, modHz: { DA: 0, IPC: 0, GR: 0 }, modRate: { DA: 0, IPC: 0, GR: 0 }, mode: 'hard', vth, n, t: 0, step: 0, sugarHz: 0, bitterHz: 0, ptr, tgt, w, sug, bit, v };
 
     // clamp: output gain of the sugar GRNs (1 + g), of the 6 GABA neurons on the bitter GRNs (1 + gb), global weight scale
     const G6 = new Set(['720575940620553094','720575940621818790','720575940623208141','720575940630951424','720575940614635175','720575940623154712']);
@@ -66,11 +66,12 @@
       const ps = sim.sugarHz * P.dt / 1000, pb = sim.bitterHz * P.dt / 1000;
       if (ps > 0) for (const i of sug) if (rnd() < ps && !closed[i]) v[i] += wstim;
       if (pb > 0) for (const i of bit) if (rnd() < pb && !closed[i]) v[i] += wstim;
-      const pd = sim.modHz.DA * P.dt / 1000, pi = sim.modHz.IPC * P.dt / 1000;
+      const pd = sim.modHz.DA * P.dt / 1000, pi = sim.modHz.IPC * P.dt / 1000, pg = sim.modHz.GR * P.dt / 1000;
       if (pd > 0) for (const i of MOD.DA) if (rnd() < pd && !closed[i]) v[i] += wpoi;
       if (pi > 0) for (const i of MOD.IPC) if (rnd() < pi && !closed[i]) v[i] += wpoi;
-      sim.modRate.DA *= dm; sim.modRate.IPC *= dm;
-      for (const i of spk) { const k = modOf[i]; if (k === 0) sim.modRate.DA += 1000 / (TAUM * MOD.DA.length); else if (k === 1) sim.modRate.IPC += 1000 / (TAUM * MOD.IPC.length); }
+      if (pg > 0) for (const i of MOD.GR) if (rnd() < pg && !closed[i]) v[i] += wpoi;
+      sim.modRate.DA *= dm; sim.modRate.IPC *= dm; sim.modRate.GR *= dm;
+      for (const i of spk) { const k = modOf[i]; if (k === 0) sim.modRate.DA += 1000 / (TAUM * MOD.DA.length); else if (k === 1) sim.modRate.IPC += 1000 / (TAUM * MOD.IPC.length); else if (k === 2) sim.modRate.GR += 1000 / (TAUM * MOD.GR.length); }
       sim.step++; sim.t = sim.step * P.dt;
       for (const i of spk) { v[i] = P.vrst; g[i] = 0; refr[i] = nrfc[i]; if (onSpike) onSpike(i, sim.t); }
     };
@@ -86,7 +87,7 @@
   root.FlySim.trial = (D, p, lam, blam, seed) => {
     const sim = root.FlySim.make(D, seed);
     sim.setMode('soft'); sim.setDv(p.dv || 0); sim.setKnobs(p.g || 0, p.gb || 0, p.w || 1);
-    sim.modHz.DA = p.rDA || 0; sim.modHz.IPC = p.rIPC || 0;
+    sim.modHz.DA = p.rDA || 0; sim.modHz.IPC = p.rIPC || 0; sim.modHz.GR = p.rGr43a || 0;
     const mn = []; D.neurons.forEach((u, i) => { if (u.g === 'mn9') mn.push(i); });
     let c = 0; const on = i => { if (mn.includes(i)) c++; };
     // switch: the dopamine gain follows the measured rate of the hunger neuron CB4202 (every 10 ms; 1 Hz -> 0, 25 Hz -> full)
