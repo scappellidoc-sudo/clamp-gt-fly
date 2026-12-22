@@ -11,7 +11,7 @@ in CI, together with a completeness check that no numeric constant of the live a
 - **calibrated** — fitted by us on a cited data point, so agreement with that point is not independent evidence
 - **assumed** — chosen by us, no published fit; to be swept, not trusted
 
-Of the 44 parameters below: 14 published, 4 derived, 4 calibrated, 22 assumed.
+Of the 45 parameters below: 14 published, 4 derived, 4 calibrated, 23 assumed.
 
 ## Network model (M3)
 
@@ -67,6 +67,7 @@ These rules are not in coupling.yaml: they live in the app's own code. Three of 
 | --- | --- | --- | --- | --- | --- |
 | fasting law | 0 h (G 1, DILP 1, AKH 1); 6 h (0.8, 0.5, 1.5); 24 h (0.6, 0.25, 4), log-linear between | assumed | — | Our own assumption, from the earlier presets. The clinical state is a layer of its own, outside the haemolymph. | `app/clamp_live/index.html` |
 | IPC glucose sensitivity | S = 5·G²/(G²+4) Hz | assumed | — | Assumed Hill sensitivity of insulin secretion to glucose; 5 Hz at baseline glucose. | `app/clamp_live/index.html` |
+| Gr43a fructose sensor (app) | K 10 mM, n 2, rmax 50 Hz | assumed | — | The app's copy of the rule Gr43a_fructose_sensor of coupling.yaml, shown as a readout: the four cells are a probable identification and sit outside the 639 neurons of this subcircuit, so the slider drives nothing in the app. K between the modest fructose response at 5 mM and the strong one at 25 (Miyamoto et al. 2012, Fujii et al. 2015); n and rmax are assumptions. | `app/clamp_live/index.html` |
 | InR feedback exponent (IFB) | 1 | assumed | — | InR is expressed in every neurosecretory class (McKim et al. 2026, Fig. 9), so the IPC are braked by total DILP; the exponent is ours and leaves the fly unchanged without infusion. | `app/clamp_live/index.html` |
 | hunger dopamine drive (CB4202) | 1 + 28·h Hz, firing 1 to 25 Hz | published | — | Marella et al. 2012: TH-VUM fires tonically at about 1 Hz fed and 25 Hz after 24 h of deprivation. The neuron's identity is a candidate, not an identification (V1, V3). | `app/clamp_live/index.html` |
 | dopamine gain on sweet GRNs | 0.36·h | calibrated | g 0 to 4 (M1c), 12 values of g_s (M2) | L2: of the 7.5× starvation shift of Arntsen et al. 2026, about half on a log scale is left to dopamine once the insulin brake is released, which the M2 table turns into g ≈ 0.36 at full signal. | `app/clamp_live/index.html` |
