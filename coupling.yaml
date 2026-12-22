@@ -54,6 +54,35 @@ rules:
     evidence: "Carried over from the v0.3 notebooks; no dose-response curve cited (assumption)."
     origin: legacy/02_per_overlay_sensori_v783.ipynb
 
+  - name: Gr43a_fructose_sensor
+    layer: B
+    roles: [Gr43a_brain_candidate]
+    mode: drive
+    rmax_hz: 50
+    inputs:
+      - {var: F, K: 10.0, n: 2, w: 1.0}
+    evidence: 'Haemolymph fructose read by the brain Gr43a neurons. The cells are a probable
+      identification, not a certain one: FlyWire type CRZ01,CRZ02, four cells, corazonin and sNPF
+      positive and not neurosecretory, distinct from the six l-NSC-CRZ and sharing no synapse with
+      them (ids/fafb783_gr43a.csv and /mnt/project-files/gr43a/nota-Gr43a-connettoma.md, which
+      lists what does not add up: the literature gives four cells per hemisphere where FlyWire
+      annotates two per side, and the lateral horn arborisations of light microscopy are almost
+      absent in the reconstruction). K = 10 mM is ours, placed between the modest response at 5 mM
+      and the strong one at 25 and 100, with nothing at 1 mM (Miyamoto et al. 2012,
+      doi:10.1016/j.cell.2012.10.024; Fujii et al. 2015, doi:10.1016/j.cub.2014.12.058, where two
+      of the four cells answer 10 mM strongly and two weakly, a split this rule does not
+      reproduce). n = 2 and rmax_hz = 50 are assumptions, as in every other sensor rule here. The
+      drive is excitatory: in the simulated graph all 1121 outgoing edges of these cells are
+      excitatory, and the FlyWire prediction gives GABA and glutamate 0.00-0.06, so that they are
+      not inhibitory is solid while the transmitter itself is not. Two things this rule cannot do.
+      It cannot invert with state, where Miyamoto has these neurons promoting feeding in a starved
+      fly and suppressing it in a sated one. And the route it opens is weak and diffuse: three
+      steps to MN9, the IPC and the DH44, with a weighted input fraction of 7e-7 on MN9 and 1e-5
+      on the IPC, above the median of random groups of the same out-degree but tiny in absolute
+      terms, so small effects are expected. With F = 0, which is the default of every config that
+      does not clamp it, this rule contributes nothing and changes no earlier result.'
+    origin: /mnt/project-files/gr43a/nota-Gr43a-connettoma.md
+
   - name: IPC_beta_cell_like
     layer: C
     enabled: false   # hypothesis B of the protocol; hypothesis A = this rule off

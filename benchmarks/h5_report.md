@@ -125,3 +125,7 @@ A delta of the same size at every lambda is a shifted curve; one that grows with
 | tutte_e_sei | 3750 | CRZ_DNg27_branch | 720575940642666440 | right | 10.52 | 56.49 | 45.97 | 60.38 | up |
 
 0 of 162 IPC rows moved. No corazonin neuron shares a synapse with any IPC, so movement there could only come from a rule or from noise.
+
+---
+
+*Added by hand after the run.* **Scope.** The three arms move the glucose rule across the corazonin cells only. `DH44_glucose_sensor` and `Hugin_glucose` also read haemolymph glucose in layer B and were switched off in every arm, so this run says nothing about them: the null result is about the corazonin route, not about layer B as a whole. The run resolves a change of 2.7 Hz at λ 2500 and 3065.9 and 2.1 Hz at λ 3750, that is 18%, 7.6% and 4.1% of MN9's baseline.
