@@ -81,7 +81,7 @@ def draw(out: Path):
             ring = np.r_[h.vertices, h.vertices[0]]
             ax.plot(v[ring, 0], v[ring, 1], color=GREY, lw=0.8, ls=ls, zorder=1)
         c = b[["x", "y"]].median().to_numpy()
-        ax.text(c[0], c[1] + 62, f"lateral horn ({side})", ha="center", va="top",
+        ax.text(c[0], c[1] + 70, f"lateral horn ({side})", ha="center", va="top",
                 fontsize=8, color=GREY)
 
     for rid, g in sk.groupby("root_id"):
@@ -99,7 +99,7 @@ def draw(out: Path):
     ax.plot([], [], color=GREY, lw=0.8, ls="--", label="LH (95% of LHLN cable), projected outline")
     ax.set_aspect("equal")
     ax.set_xlim(295, 760)
-    ax.set_ylim(80, 235)
+    ax.set_ylim(80, 240)
     ax.invert_yaxis()
     ax.set_xlabel("FlyWire x (µm)")
     ax.set_ylabel("FlyWire y (µm)")
