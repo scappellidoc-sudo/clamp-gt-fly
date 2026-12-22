@@ -27,6 +27,12 @@ from flystate import neurons  # noqa: E402
 
 ROLES = ["sensor_DH44_PI", "sensor_Hugin_RG", "CN_glucose_pair", "CRZ_DNg27_branch",
          "Gr43a_brain_candidate"]
+# Positive controls. Every sensor above came out null, so their shares alone cannot say what
+# share is enough: a null result does not test an ordering. These two do move MN9 in the model,
+# the sugar GRNs being the stimulus itself, so their shares bracket the measure from above.
+CONTROLS = {"GRN_sugar_annot_left": ("GRN_sugar_annot", "left"),
+            "GRN_sugar_annot": ("GRN_sugar_annot", None),
+            "GRN_bitter_annot": ("GRN_bitter_annot", None)}
 MAXSTEP = 3
 
 
@@ -57,10 +63,12 @@ def main():
         return tot, first
 
     rows = []
-    for role in ROLES:
-        src = set(int(r) for r in neurons.ids(role))
+    jobs = [(r, set(int(x) for x in neurons.ids(r))) for r in ROLES]
+    for label, (role, side) in CONTROLS.items():
+        jobs.append((label, set(int(x) for x in neurons.ids(role, side=side))))
+    for role, src in jobs:
         out = c[c.Presynaptic_ID.isin(src) & ~c.Postsynaptic_ID.isin(src)]
-        r = dict(role=role, cells=len(src), out_synapses=int(out.Connectivity.sum()),
+        r = dict(role=role, control=role in CONTROLS, cells=len(src), out_synapses=int(out.Connectivity.sum()),
                  out_partners=out.Postsynaptic_ID.nunique(),
                  out_partners_ge5=out[out.Connectivity >= 5].Postsynaptic_ID.nunique(),
                  direct_onto_mn9=int(out[out.Postsynaptic_ID.isin(mn9)].Connectivity.sum()))
