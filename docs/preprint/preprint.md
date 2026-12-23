@@ -23,6 +23,8 @@ An animal's internal state decides what it eats. In *Drosophila melanogaster* th
 
 Connectomics has changed what can be asked of this circuit. The FlyWire reconstruction of a whole adult female brain gives the identity and the synaptic partners of 138,639 neurons [@dorkenwald2024; @schlegel2024], and simulating that graph as a network of leaky integrate-and-fire units reproduces the proboscis extension reflex from sugar stimulation to the motor neuron [@shiu2024]. The temptation is to treat such a model as a complete account of the behaviour, and to read a state effect off the wiring.
 
+Whole-brain simulation of a connectome is young, and what it has achieved so far is of one kind: given a sensory input, it predicts which neurons fire and which behaviour follows, and the predictions have held for taste and for a handful of other circuits [@shiu2024]. That success is a statement about fast chemical synapses, because that is what the reconstruction records and what the simulation implements. Neuromodulators and peptides are not absent from such models; they are usually added as a parameter, a gain or a threshold, which is also what we do. The question is what happens when that added parameter is removed and the wiring is asked to do the work alone.
+
 The signals above do not fit in a wiring diagram. Peptides and hormones are released into the haemolymph or diffuse locally, act on receptors wherever those receptors are expressed, and leave no synapse to be reconstructed. The gap is not hypothetical in this circuit. Corazonin cells are functionally coupled to the insulin-producing cells and the coupling is attributed to short neuropeptide F rather than to synapses [@oh2019]; in the FlyWire reconstruction no corazonin neuron shares a single synapse with any of the 18 insulin-producing cells, in either direction. The insulin cells themselves have almost no synaptic output [@mckim2026], and silencing one of these neurons and removing its peptide can give opposite effects [@endres2026].
 
 This suggests a question that a whole-brain model is well suited to answer, and that is sharper than asking what the model can reproduce: **how much of the link between metabolism and feeding behaviour passes through synapses, and how much requires signals the connectome does not record?** The question is answerable because the two routes can be opened and closed independently in a simulation, which they cannot be in a fly.
@@ -59,6 +61,10 @@ Each rule carries, in the same file, the paper it rests on and a statement of wh
 
 Because the literature measures behaviour against sugar concentration and the model takes a firing rate, one bridge is needed. Matching the shape of the psychometric curve - the fly's response climbs from 10% to 90% over about 1.5 decades of concentration, the model's over a corresponding span of gustatory firing rate - gives firing rate proportional to concentration to the power 0.305. This exponent converts a published fold change in concentration into the fold change in sensitivity the model should show: a sevenfold-and-a-half starvation shift becomes 1.85, a 4.6-fold shift 1.59, a 2.8-fold shift 1.37, a 4.8-fold bitter shift 1.61. The value 0.3 appears in some of our own earlier notes as a rounding of 0.305; every computation uses 0.305.
 
+### The interactive model
+
+A reduced version of the same model runs in a browser, so that the states reported here can be set and re-read by anyone. It holds 620 neurons and 33,742 synapses - the reflex arc and the cells the rules act on - and it was checked against the whole brain on the 182 conditions of three sweeps: with the soft stimulus the correlation is r = 0.996 to 0.999 and the mean error on MN9 is 0.7 to 1.2 Hz, with a largest error of 4.5 Hz. With the original stimulus the two disagree, for the reason given above: neurons driven that way cannot be inhibited. The reduced model is therefore a faithful emulator of the whole brain on every knob tested here, and not an independent result.
+
 ### Statistics
 
 Runs report the mean and standard deviation over trials, and differences between arms with Welch's t. The repository uses a standing cut-off of |t| > 4.1 to call a difference real, which is stricter than a nominal 95% interval and absorbs the multiplicity of the sweeps. Where a null result is reported we also give the smallest difference that would have cleared that cut-off, computed from the two arms' own spread, so that "nothing moved" is accompanied by "this much would have shown".
@@ -68,6 +74,12 @@ Runs report the mean and standard deviation over trials, and differences between
 The simulator, the configuration files, the result tables and the figure scripts are in the repository. Every figure in this paper is produced by a script in `experiments/figures/` that reads a committed table and runs no simulation, so each number in a caption can be traced to the run that produced it. The connectome itself is not redistributed: it is downloaded from its own source under its own licence.
 
 ## Results
+
+### The reflex arc behaves as published before any state is added
+
+With no state applied, driving the sugar neurons of the mouthparts from 10 to 150 Hz takes MN9 from silence to 71 Hz, with the half-maximum at about 54 Hz of drive, and the fraction of trials that cross our 20 Hz response threshold goes from 0 to 1 between 35 and 60 Hz. The curve with the soft stimulus is shifted to the right of the one with the original stimulus and reaches the same maximum, which is what a weaker per-event depolarisation should do.
+
+This is the arc on which everything else is measured, and it is worth being explicit about what it is not. It is not a prediction of proboscis extension probability, because the map from motor neuron rate to behaviour is uncalibrated. It is a dose-response curve of one motor neuron, whose shape - 10% to 90% of maximum over a defined span of drive - is what the concentration-to-frequency bridge is matched to.
 
 ### The model reproduces the published sensitivity, and only ratios are safe to read
 
@@ -117,6 +129,8 @@ Driving the insulin cells has no synaptic effect on the circuit even at 400 Hz, 
 
 The labellar sugar neurons switch on none of the peptide-producing groups, with or without background activity. The route from tasting sugar to releasing a peptide, if it exists, is not a short synaptic one.
 
+What does switch those groups on is informative. Driving each of 39 input groups in turn, the ascending neurons that carry signals from the body through the ventral nerve cord activate the corazonin cells, Hugin, the NPF-like cells and the lateral neurosecretory cells together; unclassified mechanosensory and unknown sensory neurons activate others. Between a third and two thirds of the synaptic input of several peptide-producing groups comes from ascending neurons. In this reconstruction the peptide producers are driven from the body, not from the mouthparts, which is consistent with their reading an internal state rather than a taste, and which is exactly the input that a brain-only connectome truncates.
+
 ### The claim, stated with its bounds
 
 Within this model, a haemolymph sugar reaches the feeding motor neuron only through a rule we wrote, within a resolution of 4.3% to 18.4% of the motor neuron's baseline firing rate, for the sensors we modelled.
@@ -134,6 +148,10 @@ Nor does it say that the modulatory rules are a finding. They are inputs. The sw
 Three independent observations in the same reconstruction point the same way. Corazonin cells and insulin cells are functionally coupled and share no synapse. Insulin cells have essentially no synaptic output, here and in the published anatomy [@mckim2026]. Silencing a peptidergic neuron and removing its peptide can give opposite effects [@endres2026], which is what one expects when a cell's synaptic and humoral outputs do different jobs. Our simulation adds a fourth observation of the same kind, from the other end of the circuit.
 
 This has a practical consequence for whole-brain modelling. A simulation built on a connectome will reproduce a state-dependent behaviour as soon as a state-dependent rule is added to it, and the fit will look like an explanation. Ours fits four published control points, and one of those is a case where the fly shows no effect. That agreement says the rules are reasonable; it says nothing about whether the route they describe is the route the fly uses. Separating the two routes, and reporting what each carries, is the part that distinguishes a model that explains from a model that merely reproduces.
+
+A second comparison is worth making, between this result and the way neuromodulation is usually represented in network models. The standard move is to let a modulator act on a parameter of the units - a gain, a threshold, a time constant - and to justify it by the receptor that the modulator binds. That is what our rules do, and it is a good approximation of volume transmission precisely because it does not travel along edges. The result here is that the approximation is not optional in this circuit: there is no edge-based substitute for it that the reconstruction can supply. A model that left the rules out and expected the wiring to carry the state would be not merely less accurate but qualitatively wrong, and it would look fine as long as nobody drove the sensors and watched the motor neuron.
+
+The interactive version of the model makes that check cheap. Anyone can set the haemolymph values, watch the dose-response curves recompute in the same network, and see for themselves that moving a sugar concentration with the rules switched off does nothing to the motor neuron. We mention it not as a result but as the form a result of this kind should take: a null claim is worth more when the reader can try to break it.
 
 The model's own weak points are worth listing plainly.
 
