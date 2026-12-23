@@ -199,20 +199,22 @@ Full captions are in the pull requests that added each figure, and are copied he
 
 ## References
 
-*(Keys used above; the full list is built and checked against the sources before submission.)*
+*(Every entry below was resolved at Crossref or PubMed on 23 December 2026: title, first author and year agree, and none is marked retracted.)*
 
-- arntsen2026 — Arntsen et al. 2026, iScience. doi:10.1016/j.isci.2026.117524
-- dorkenwald2024 — Dorkenwald et al. 2024, Nature (FlyWire whole-brain connectome).
-- dus2015 — Dus et al. 2015, Neuron (DH44 neurons as nutrient sensors).
-- endres2026 — Endres et al. 2026, bioRxiv. doi:10.64898/2026.09.08.750118
-- frances2026 — Francés et al. 2026, Nature. doi:10.1038/s41586-026-10306-z
-- fujii2015 — Fujii et al. 2015, Current Biology. doi:10.1016/j.cub.2014.12.058
-- inagaki2014 — Inagaki et al. 2014, Neuron. doi:10.1016/j.neuron.2014.09.032
-- marella2012 — Marella et al. 2012, Neuron. doi:10.1016/j.neuron.2011.12.032
-- may2019 — May et al. 2019, Cell Reports. doi:10.1016/j.celrep.2019.04.027
-- mckim2026 — McKim et al. 2026, eLife. doi:10.7554/eLife.102684
-- miyamoto2012 — Miyamoto et al. 2012, Cell. doi:10.1016/j.cell.2012.10.024
-- musso2021 — Musso et al. 2021, Science Advances. doi:10.1126/sciadv.abj0186
-- oh2019 — Oh et al. 2019, Nature. doi:10.1038/s41586-019-1675-4
-- schlegel2024 — Schlegel et al. 2024, Nature (FlyWire annotations).
-- shiu2024 — Shiu et al. 2024, Nature. PMID 39358519
+- **arntsen2026** — Arntsen C, Earle E, Ingersoll M, et al. Insulin receptor signaling in gustatory cells suppresses sugar taste sensitivity and feeding. *iScience* 2026. doi:[10.1016/j.isci.2026.117524](https://doi.org/10.1016/j.isci.2026.117524)
+- **dorkenwald2024** — Dorkenwald S, Matsliah A, Sterling AR, et al. Neuronal wiring diagram of an adult brain. *Nature* 2024;634:124–138. doi:[10.1038/s41586-024-07558-y](https://doi.org/10.1038/s41586-024-07558-y)
+- **dus2015** — Dus M, Lai JS, Gunapala KM, et al. Nutrient sensor in the brain directs the action of the brain-gut axis in Drosophila. *Neuron* 2015;87:139–151. doi:[10.1016/j.neuron.2015.05.032](https://doi.org/10.1016/j.neuron.2015.05.032)
+- **endres2026** — Endres T, Dadyala E, Christie K, et al. Cellular source and circuit context organize functional specificity in the Drosophila neuropeptide system. *bioRxiv* 2026. doi:[10.64898/2026.09.08.750118](https://doi.org/10.64898/2026.09.08.750118)
+- **frances2026** — Francés R, Comyn S, Desnous C, et al. Aversive learning hijacks a brain sugar sensor to consolidate memory. *Nature* 2026. doi:[10.1038/s41586-026-10306-z](https://doi.org/10.1038/s41586-026-10306-z)
+- **fujii2015** — Fujii S, Yavuz A, Slone J, et al. Drosophila sugar receptors in sweet taste perception, olfaction, and internal nutrient sensing. *Current Biology* 2015. doi:[10.1016/j.cub.2014.12.058](https://doi.org/10.1016/j.cub.2014.12.058)
+- **inagaki2014** — Inagaki HK, Panse KM, Anderson DJ. Independent, reciprocal neuromodulatory control of sweet and bitter taste sensitivity during starvation in Drosophila. *Neuron* 2014. doi:[10.1016/j.neuron.2014.09.032](https://doi.org/10.1016/j.neuron.2014.09.032)
+- **marella2012** — Marella S, Mann K, Scott K. Dopaminergic modulation of sucrose acceptance behavior in Drosophila. *Neuron* 2012. doi:[10.1016/j.neuron.2011.12.032](https://doi.org/10.1016/j.neuron.2011.12.032)
+- **may2019** — May CE, Vaziri A, Lin YQ, et al. High dietary sugar reshapes sweet taste to promote feeding behavior in Drosophila melanogaster. *Cell Reports* 2019. doi:[10.1016/j.celrep.2019.04.027](https://doi.org/10.1016/j.celrep.2019.04.027)
+- **mckim2026** — McKim TH, Gera J, Gayban AJB, et al. Synaptic connectome of a neurosecretory network in the Drosophila brain. *eLife* 2026. doi:[10.7554/eLife.102684](https://doi.org/10.7554/eLife.102684)
+- **miyamoto2012** — Miyamoto T, Slone J, Song X, Amrein H. A fructose receptor functions as a nutrient sensor in the Drosophila brain. *Cell* 2012. doi:[10.1016/j.cell.2012.10.024](https://doi.org/10.1016/j.cell.2012.10.024)
+- **musso2021** — Musso PY, Junca P, Gordon MD. A neural circuit linking two sugar sensors regulates satiety-dependent fructose drive in Drosophila. *Science Advances* 2021. doi:[10.1126/sciadv.abj0186](https://doi.org/10.1126/sciadv.abj0186)
+- **oh2019** — Oh Y, Lai JS, Min S, et al. A glucose-sensing neuron pair regulates insulin and glucagon in Drosophila. *Nature* 2019. doi:[10.1038/s41586-019-1675-4](https://doi.org/10.1038/s41586-019-1675-4)
+- **schlegel2024** — Schlegel P, Yin Y, Bates AS, et al. Whole-brain annotation and multi-connectome cell typing of Drosophila. *Nature* 2024;634:139–152. doi:[10.1038/s41586-024-07686-5](https://doi.org/10.1038/s41586-024-07686-5)
+- **shiu2024** — Shiu PK, Sterne GR, Spiller N, et al. A Drosophila computational brain model reveals sensorimotor processing. *Nature* 2024;634:210–219. doi:[10.1038/s41586-024-07763-9](https://doi.org/10.1038/s41586-024-07763-9)
+
+Bibliographic records for dorkenwald2024, schlegel2024, shiu2024, dus2015, miyamoto2012, musso2021 and oh2019 come from PubMed (https://pubmed.ncbi.nlm.nih.gov); the rest from Crossref. Retraction notices were read in Crossref's own records for the DOIs it returned, and from PubMed's publication types for the four it did not; a notice held only by a registry not consulted would not appear.
