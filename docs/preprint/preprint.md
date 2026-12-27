@@ -63,7 +63,7 @@ Because the literature measures behaviour against sugar concentration and the mo
 
 ### The interactive model
 
-A reduced version of the same model runs in a browser, so that the states reported here can be set and re-read by anyone. It holds 620 neurons and 33,742 synapses - the reflex arc and the cells the rules act on - and it was checked against the whole brain on the 182 conditions of three sweeps: with the soft stimulus the correlation is r = 0.996 to 0.999 and the mean error on MN9 is 0.7 to 1.2 Hz, with a largest error of 4.5 Hz. With the original stimulus the two disagree, for the reason given above: neurons driven that way cannot be inhibited. The reduced model is therefore a faithful emulator of the whole brain on every knob tested here, and not an independent result.
+A reduced version of the same model runs in a browser, so that the states reported here can be set and re-read by anyone. It holds 620 neurons and 33,742 synapses - the reflex arc and the cells the rules act on - and it was checked against the whole brain on the 166 conditions of three sweeps: with the soft stimulus the correlation is r = 0.996 to 0.999 and the mean error on MN9 is 0.7 to 1.2 Hz, with a largest error of 4.3 Hz. With the original stimulus the two disagree, for the reason given above: neurons driven that way cannot be inhibited. The reduced model is therefore a faithful emulator of the whole brain on every knob tested here, and not an independent result.
 
 ### Statistics
 
