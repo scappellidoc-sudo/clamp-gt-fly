@@ -37,7 +37,7 @@ Range of the knob in the live model: g = 0 (fed) to 1. The satiety side (negativ
 
 May et al. 2019 corresponds to dv ≈ 1.7 (3 days) and ≈ 2.6 mV (7 days). A shift below 1 means a less sensitive fly.
 
-## Every synaptic weight scaled (H-energy, M2b)
+## Every synaptic weight scaled (M2b)
 
 | weights × | S50 (Hz) | Shift |
 | --- | --- | --- |

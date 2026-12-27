@@ -664,6 +664,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-14 | CB0573 is not the hunger dopamine neuron (V1, L3): it is driven by sugar and the loop it creates saturates the dopamine gain in every state. The dopamine gain keeps following the proxy h; CB4202 (midline, MX0) is the candidate TH-VUM to be tested in the network | FlyWire anatomy and app experiments |
 | 2026-12-14 | CB4202 replaces CB0573 as the hunger dopamine neuron in the live network (V2), driven by h at 1-25 Hz as TH-VUM; the gain switch now reads CB4202 and agrees with the proxy | Simone's request after V1 |
 | 2026-12-14 | Bitter test as in Inagaki 2014 (sugar at each state's S50) in the live app, and GABA brake at full AKH recalibrated from 4 to 1 with the sugar gain on (M2d) | Simone's choice (decision card: independence of sugar and bitter) |
+| 2026-12-27 | The energy hypothesis (H-energy: all weights × wf when G + T < 1) is dropped from the model, the live app and the static app. Trehalose stays as a computed quantity of the haemolymph with no action on the neurons. The entries that tested it (M2b, T1) stay as a record | Simone's choice: the fly defends its haemolymph sugars (AKH, glycogen, glial supply to the brain), so the condition is not reached physiologically (24 h fast: G + T = 0.97, weights × 0.99); there are no data behind the threshold or the 20% drop; and it never carried a result |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).

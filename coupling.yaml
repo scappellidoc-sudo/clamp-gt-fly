@@ -5,7 +5,7 @@
 # parameters, and the evidence behind it. Parameters without a published fit are marked
 # `assumption` and must be swept, not trusted.
 #
-# Layers (protocol v0.3): B sensors, C IPC hypothesis, D trehalose energy via glia.
+# Layers (protocol v0.3): B sensors, C IPC hypothesis.
 #
 # Layer C is humoral, not synaptic. McKim et al. 2026 (doi:10.7554/eLife.102684) find almost no synaptic
 # output from the brain's neurosecretory cells, and our own experiment I1 (benchmarks/i1_report.md) confirms it

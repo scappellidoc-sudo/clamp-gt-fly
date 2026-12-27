@@ -113,7 +113,7 @@ footer a{color:var(--inter)}
         <div class="mcap" style="margin:-2px 0 6px">The fly's glucagon. It frees stored sugar and makes the hungry fly less put off by bitter food.</div>
         <div class="chk"><input id="Aauto" type="checkbox" checked><label for="Aauto" style="margin:0">AKH rises when glucose falls</label></div>
         <label for="T">Trehalose <span id="Tv"></span></label><input type="range" id="T" min="0.1" max="4" step="0.05" value="1">
-        <div class="mcap" style="margin:-2px 0 6px">The insect's main blood sugar, made from glucose and from stored glycogen. It only matters with the low-energy option below.</div>
+        <div class="mcap" style="margin:-2px 0 6px">The insect's main blood sugar, made from glucose and from stored glycogen. Shown for completeness. In the whole-brain model it adds a little to the glucose-sensing cells, which do not move the proboscis, so here it changes nothing.</div>
         <div class="chk"><input id="Tauto" type="checkbox" checked><label for="Tauto" style="margin:0">Trehalose made by the fat body</label></div>
         <div class="mcap" style="margin:-2px 0 6px">On: computed from glucose, insulin and AKH; it runs low after a long fast, when the glycogen store is used up.</div>
         <label for="F">Fructose in the blood <span id="Fv"></span></label><input type="range" id="F" min="0" max="25" step="0.1" value="1.9">
@@ -123,8 +123,6 @@ footer a{color:var(--inter)}
         <div class="mcap" style="margin:-2px 0 6px">An alternative idea to test: the hunger signal to the sugar neurons comes from low blood sugar rather than low insulin.</div>
         <div class="chk"><input id="DAspk" type="checkbox"><label for="DAspk" style="margin:0">Dopamine gain read from the hunger neuron's firing</label></div>
         <div class="mcap" style="margin:-2px 0 6px">The hunger neuron (CB4202, candidate) is a single unpaired cell on the midline, predicted dopaminergic by FlyWire, our candidate for the hunger dopamine neuron recorded in live flies (TH-VUM, Marella 2012): in the model it fires faster the hungrier the fly is and ignores the taste of sugar. The match comes from the lineage, the arbor's size and symmetry on the template brain, and the wiring, and it falls short of an identification. Off: the sugar neurons' boost follows the hunger signal directly. On: it follows this neuron's actual firing. Both give the same curves; on is noisier.</div>
-        <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">Low-energy hypothesis</label></div>
-        <div class="mcap" style="margin:-2px 0 6px">If glucose plus trehalose fall below half the normal level, every neuron works a little weaker. An untested idea, off by default.</div>
         </div>
         <h3 style="margin:12px 0 2px;font:600 16px Inter,sans-serif">3 · Genetic manipulation</h3>
         <div class="mcap" style="margin-bottom:6px">Not a clamp: a change to the fly itself, kept apart from the blood settings above.</div>
@@ -135,7 +133,7 @@ footer a{color:var(--inter)}
       </div>
     <div class="col">
     <div class="card">
-          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Modulatory network and knobs</h3><div class="mcap" style="margin-bottom:4px">How the blood acts on the brain. The insulin cells and the hunger dopamine neuron fire in the brain above (green), and the bars show each effect: <b>dopamine gain</b> and <b>insulin brake</b> turn the sugar neurons up or down, <b>GRN gain</b> is the two together, <b>chronic state</b> is the dulling from a sugary diet, <b>AKH → sNPF → GABA</b> is the hunger brake on the bitter neurons, <b>energy</b> is the low-energy option.</div>
+          <h3 style="margin:0 0 4px;font:600 16px Inter,sans-serif">Modulatory network and knobs</h3><div class="mcap" style="margin-bottom:4px">How the blood acts on the brain. The insulin cells and the hunger dopamine neuron fire in the brain above (green), and the bars show each effect: <b>dopamine gain</b> and <b>insulin brake</b> turn the sugar neurons up or down, <b>GRN gain</b> is the two together, <b>chronic state</b> is the dulling from a sugary diet, <b>AKH → sNPF → GABA</b> is the hunger brake on the bitter neurons.</div>
           <div id="knobs"></div>
         </div>
         <div class="card">
@@ -231,8 +229,8 @@ function setup() {
   CLAMPS.forEach((c, k) => { const b = document.createElement('button'); b.textContent = c[0]; b.title = c[2]; b.onclick = () => clamp(k); $('presets').appendChild(b); });
   let saved = {}; try { saved = JSON.parse(localStorage.getItem('flyclamp2') || '{}'); } catch (e) {}
   for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) if (saved[k] !== undefined) $(k).value = saved[k];
-  for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) if (saved[k] !== undefined) $(k).checked = saved[k];
-  ['sugar','bitter','speed','G','X','K','A','T','F','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk','Hen'].forEach(id => $(id).addEventListener('input', () => {
+  for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk']) if (saved[k] !== undefined) $(k).checked = saved[k];
+  ['sugar','bitter','speed','G','X','K','A','T','F','fast','days','Cauto','Aauto','Tauto','Hglu','DAspk'].forEach(id => $(id).addEventListener('input', () => {
     if (['G','A','Aauto'].includes(id)) $('Cauto').checked = false;
     if (id === 'A') $('Aauto').checked = false; if (id === 'T') $('Tauto').checked = false;
     if (id === 'fast' || id === 'days' || (id === 'Cauto' && $('Cauto').checked)) { $('Cauto').checked = true; $('Aauto').checked = false; }
@@ -318,15 +316,14 @@ function state() {
   if ($('Tauto').checked) { T = trehalose(G, D, A, +$('fast').value); $('T').value = T; }
   // insulin: total haemolymph DILP = the IPCs' own (De) + infused (Xin). It acts only through the haemolymph: the IPC
   // synapses onto the circuit are left out of the network (notebook I1).
-  const days = +$('days').value, Hglu = $('Hglu').checked, DAspk = $('DAspk').checked, E = G + T;
+  const days = +$('days').value, Hglu = $('Hglu').checked, DAspk = $('DAspk').checked;
   const F = +$('F').value;   // haemolymph fructose, mM (absolute, not a multiple of baseline)
-  const wf = $('Hen').checked && E < 1 ? 1 - 0.2 * clip((1 - E) / 0.5, 0, 1) : 1;
-  return { G, D, S, K, Xin, De, A, T, F, rGr43a: gr43a(F), days, Hglu, DAspk, dv: dvDays(days), wf, rIPC: R0.IPC * De };
+  return { G, D, S, K, Xin, De, A, T, F, rGr43a: gr43a(F), days, Hglu, DAspk, dv: dvDays(days), rIPC: R0.IPC * De };
 }
 // steady state of the knobs (where the slow part is heading): used for the curves
 function steady(st) {
   const h = lowIns(st.Hglu ? st.G : st.D), gInR = gInRof(st.D), gDA = gDAof(h);
-  return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), w: st.wf, dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC, rGr43a: st.rGr43a, daSpk: st.DAspk, gInR };
+  return { g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(st.A), dv: st.dv, rDA: R0.DA0 + R0.DA1 * h, rIPC: st.rIPC, rGr43a: st.rGr43a, daSpk: st.DAspk, gInR };
 }
 // slow part: the IPCs fire, braked by the total DILP; haemolymph DILP = their rate + infusion; dopamine and AKH -> sNPF with tau 1 s
 const TAU = 1000;
@@ -343,12 +340,12 @@ function slow(dts) {
   X.D += (hDA - X.D) * k; X.A += (ST.A - X.A) * k;
   const gInR = gInRof(X.I), gDA = gDAof(X.D);
   KN = { gInR, gDA, g: (1 + gInR) * (1 + gDA) - 1, gb: gbOf(X.A) };
-  sim.setKnobs(KN.g, KN.gb, ST.wf);
+  sim.setKnobs(KN.g, KN.gb, 1);
 }
 function knobs() {
   const K = [['IPC (insulin)', sim.modRate.IPC, 25, ' Hz'], ['Haemolymph DILP', X.I, 4, '×'], ['Hunger dopamine CB4202 (candidate)', sim.modRate.DA, 30, ' Hz'],
     ['Dopamine gain', KN.gDA || 0, 0.36, ''], ['Insulin brake', KN.gInR || 0, 0.4, ''], ['GRN gain', KN.g || 0, 1, ''],
-    ['Chronic state', ST.dv, 4, ' mV'], ['AKH → sNPF → GABA', KN.gb || 0, 1, ''], ['Energy (weights)', ST.wf - 1, 0.2, ''],
+    ['Chronic state', ST.dv, 4, ' mV'], ['AKH → sNPF → GABA', KN.gb || 0, 1, ''],
     ['Gr43a fructose sensor (candidate)', sim.modRate.GR, 50, ' Hz']];
   $('knobs').innerHTML = K.map(([n, v, mx, u]) => '<div class="knob"><span>' + n + '</span><div class="kb"><i class="' + (v < 0 ? 'neg' : '') + '" style="width:' + Math.min(100, Math.abs(v) / mx * 100).toFixed(1) + '%"></i></div><em>' + fmt(v, u === ' Hz' ? 1 : 2) + u + '</em></div>').join('');
 }
@@ -362,7 +359,7 @@ function read() {
   $('Kv').textContent = ST.K >= 1 ? 'no, normal fly' : ST.K <= 0 ? 'fully, makes none' : Math.round((1 - ST.K) * 100) + '%';
   $('daysv').textContent = ST.days; $('fastv').textContent = $('fast').value + ' h'; $('speedV').textContent = SPEEDS[+$('speed').value] + '×';
   slow(0.001); knobs(); requestCurve();
-  const sv = {}; for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) sv[k] = +$(k).value; for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk','Hen']) sv[k] = $(k).checked;
+  const sv = {}; for (const k of ['sugar','bitter','speed','G','X','K','A','T','fast','days']) sv[k] = +$(k).value; for (const k of ['Cauto','Aauto','Tauto','Hglu','DAspk']) sv[k] = $(k).checked;
   try { localStorage.setItem('flyclamp2', JSON.stringify(sv)); } catch (e) {}
 }
 // dose-response curves from the live network (worker; if the browser does not allow it, in chunks in the page)
@@ -388,7 +385,6 @@ function drawCurve() {
   if (!ST) return;
   const p = LIVE ? LIVE.p : steady(ST);
   let c = curveAt(p.g, p.dv);
-  if (p.w < 1) { const f = lerp(1, 1.674, (1 - p.w) / 0.2); c = XS.map(x => interp(XS, c, x / f)); }
   const done = LIVE && LIVE.s.every(v => v), lv = done ? LIVE.s.map(v => v[0]) : null, S = s50(lv || c);
   $('s50v').textContent = isNaN(S) ? '> 150 Hz' : Math.round(S) + ' Hz';
   $('shv').textContent = isNaN(S) ? '< 0.42×' : fmt(S0 / S) + '×';

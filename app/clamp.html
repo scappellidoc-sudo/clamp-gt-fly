@@ -84,7 +84,6 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
     <fieldset><legend>History</legend>
       <label for="days">Days of sugar diet <output id="daysv"></output></label><input id="days" type="range" min="0" max="10" step="1" value="0">
       <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Dopamine follows G instead of DILP</label></div>
-      <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">H-energy hypothesis (G + T below threshold)</label></div>
     </fieldset>
     <h2 style="margin-top:14px">Neural knobs</h2>
     <div class="knobs" id="knobs"></div>
@@ -101,9 +100,9 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
     <ul>
       <li><b>Dopamine</b> (hunger, Inagaki 2014) and the <b>insulin brake</b> (InR on the GRNs, Arntsen 2026) change how much the outputs of the taste neurons weigh. The brake is already at its maximum in the fed fly: above DILP 1 it no longer acts.</li>
       <li><b>Chronic state</b> (OGT, May 2019): after days of sugar the taste neurons fire less for the same stimulus (−21% at 3 days, −31% at 7).</li>
-      <li><b>Trehalose</b>: no route of its own to the neurons; it matters only under H-energy, when G + T falls below half of baseline.</li>
+      <li><b>Trehalose</b>: no route of its own to the taste circuit; in the whole-brain model it adds a little to the glucose-sensing cells, which do not move the proboscis.</li>
     </ul>
-    <p class="note">Tables: M1c, M2, M2b, L2 calibration (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Combinations between the tables are interpolated; H-energy is applied as a threshold shift.</p>
+    <p class="note">Tables: M1c, M2, M2b, L2 calibration (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Combinations between the tables are interpolated.</p>
   </div>
 </section>
 <script>
@@ -145,17 +144,14 @@ function state(){
  const gDA=0.36*clip(-Math.log(hx)/L4,0,1);
  const g=(1+gInR)*(1+gDA)-1;
  const dv=dvDays(days);
- const E=G+T;let wf=1;
- if($('Hen').checked&&E<1)wf=1-0.2*clip((1-E)/0.5,0,1);
  const gb=4*clip(Math.log(A)/L4,0,1);
- return {G,D,A,T,days,gInR,gDA,g,dv,wf,gb,E}}
+ return {G,D,A,T,days,gInR,gDA,g,dv,gb}}
 const sv=svg=>{const w=svg.clientWidth,h=svg.clientHeight;return {w,h}};
 function draw(){
  const s=state();
  for(const [k,v] of [['G',s.G],['D',s.D],['A',s.A],['T',s.T]])$(k+'v').textContent=fmt(v)+'×';
  $('daysv').textContent=s.days;
  let c=curve(s.g,s.dv);
- if(s.wf<1){const f=lerp(1,1.674,(1-s.wf)/0.2);c=X.map(x=>interpArr(X,c,x/f))}
  const S=s50(c);
  $('s50').textContent=isNaN(S)?'> 150 Hz':Math.round(S)+' Hz';
  $('shift').textContent=isNaN(S)?'< 0.42×':fmt(S0/S)+'×';
@@ -182,11 +178,11 @@ function draw(){
  q+='<text class="ax" x="'+(M.l+IW/2)+'" y="'+(H-2)+'" text-anchor="middle">bitter GRNs (Hz)</text>';
  q+='<path d="'+bp(bbase)+'" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/><path d="'+bp(bcur)+'" fill="none" stroke="var(--pru)" stroke-width="3.5"/>';
  sv2.innerHTML=q;
- const K=[['Dopamine',s.gDA,0.36,'+'],['Insulin brake',s.gInR,0.4,'+'],['Total GRN gain',s.g,1,'+'],['Chronic state (mV)',s.dv,4,''],['Bitter GABA brake',s.gb,10,''],['Energy (weights)',s.wf-1,0.2,'']];
+ const K=[['Dopamine',s.gDA,0.36,'+'],['Insulin brake',s.gInR,0.4,'+'],['Total GRN gain',s.g,1,'+'],['Chronic state (mV)',s.dv,4,''],['Bitter GABA brake',s.gb,10,'']];
  $('knobs').innerHTML=K.map(([n,v,mx,sg])=>{const pct=Math.min(100,Math.abs(v)/mx*100);return '<div class="knob"><span>'+n+'</span><div class="bar"><i class="'+(v<0?'neg':'')+'" style="left:0;width:'+pct.toFixed(1)+'%"></i></div><em>'+(v>0&&sg?'+':'')+fmt(v)+'</em></div>'}).join('')+'<p class="note">Insulin brake: positive value = brake released (insulin below baseline).</p>';
 }
 function update(){draw()}
-for(const id of ['G','D','A','T','days','Dauto','Aauto','Tauto','Hglu','Hen'])$(id).addEventListener('input',()=>{if(['D'].includes(id))$('Dauto').checked=false;if(id=='A')$('Aauto').checked=false;if(id=='T')$('Tauto').checked=false;[...$('presets').children].forEach(b=>b.classList.remove('on'));update()});
+for(const id of ['G','D','A','T','days','Dauto','Aauto','Tauto','Hglu'])$(id).addEventListener('input',()=>{if(['D'].includes(id))$('Dauto').checked=false;if(id=='A')$('Aauto').checked=false;if(id=='T')$('Tauto').checked=false;[...$('presets').children].forEach(b=>b.classList.remove('on'));update()});
 const ro=new ResizeObserver(draw);ro.observe($('chart'));ro.observe($('bchart'));
 setPreset(0);
 }

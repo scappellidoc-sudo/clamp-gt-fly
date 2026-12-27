@@ -11,7 +11,7 @@ in CI, together with a completeness check that no numeric constant of the live a
 - **calibrated** — fitted by us on a cited data point, so agreement with that point is not independent evidence
 - **assumed** — chosen by us, no published fit; to be swept, not trusted
 
-Of the 45 parameters below: 14 published, 4 derived, 4 calibrated, 23 assumed.
+Of the 44 parameters below: 14 published, 4 derived, 4 calibrated, 22 assumed.
 
 ## Network model (M3)
 
@@ -76,7 +76,6 @@ These rules are not in coupling.yaml: they live in the app's own code. Three of 
 | low-insulin signal | clip(−ln(DILP)/ln 4, 0, 1) | assumed | — | Our own scale: 0 at baseline DILP, 1 at a quarter of it or less. | `app/clamp_live/index.html` |
 | trehalose law | T = 0.7·G·√DILP + 0.3·AKH·e^(−h/12); alpha 0.3, c 0.5, tauR 12 h | assumed | — | T1: AKH raises haemolymph sugars by mobilising fat-body glycogen, which runs out within about a day. c = 0.5 is set so that IPC ablation gives T 0.84, about the −15% of Broughton et al. 2005; alpha and tauR are not measured. | `app/clamp_live/index.html` |
 | chronic sugar diet | dv up to 2.6 mV at 7 days mV | calibrated | dv 1 to 4 mV (M2b) | M2b with L2: the presynaptic GRN calcium of May et al. 2019 (0.79 at 3 days, 0.69 at 7) corresponds to dv ≈ 1.7 and ≈ 2.6 mV. | `app/clamp_live/index.html` |
-| low-energy hypothesis (H-energy) | weights × (1 − 0.2·clip((1 − G − T)/0.5)) | assumed | weights × 0.9 and × 0.8 (M2b) | Our own option: trehalose shortage weakens every synapse. Not calibrated; off by default. |  |
 | lambda transfer table | GRN target Hz to Poisson lambda, 800 to 9000 Hz | derived | — | C1: measured input-output curve of the sweet and bitter GRNs at 0.25 mV per event (benchmarks/calib/transfer.csv). Lets a stimulus be commanded in GRN Hz, as Shiu defines it. | `app/clamp_live/index.html` |
 | hunger-neuron firing scale | 1 Hz to 25 Hz maps to h 0 to 1 | published | — | Marella et al. 2012: TH-VUM fires at about 1 Hz fed and 25 Hz after 24 h. Used to read the gain off the neuron's own measured rate (the optional switch), which agrees with the proxy h (V2). | `app/clamp_live/index.html` |
 | haemolymph DILP filter | 1 s | assumed | — | M3: the haemolymph insulin follows the IPC rate with a first-order filter; the time constant is ours, chosen so the live state settles within a few seconds of a slider move. | `app/clamp_live/index.html` |

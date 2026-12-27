@@ -106,7 +106,7 @@ def main() -> int:
 
     wt = s50_by(m2b[(m2b.g == 0) & (m2b.dv == 0)], ["w"]).sort_values("w", ascending=False)
     if len(wt):
-        out += ["## Every synaptic weight scaled (H-energy, M2b)", "",
+        out += ["## Every synaptic weight scaled (M2b)", "",
                 "| weights × | S50 (Hz) | Shift |", "| --- | --- | --- |",
                 f"| 1.0 (control, M2) | {fmt(ref)} | 1.00× |"]
         out += [f"| {r.w:g} | {fmt(r.s50)} | {shift(ref, r.s50)} |" for r in wt.itertuples()]
