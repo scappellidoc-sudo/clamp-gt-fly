@@ -36,7 +36,7 @@ Every non-synaptic effect in the model is one of these rules, written in `coupli
 | X1b | Do the two routes interact? | the two arms plus both together | both together equals the rules alone (+21.7 Hz) |
 | X1m, W1 | Does that survive a calibration error? | synaptic weight from 0.8 to 1.2 | fed threshold 106.6 to 48.4 Hz; the fed-to-starved ratio stays near 2 |
 | M1c | How much gain do the two published routes need? | gain sweeps on the sugar and bitter pathways | sugar gain 1 gives a twofold shift; the GABA brake shifts bitter up to 2.3-fold |
-| M2, M2b | What do the clamps do? | state grid, chronic diet, whole-network weight scaling | the satiety side is steep; the diet shifts the threshold gradually |
+| M2, M2b | What do the clamps do? | state grid and chronic diet | the satiety side is steep; the diet shifts the threshold gradually |
 | M2c, M2d | Are the two knobs independent? | sugar gain x GABA brake, 72 jobs | close to independent; together 3.36-fold on the bitter threshold |
 | M3 | Is the interactive model the same model? | 620-neuron sub-circuit against the whole brain, 182 conditions | r = 0.998, mean error 1.2 Hz with the soft stimulus |
 | L1, L2 | Does it match the literature? | four control points read off published figures | 0.99, 0.99, 2.01 and 0.71 against 1.00, 1.00, 1.85 and 0.72 |
