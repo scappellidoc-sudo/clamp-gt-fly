@@ -37,16 +37,6 @@ Range of the knob in the live model: g = 0 (fed) to 1. The satiety side (negativ
 
 May et al. 2019 corresponds to dv ≈ 1.7 (3 days) and ≈ 2.6 mV (7 days). A shift below 1 means a less sensitive fly.
 
-## Every synaptic weight scaled (M2b)
-
-| weights × | S50 (Hz) | Shift |
-| --- | --- | --- |
-| 1.0 (control, M2) | 63.1 | 1.00× |
-| 0.9 | 79.1 | 0.80× |
-| 0.8 | 105.6 | 0.60× |
-
-A 10-20% change of every weight moves the threshold as much as a state effect: this is the calibration uncertainty the model cannot tell a real effect from, so nothing is reported in absolute Hz.
-
 ## w_syn under the soft stimulus, fed and fasted (W1)
 
 | w_syn × | S50 fed (Hz) | S50 fasted (Hz) | fasted / fed |
@@ -60,8 +50,7 @@ A 10-20% change of every weight moves the threshold as much as a state effect: t
 This is the sweep the earlier version of this file listed as missing. The fed
 threshold moves by more than a factor of two across w_syn ±20%, while the fasted-to-fed
 ratio stays near 2× at every weight. A ratio marked `>` is a lower bound: there the fasted
-threshold falls below 25 Hz, the lowest rate tested. Consistency with M2b, on
-independent seeds: fed at w 0.8 and 0.9 agrees within about 1 Hz.
+threshold falls below 25 Hz, the lowest rate tested.
 
 ## Bitter threshold, sugar held at 65 Hz in every state (M2c)
 

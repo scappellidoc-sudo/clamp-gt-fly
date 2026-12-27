@@ -94,7 +94,7 @@ def main() -> int:
             "The satiety side (negative g) is far steeper than the hunger side, and L2 shows it "
             "should instead be flat: the insulin brake is already maximal in a fed fly.", ""]
 
-    # --- chronic diet dv and global weight w, from M2b; the control (dv 0, w 1) is the M2 row
+    # --- chronic diet dv, from M2b; the control (dv 0) is the M2 row
     m2b = pd.read_csv(BM / "m2b_summary.csv")
     t = s50_by(m2b[(m2b.g == 0) & (m2b.w == 1.0)], ["dv"]).sort_values("dv")
     out += ["## Chronic sugar diet: threshold shift of the sweet GRNs (M2b)", "",
@@ -104,15 +104,6 @@ def main() -> int:
     out += ["", "May et al. 2019 corresponds to dv ≈ 1.7 (3 days) and ≈ 2.6 mV (7 days). A shift "
             "below 1 means a less sensitive fly.", ""]
 
-    wt = s50_by(m2b[(m2b.g == 0) & (m2b.dv == 0)], ["w"]).sort_values("w", ascending=False)
-    if len(wt):
-        out += ["## Every synaptic weight scaled (M2b)", "",
-                "| weights × | S50 (Hz) | Shift |", "| --- | --- | --- |",
-                f"| 1.0 (control, M2) | {fmt(ref)} | 1.00× |"]
-        out += [f"| {r.w:g} | {fmt(r.s50)} | {shift(ref, r.s50)} |" for r in wt.itertuples()]
-        out += ["", "A 10-20% change of every weight moves the threshold as much as a state effect: "
-                "this is the calibration uncertainty the model cannot tell a real effect from, so "
-                "nothing is reported in absolute Hz.", ""]
 
 
     # --- w_syn under the soft stimulus, with the live knobs (W1)
@@ -139,8 +130,7 @@ def main() -> int:
         out += ["", "This is the sweep the earlier version of this file listed as missing. The fed",
                 "threshold moves by more than a factor of two across w_syn ±20%, while the fasted-to-fed",
                 "ratio stays near 2× at every weight. A ratio marked `>` is a lower bound: there the fasted",
-                f"threshold falls below {lowest:g} Hz, the lowest rate tested. Consistency with M2b, on",
-                "independent seeds: fed at w 0.8 and 0.9 agrees within about 1 Hz.", ""]
+                f"threshold falls below {lowest:g} Hz, the lowest rate tested.", ""]
 
     # --- bitter side: the two routes together, with and without Inagaki's protocol
     for name, title, note in [

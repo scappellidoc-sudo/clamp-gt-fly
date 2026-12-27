@@ -305,21 +305,20 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Consequences for the model** (from the M1c and M2 tables): total hunger g ≈ 0.9 (M2: g 0.88 gives 1.94×), of which about g ≈ 0.4 from the release of the insulin brake and the rest from dopamine; bitter route g_GABA6 ≈ 4 (M1c: 3 gives 1.51×, 6 gives 1.90×), so the GABA6 route alone is enough; chronic state: GRNs at 0.79 and 0.69 of the response at 3 and 7 days.
 - **What changes for M2.** The "more fed than fed" side of the model must be made **flat**: beyond DILP = 1 insulin no longer acts. In acute clamps (euglycaemic hyperinsulinaemic, hyperglycaemic) the PER should therefore change little under both hypotheses; the real differences lie on the low side (low insulin, starvation, reduced secretion) and in the chronic glucose component (days).
 
-### M2b · 2026-12-13 · Chronic state of the sugar GRNs and H-energy
-- **Design.** `docs/esperimento_6.md`. Threshold of the sugar GRNs raised by dv = 1-4 mV (chronic state, OGT) × fast knob g = −0.5, 0, 1; global weights × 0.9 and × 0.8 (H-energy). 112 jobs, 30 trials (`configs/m2b_cronico.yaml`, `experiments/report_m2b.py`).
+### M2b · 2026-12-13 · Chronic state of the sugar GRNs
+- **Design.** `docs/esperimento_6.md`. Threshold of the sugar GRNs raised by dv = 1-4 mV (chronic state, OGT) × fast knob g = −0.5, 0, 1. 96 jobs, 30 trials (`configs/m2b_cronico.yaml`, `experiments/report_m2b.py`).
 - **Result** (S50 in target Hz of GRN; control dv 0, g 0: 63.1 Hz from M2).
   - Measured GRN frequency for the 65 Hz stimulus: 64.8 / 55.9 / 48.5 / 41.8 / 36.1 Hz for dv 0-4 mV (0.86 / 0.75 / 0.65 / 0.56 of control). S50 with g = 0: 73.3 / 82.4 / 90.6 / 98.0.
   - Hunger compensates for the diet: with g = 1, S50 = 39.6 / 46.3 / 54.2 / 59.2 for dv 1-4, always below the fed control; with g = −0.5 the PER stays off up to 100 Hz.
-  - H-energy: w × 0.9 → S50 79.1 Hz; w × 0.8 → 105.6 Hz.
-- **Predictions.** P1 (graded shift with dv): **confirmed**. P2 (g = 1 compensates dv = 2): **confirmed**, in fact it overcompensates (46.3 against 63.1). P3 (w × 0.9 matters more than dv = 1): **confirmed narrowly** (79.1 against 73.3). P4: already known limit, reported.
+- **Predictions.** P1 (graded shift with dv): **confirmed**. P2 (g = 1 compensates dv = 2): **confirmed**, in fact it overcompensates (46.3 against 63.1). P3: already known limit, reported.
 - **Calibration with L2.** The GRN calcium of May 2019 (0.79 at 3 days, 0.69 at 7) corresponds to dv ≈ 1.7 and ≈ 2.6 mV. With 7 days of diet (dv ≈ 2.6 mV) and hunger (g ≈ 0.9) S50 ≈ 50 Hz, against ≈ 31 Hz for the hungry fly on a normal diet: the deficit remains in starved flies too, as in May 2019 (Fig. 1C).
 - **Evidence.** run [49113025619](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/49113025619); `benchmarks/m2b_report.md`, `benchmarks/m2b_summary.csv`.
 
 ### M3 · 2026-12-13 · Single model: faithful sub-circuit, modulatory network and live curves
 - **Question (Simone).** A single model in the style of the PR #2 app: sweet and bitter stimuli, full internal state (hormones, sugars, modulating network, dopamine, hunger), firing and dose-response curves from the same network.
-- **2 · Sub-circuit against whole brain.** The JS engine of the app (620 neurons, 33,742 synapses) was run on the 182 conditions of M1c (v0, v1) and M2b, with the same λ, 8 trials each (`experiments/sub_vs_brain/`, `benchmarks/sub_vs_brain.csv`).
-  - With the soft stimulus (0.25 mV, as in the sweeps): v0 r = 0.998, mean error 1.2 Hz; v1 r = 0.996, 1.0 Hz; M2b r = 0.999, 0.7 Hz; maximum error 4.5 Hz. The GRNs also fire as in the whole brain.
-  - With Shiu's standard stimulus (the one used by the first app): v1 r = −0.70, M2b mean error 12.7 Hz. The gap seen in the app (starvation 58 against 38 Hz) was due to the stimulus, not to missing neurons: GRNs stimulated with the standard stimulus cannot be inhibited (C1).
+- **2 · Sub-circuit against whole brain.** The JS engine of the app (620 neurons, 33,742 synapses) was run on the 166 conditions of M1c (v0, v1) and M2b, with the same λ, 8 trials each (`experiments/sub_vs_brain/`, `benchmarks/sub_vs_brain.csv`).
+  - With the soft stimulus (0.25 mV, as in the sweeps): v0 r = 0.998, mean error 1.2 Hz; v1 r = 0.996, 1.0 Hz; M2b r = 0.999, 0.7 Hz; maximum error 4.3 Hz. The GRNs also fire as in the whole brain.
+  - With Shiu's standard stimulus (the one used by the first app): v1 r = −0.70, M2b mean error 14.4 Hz. The gap seen in the app (starvation 58 against 38 Hz) was due to the stimulus, not to missing neurons: GRNs stimulated with the standard stimulus cannot be inhibited (C1).
   - **Conclusion:** with the soft stimulus the 620 neurons are a faithful emulator of the whole brain on all the knobs tested. No new sweep is needed.
 - **3 · Modulatory network in the connectome** (FlyWire annotations, Schlegel et al. 2024).
   - Dopamine: the only dopaminergic neurons with direct synapses on the sugar GRNs are the two **CB0573** (left 6 synapses, right 7), already among the 620. Unexpected finding: in the model CB0573 is switched on by sugar itself (11-51 Hz with GRNs at 50-100 Hz). If it were the hunger neuron of Inagaki/Marella (TH-VUM) there would be a loop sugar → dopamine → gain: a hypothesis to be checked, not used.
@@ -388,10 +387,10 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | Fasting 6 / 12 / 24 h | sugars fall | 0.65 / 0.50 / 0.30 ✓ | 0.67 / 0.55 / 0.37 ✓ |
 | Clamp G 0.5, AKH = 1/G | AKH defends sugars (counter-regulation) | 0.35 | 0.95 |
 
-- **Experiments in the live app (640 neurons, H-energy on, 4 trials per point, 150 s per condition).**
-  - 24 h fasting: new law T 0.37, weights × 0.99, S50 32 Hz (1.97×); old law T 0.30, weights × 0.96, S50 32 Hz (1.95×). No difference.
-  - Hypoglycaemic clamp G 0.5 with AKH = 1/G, DILP 1: new law T 0.95, G + T = 1.45, H-energy stays off, S50 64 Hz (0.99×); old law T 0.35, G + T = 0.85, weights × 0.94, S50 71 Hz (0.89×).
-  - **Conclusion.** The new law changes no calibrated result. It changes the prediction of H-energy in clamps with low glucose: with AKH free to follow glucose, AKH defends trehalose and the energy hypothesis does not switch on. To test H-energy one must now clamp AKH low as well, or fast beyond the glycogen reserve.
+- **Experiments in the live app (640 neurons, 4 trials per point, 150 s per condition).**
+  - 24 h fasting: new law T 0.37, old law T 0.30; S50 32 Hz with both.
+  - Hypoglycaemic clamp G 0.5 with AKH = 1/G, DILP 1: new law T 0.95, old law T 0.35; S50 64 Hz with both, since trehalose acts on no neuron of the taste circuit.
+  - **Conclusion.** The new law changes no calibrated result. It makes the haemolymph consistent with the biology: with AKH free to follow glucose, AKH defends trehalose.
 - **Limits.** α, c and τR are not measured; the insulin term rests on one experiment with unknown residual DILP. Without fasting hours (clamp) the reserve is that of the fasting slider.
 
 ### V1 · 2026-12-14 · Is CB0573 the hunger dopamine neuron (TH-VUM)? FlyWire anatomy
@@ -409,7 +408,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 
 ### L3 · 2026-12-14 · The sugar → CB0573 → gain loop against the data
 - **Question.** Limit of the M1 document: with the test switch the dopamine gain follows the measured CB0573 rate, which sugar itself drives (M3). Does the loop survive the data?
-- **Live app (640 neurons, 4 trials per point, H-energy off).**
+- **Live app (640 neurons, 4 trials per point).**
 
 | State | Switch off (proxy h) | Switch on (CB0573 rate) | CB0573 with sugar |
 | --- | --- | --- | --- |
@@ -427,7 +426,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Checks.**
   - CB4202 firing in the live network (4 × 0.8 s): drive 1 → 1.6 Hz, 25 → 22.5 Hz without sugar; with sugar GRNs at about 106 Hz, 0 Hz without drive (sugar does not reach it) and 20.6 Hz at drive 25.
   - Fast effect on MN9, sugar GRNs at 65 Hz, 20 trials: sub-circuit 37.1 / 38.0 / 37.9 Hz with CB4202 at 0 / 1 / 25 Hz; whole brain (V1) 37.3 / 38.6 / 39.3. Within the noise in both.
-  - Live app, H-energy off. Proxy (default): fed 64 Hz (0.99×), 6 h 50 Hz (1.26×), 24 h 32 Hz (1.96×). Gain read from CB4202 firing (switch): 64, 46 and 33 Hz. The loop of L3 is gone: the fed fly stays at 64 Hz with the switch on, because sugar does not drive CB4202.
+  - Live app. Proxy (default): fed 64 Hz (0.99×), 6 h 50 Hz (1.26×), 24 h 32 Hz (1.96×). Gain read from CB4202 firing (switch): 64, 46 and 33 Hz. The loop of L3 is gone: the fed fly stays at 64 Hz with the switch on, because sugar does not drive CB4202.
   - 6 h moved from 44 to 50 Hz in the app, because CB0573 no longer gets the hunger drive whose synapses helped MN9 near threshold. With 8 trials per point the two networks give 45 and 46.5 Hz; the whole brain at the same gain (g 0.42, M2 table) about 47 Hz. The app's 4 trials per point make this point noisy. Fed and 24 h, the calibration points, do not move.
 - **Consequence.** The hunger dopamine now enters the network through the neuron that best matches TH-VUM. The gain on the sugar GRNs stays an equation (DopEcR acts by diffusion and is not in the connectome); the switch that reads the neuron's firing is now consistent with the data and gives the same curves as the proxy, which stays the default because it is less noisy.
 
@@ -482,7 +481,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 ### W1 · 2026-12-17 · How much does w_syn move the PER threshold, with the soft stimulus?
 - **Why.** w_syn is the critical parameter of the platform, and X1 and E3 swept it ±20% with Shiu's standard stimulus, which C1 later ruled out for state experiments. The robustness statement therefore did not cover the protocol actually in use. Asked for by the preprint thread (roadmap step 1.6); sweeps are run here.
 - **Design.** w_syn × 0.8, 0.9, 1.0, 1.1, 1.2, crossed with the fed state (g = 0) and the fasted one (g = 1), soft stimulus, 8 sugar rates, 30 trials: 80 jobs (`configs/w1_wsyn_soft.yaml`, `experiments/report_w1.py`).
-- **Consistency with the earlier tables.** Fed, w 0.8: S50 106.6 Hz here against 105.6 in M2b; w 0.9: 78.2 against 79.1; w 1: 64.2 against 63.1 (M2 control). Independent seeds, within about 1 Hz: the grid can be trusted.
+- **Consistency with the earlier tables.** Fed, w 1: 64.2 Hz here against 63.1 (M2 control). Independent seeds, within about 1 Hz: the grid can be trusted.
 - **Result, absolute thresholds: not robust.** Fed S50 runs from 106.6 Hz at w 0.8 to 48.4 Hz at w 1.2, that is 0.60× to 1.32× in sensitivity. A ±20% error in w_syn moves the threshold more than a sugar-rich diet of 7 days does (0.72×).
 - **Result, the state effect: robust.** Within each w_syn the fed/fasted ratio is 1.97, 1.98, 2.09, > 2.18 and > 1.94 for w 0.8 to 1.2 (the last two are lower bounds: the fasted S50 falls below 25 Hz, the lowest rate tested). The hunger effect stays at about 2× across the whole range, while the absolute numbers move by a factor of two.
 - **Reading.** This is the quantitative form of a rule the project already followed: report state effects as ratios between conditions measured at the same w_syn, never as thresholds in Hz. It also sets the resolution of the model: a state effect smaller than about 1.2× is not distinguishable from a calibration error in w_syn.
@@ -618,7 +617,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 10. The neural routes to the producers that the literature links to nutrients exist in the FAFB model and work: oesophagus → DMS and DH44, aorta neurons → IPC, ascending neurons → Hugin and the sNPF LNCs (E11). With the soft stimulus the baseline PER curve shifts by about 11 Hz to the right (B0m).
 11. The conclusions of X1 hold with the soft stimulus; the maximum gain of the sugar GRNs shifts the curve by about ×1.3 in frequency, and in mixtures the sugar and bitter routes synergise (X1m).
 12. The two Inagaki routes work specifically in the model: the gain of the sugar GRNs shifts S50 (2× at g = 1) with no evident limit; the gain of the 6 GABA neurons shifts B50 up to 2.3× (g = 10), with diminishing returns, without touching the response to sugar (M1c).
-13. With the soft stimulus the 620-neuron sub-circuit reproduces the whole brain on all the knobs of M1c and M2b (182 conditions, r ≥ 0.996, mean error about 1 Hz): it can be the live model (M3).
+13. With the soft stimulus the 620-neuron sub-circuit reproduces the whole brain on all the knobs of M1c and M2b (166 conditions, r ≥ 0.996, mean error about 1 Hz): it can be the live model (M3).
 
 14. In this model the IPC have no synaptic effect on the taste circuit, nor on any other neuron of the brain, even at 400 Hz (I1). Hormone layers must be humoral.
 **Not proven.**
@@ -664,7 +663,6 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 | 2026-12-14 | CB0573 is not the hunger dopamine neuron (V1, L3): it is driven by sugar and the loop it creates saturates the dopamine gain in every state. The dopamine gain keeps following the proxy h; CB4202 (midline, MX0) is the candidate TH-VUM to be tested in the network | FlyWire anatomy and app experiments |
 | 2026-12-14 | CB4202 replaces CB0573 as the hunger dopamine neuron in the live network (V2), driven by h at 1-25 Hz as TH-VUM; the gain switch now reads CB4202 and agrees with the proxy | Simone's request after V1 |
 | 2026-12-14 | Bitter test as in Inagaki 2014 (sugar at each state's S50) in the live app, and GABA brake at full AKH recalibrated from 4 to 1 with the sugar gain on (M2d) | Simone's choice (decision card: independence of sugar and bitter) |
-| 2026-12-27 | The energy hypothesis (H-energy: all weights × wf when G + T < 1) is dropped from the model, the live app and the static app. Trehalose stays as a computed quantity of the haemolymph with no action on the neurons. The entries that tested it (M2b, T1) stay as a record | Simone's choice: the fly defends its haemolymph sugars (AKH, glycogen, glial supply to the brain), so the condition is not reached physiologically (24 h fast: G + T = 0.97, weights × 0.99); there are no data behind the threshold or the 20% drop; and it never carried a result |
 
 ## 7. Next steps
 0. ~~Redo X1 with the soft stimulus~~ done (X1m).

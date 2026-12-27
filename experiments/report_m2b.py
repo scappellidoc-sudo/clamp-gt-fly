@@ -1,5 +1,5 @@
-"""Report of M2b (docs/esperimento_6.md): PER curve for the chronic threshold dv of the sweet GRNs x fast knob g_s,
-and for the global weight reduction (H-energy). x axis: target GRN rate at dv = 0 (same stimulus);
+"""Report of M2b (docs/esperimento_6.md): PER curve for the chronic threshold dv of the sweet GRNs x fast knob g_s.
+x axis: target GRN rate at dv = 0 (same stimulus);
 the rate measured at 65 Hz is also reported. S50 = threshold at half the maximum of the M2 control (36.2 Hz of MN9)."""
 from __future__ import annotations
 
@@ -27,11 +27,11 @@ def report(cfg, inp: Path, out: Path):
     p.to_csv(out / "per_trial.csv", index=False)
     s = p.groupby(["variant", "g", "dv", "w", "sgrn"]).agg(mn9=("mn9", "mean"), sd=("mn9", "std"), sug=("sugar", "mean")).reset_index()
     s.to_csv(out / "summary.csv", index=False)
-    vs = sorted(s.variant.unique(), key=lambda v: (V[v]["w"] != 1.0, V[v]["dv"], V[v]["g"], -V[v]["w"]))
-    L = ["# M2b: chronic state of the sweet GRNs and H-energy", "",
+    vs = sorted(s.variant.unique(), key=lambda v: (V[v]["dv"], V[v]["g"]))
+    L = ["# M2b: chronic state of the sweet GRNs", "",
          "30 trials per point; MN9 mean of the two sides (Hz, mean ± sd). Columns: dv = raised threshold of the sweet GRNs (mV); "
-         "g = fast knob; w = global weight scale. Rows: target GRN rate at dv = 0.", "",
-         "| GRN (Hz) | " + " | ".join(f"dv {V[v]['dv']}, g {V[v]['g']:+g}" if V[v]["w"] == 1.0 else f"w {V[v]['w']:g}" for v in vs) + " |",
+         "g = fast knob. Rows: target GRN rate at dv = 0.", "",
+         "| GRN (Hz) | " + " | ".join(f"dv {V[v]['dv']}, g {V[v]['g']:+g}" for v in vs) + " |",
          "| --- |" + " --- |" * len(vs)]
     for r in sorted(s.sgrn.unique()):
         cells = []
@@ -44,7 +44,7 @@ def report(cfg, inp: Path, out: Path):
         q = s[s.variant == v].sort_values("sgrn")
         x = _cross(q.sgrn, q.mn9, HALF)
         m = q[q.sgrn == 65]
-        lab = f"dv {V[v]['dv']} mV, g {V[v]['g']:+g}" if V[v]["w"] == 1.0 else f"w_scale {V[v]['w']:g}"
+        lab = f"dv {V[v]['dv']} mV, g {V[v]['g']:+g}"
         L.append(f"| {lab} | {'' if np.isnan(x) else f'{x:.1f}'} | {m.sug.iloc[0]:.1f} | {m.mn9.iloc[0]:.1f} |")
     L.append("\nReference without chronic state (dv 0): M2 table (`benchmarks/m2_report.md`).")
     (out / "report.md").write_text("\n".join(L) + "\n")
