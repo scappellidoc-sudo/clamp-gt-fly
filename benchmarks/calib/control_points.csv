@@ -1,0 +1,5 @@
+condition,model,target,model_source,target_source,note
+Fed (reference),0.99,1.00,QUADERNO M3 live curves,Arntsen 2026 Fig. 2A fed WT,S50 64 Hz against the M2 control of 63.1 Hz
+Euglycaemic clamp DILP 4x,0.99,1.00,QUADERNO M3 live curves,Arntsen 2026 Fig. 2B InR CA p = 0.411,raising insulin alone changes nothing in the fly or in the model
+24 h starvation,2.01,1.85,QUADERNO M3 live curves,Arntsen 2026 Fig. 2A 7.5x in concentration,1.95x on the whole brain; 7.5^0.305 = 1.85
+7-day sugar diet,0.71,0.72,QUADERNO M3 live curves,May 2019 Fig. 1C and 3C,dv = 2.6 mV read off the GRN calcium decline
