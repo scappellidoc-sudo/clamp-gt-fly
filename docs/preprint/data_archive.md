@@ -15,7 +15,7 @@ to make it.
 | The rules and the parameters, with their provenance | `coupling.yaml`, `params.yaml`, `docs/parameters.md` | small |
 | Neuron identity lists | `ids/` | 1.1 MB |
 | The manuscript, its tables and its figures | `docs/preprint/`, `docs/figures/` | 2.5 MB |
-| The interactive model, frozen at the version the paper describes | `app/` | 0.6 MB |
+| The interactive model, frozen at the version the paper describes | `app/frozen/<name>/`, cut by `python app/freeze.py <name>`, with a manifest recording the commit, the date and a hash per file | 0.6 MB |
 
 Together about 6 MB, which is one archive of a repository tag. The simplest deposit is
 therefore the tag itself: connect Zenodo to the repository, publish a release, and cite
@@ -51,9 +51,10 @@ must stay complete: a summary dropped from `benchmarks/` after March cannot be r
 except by re-running. And a reader who disputes a number can only re-run, which makes the
 next point the load-bearing one.
 
-## Still to pin
+## Pinned
 
-`pyproject.toml` fixes no package version. Two readers installing today and in a year get
-different versions of numpy, pandas and scipy, and nothing in the record says which ones
-produced the numbers in the paper. A lock file, or pinned versions with the Python
-version beside them, belongs in the deposit and in the repository.
+Package versions are pinned exactly, not as ranges: numpy 2.5.3, pandas 3.0.5, pyarrow
+26.0.1, pyyaml 6.0.3 and scipy 1.18.1, with pytest 9.1.1, Brian2 2.11.0 and joblib 1.6.0
+for the tests, on Python 3.13, which is what every workflow runs. This is what makes the
+decision above defensible: a reader who reruns a sweep instead of reading our raw output
+gets the same numbers, which they could not have done against a moving set of libraries.
