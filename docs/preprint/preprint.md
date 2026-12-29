@@ -1,15 +1,12 @@
-<!-- Draft of the bioRxiv preprint. English, working title, not submitted.
+<!-- Draft of the bioRxiv preprint. English, title chosen by Simone on 29
+     December 2026, not submitted.
      Figures live in docs/figures/ and are built by experiments/figures/*.py.
      Every number here is quoted from a committed table or report; the source
      is named in the text or in docs/preprint/tables.md. -->
 
-# In a whole-brain model of *Drosophila*, haemolymph sugar reaches the feeding motor neuron only through rules we add, not through synapses
-
-**Working title.** Two alternatives are listed in the submission checklist.
+# Synapses, peptides and the feeding reflex: a whole-brain simulation of metabolic state in *Drosophila*
 
 ## Abstract
-
-*(250-300 words; written last, drafted here.)*
 
 Internal metabolic state changes what an animal eats, and in *Drosophila* the proboscis extension reflex has long served as the readout: a starved fly extends its proboscis to sugar concentrations a fed fly ignores. Connectomics now offers a complete synaptic wiring diagram of the fly brain, and whole-brain simulation of that diagram reproduces the reflex. Metabolic signalling, however, runs largely through peptides and hormones that leave no synapse, and a wiring diagram does not record them. We asked how much of the link between metabolism and feeding behaviour a connectome can carry on its own.
 
@@ -71,7 +68,7 @@ Because the literature measures behaviour against sugar concentration and the mo
 
 A reduced version of the same model runs in a browser, so that the states reported here can be set and re-read by anyone. It holds 620 neurons and 33,742 synapses - the reflex arc and the cells the rules act on - and it was checked against the whole brain on the 166 conditions of three sweeps: with the soft stimulus the correlation is r = 0.996 to 0.999 and the mean error on MN9 is 0.7 to 1.2 Hz, with a largest error of 4.3 Hz. With the original stimulus the two disagree, for the reason given above: neurons driven that way cannot be inhibited. The reduced model is therefore a faithful emulator of the whole brain on every knob tested here, and not an independent result.
 
-The network the browser loads is a file built from the connectome by two scripts in this repository. Because the connectome and the FlyWire annotation file cannot be redistributed here, that file's provenance is checked at two levels. Everywhere, including continuous integration, a test checks the published file's SHA-256 hash and its structural invariants: the neuron and synapse counts, that every edge index is in range, and that the four Gr43a candidates are the same cells as the role they belong to. Where the connectome is present, the same test rebuilds the file from the two scripts and compares it byte for byte. A reader who downloads the repository alone can run the first level; the second needs the FlyWire files, obtained from their source.
+The network the browser loads is a file built from the connectome by two scripts in this repository. Because the connectome and the FlyWire annotation file cannot be redistributed here, that file's provenance is checked at two levels. Everywhere, including continuous integration, a test (`tests/test_app_data.py`) checks the published file's SHA-256 hash and its structural invariants: that the counts it declares are the counts it holds, that every edge index points at a neuron that exists, that the modulatory groups are the 18 insulin-producing cells, the candidate dopamine neuron and the four Gr43a candidates within the 620, that the gustatory group is exactly the role it names, and that no edge out of the insulin cells touches the reflex circuit, which is the result reported above. Where the connectome is present the same test rebuilds the Gr43a group from it and compares byte for byte; rebuilding the insulin and dopamine groups needs the FlyWire annotation table as well. A reader who clones the repository runs the first level; the rest needs the FlyWire files, obtained from their source.
 
 ### Statistics
 
@@ -79,7 +76,7 @@ Runs report the mean and standard deviation over trials, and differences between
 
 ### Code, data and figures
 
-The simulator, the configuration files, the result tables and the figure scripts are in the repository. Every figure in this paper is produced by a script in `experiments/figures/` that reads a committed table and runs no simulation, so each number in a caption can be traced to the run that produced it. The connectome itself is not redistributed: it is downloaded from its own source under its own licence.
+The simulator, the configuration files, the result tables and the figure scripts are in the repository. Package versions are pinned exactly rather than as ranges - numpy 2.5.3, pandas 3.0.5, pyarrow 26.0.1, pyyaml 6.0.3, scipy 1.18.1, with pytest 9.1.1 and Brian2 2.11.0 for the tests - and every workflow runs on Python 3.13, because every number reported here was produced with that set and a reader rerunning a sweep should be able to obtain the same ones. Every figure in this paper is produced by a script in `experiments/figures/` that reads a committed table and runs no simulation, so each number in a caption can be traced to the run that produced it. The connectome itself is not redistributed: it is downloaded from its own source under its own licence. The committed tables hold each condition's mean, its spread and its trial count, which is what every number in this paper is computed from; the per-trial output of each sweep is not kept, so a reader who wants to go behind a table re-runs that sweep from its configuration file rather than reading our raw output.
 
 ## Results
 
@@ -181,15 +178,19 @@ What would settle the question is not a bigger simulation. It is a model of volu
 
 ## Declarations
 
-*(To be completed before submission; see the submission checklist.)*
+*(Authorship and the corresponding author are to be completed before submission; see the submission checklist.)*
 
-**Authors and affiliations.** To be completed.
+**Authors.** Simone Cappelli, Department of Clinical and Experimental Medicine, University of Pisa, Pisa, Italy. *Provisional: the author list is not final, and co-authors are added here once each has confirmed.*
 
-**Funding.** To be completed.
+**Corresponding author.** To be completed.
 
-**Competing interests.** To be completed.
+**Author contributions.** To be completed, in CRediT roles, with each author's own confirmation.
 
-**Use of AI.** To be completed. The intended statement is that the code, simulations, figures and first draft of this text were produced with Claude (Anthropic) under the direction of the corresponding author, who is responsible for the scientific content.
+**Funding.** None. No funding was received for this work.
+
+**Competing interests.** None. The authors declare no competing interests.
+
+**Use of AI.** The code, the simulations, the figures and the first draft of this text were produced with Claude (Anthropic) under the direction of the corresponding author, who is responsible for the scientific content.
 
 **Data and code availability.** All code, configuration files, result tables and figure scripts are at https://github.com/scappellidoc-sudo/clamp-gt-fly. The interactive model runs in a browser at the address given there. The FlyWire connectome is not redistributed and is available from its own source under CC BY-NC 4.0.
 
