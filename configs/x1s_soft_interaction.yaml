@@ -1,0 +1,37 @@
+# X1s: X1b (synaptic route x modulatory route, Figure 4a and 4b) repeated with the calibrated soft stimulus (0.25 mV, C1).
+# Why: X1b used Shiu's original stimulus, under which the stimulated GRNs cannot be inhibited. That is a weakness exactly for
+# the synaptic arm, which must be free to act on them. X1m already repeated arms B and C with the soft stimulus, not both together.
+# Predictions, written before the run: B stays within the resolution of zero; C moves MN9 by about +17 Hz at 65 Hz of sugar
+# without bitter (X1m: +16.8); E lies on C at every hunger level.
+# Sugar: GRNs at 65 and 100 Hz output (lambda 3148.5 and 4723.8). Bitter: GRNs silent or at 50 Hz (lambda 2598.8). The _b labels are lambdas.
+name: x1s_soft_interaction
+report: report_x1
+t_run: 1200          # 200 ms of state only + 1000 ms of stimulus
+seeds: 30
+batch: 10
+rates: [3148.5, 4723.8]
+readout:
+  roles: [PER_output_MN9]
+  p_thresh_hz: 20
+defaults:
+  stim: [{role: GRN_sugar_annot, side: left}]
+  bitter: [{role: GRN_bitter_annot, side: left}]
+  t_pre: 200
+  w_scale: 1.0
+  stim_weight_mv: 0.25
+  bitter_weight_mv: 0.25
+arms:
+  A_controllo:
+    bitter_levels: [0, 2598.8]
+  B_rete:
+    layers: [B_h]
+    hunger_levels: [0, 0.25, 0.5, 0.75, 1]
+    bitter_levels: [0, 2598.8]
+  C_neuromod:
+    layers: [H]
+    hunger_levels: [0, 0.25, 0.5, 0.75, 1]
+    bitter_levels: [0, 2598.8]
+  E_rete_e_neuromod:
+    layers: [H, B_h]
+    hunger_levels: [0, 0.25, 0.5, 0.75, 1]
+    bitter_levels: [0, 2598.8]
