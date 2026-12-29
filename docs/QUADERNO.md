@@ -73,10 +73,10 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Question.** (a) Is the engine equivalent to Brian2 on the whole brain? (b) How many trials are needed? (c) Does the 200 ms pre-stimulus create artefacts? (d) How much does the synaptic weight matter? (e) Are Shiu's list and the annotated GRNs equivalent?
 - **Method.** 7 variants (base, w_syn ±20%, 200 ms pre-stimulus, annotated GRNs left/right/both) × 6 intensities × 30 trials, plus 6 × 30 trials with the original Brian2 code. 1,440 trials.
 - **Result.**
-  - (a) MN9: no significant difference over 12 comparisons (minimum p 0.05, as expected by chance). Whole brain: r = 0.9995-0.9998 between 50 and 200 Hz, same active neurons (395 of 395 at 100 Hz).
+  - (a) MN9: no significant difference over the 8 comparisons that have one (minimum p 0.05, as expected by chance). The design has 6 intensities × 2 sides, but at 0 and 10 Hz MN9 is silent in both simulators, so no test is run there; the entry said 12 until 2026-12-29. Whole brain: r = 0.9995-0.9998 between 50 and 200 Hz, same active neurons (395 of 395 at 100 Hz).
   - Baseline curve (MN9 left / right, Hz): 0-25 Hz ≈ 0; 50 Hz 10.4 / 12.7; 100 Hz 48.8 / 60.6; 200 Hz 63.1 / 88.8.
   - (b) With 30 trials a difference of about 4 Hz is detectable; for 5 Hz, 18-23 are enough.
-  - (c) No artefact (p from 0.26 to 0.87).
+  - (c) No artefact (p from 0.16 to 0.87; 0.16 is right MN9 at 25 Hz, where both are near zero. The entry said 0.26, which was the lowest p of the left side alone).
   - (d) Very sensitive: −20% brings MN9 at 100 Hz from 49 to 16 Hz and silences it at 50 Hz; +20% brings 50 Hz from 10 to 34 Hz.
   - (e) Only 11 of Shiu's 20 GRNs are annotated as sugar today. The 33 sugar GRNs annotated on the left give a larger response; the 24 on the right almost none (4.6 / 2.4 Hz at 200 Hz).
 - **Conclusion.** The platform is equivalent to the published one; only relative effects (state against control) can be read; useful range 50-100 Hz.
@@ -154,6 +154,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
   - Correction to X1: at h = 0, E and B are the same condition (no neuromodulation) with different seeds, and give 30.4 and 32.0 Hz. The B − A difference of X1 (+3 Hz at h = 0, −2.4 Hz between h = 1 and h = 0, p 0.046) is therefore of the same order as the noise between two repetitions: it must not be read as an effect.
 - **Conclusion.** No detectable interaction: the network route adds nothing even when neuromodulation is active. With 30 trials the interaction contrast excludes effects above about 5 Hz (2.8 × sd × √(4/30), sd ≈ 5 Hz). This strengthens the conclusion of X1: in the model hunger reaches the PER only through the neuromodulatory route.
 - **Evidence.** commit c65d756; run [48864221713](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/48864221713); `benchmarks/x1b_report.md`.
+- **Superseded for the figures (2026-12-29).** This run used Shiu's original stimulus, under which the stimulated GRNs cannot be inhibited (C1), which is the protocol the project later dropped for state experiments. X1s repeats the whole factorial design with the soft stimulus and reaches the same conclusion with a tighter bound; figure 4 of the manuscript now reads X1s. The entry stays as the record of what was run.
 
 ### E9 · 2026-12-11 · X2, step 0: feasibility of the peptidergic route
 - **Note of 12/12.** The conclusion "nothing from the network reaches the producers" holds for the satiety sensors that were chosen, not in general: see E10.
@@ -612,6 +613,15 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 - **Frozen citable build** (`app/freeze.py`, `tests/test_frozen_app.py`). `python app/freeze.py <name>` copies the app into `app/frozen/<name>/` with a manifest holding the commit, the date and the SHA-256 of each file, and puts a banner on the copy's page saying it is frozen and linking the living version. It refuses to run on a dirty tree, so the manifest's commit is true. First copy cut: **v1**, from commit 2561519, checked in a browser (banner right, S50 63 Hz as the live app, no console errors). A frozen copy is never edited: to correct it, cut a new name.
 - **What is left.** The copy to cite must be cut from the manuscript's final version, not from today's: the preprint thread says when the text stops moving, and v1 proves the mechanism meanwhile.
 
+### X1s · 2026-12-29 · Both routes together under the soft stimulus (run by the preprint thread)
+- **Why.** X1b, the run behind figure 4a and 4b of the manuscript, used Shiu's original stimulus, under which the stimulated sugar and bitter GRNs cannot be inhibited (C1) — and the manuscript did not say so. X1m had already repeated arms B and C with the soft stimulus, but never the two routes **together**, which is the arm the figure's claim rests on.
+- **Design.** `configs/x1s_soft_interaction.yaml`, predictions written before the run. Four arms: A control, B synaptic network only, C rules only, **E both**; sugar at λ 3148.5 and 4723.8, bitter at 0 and λ 2598.8, hunger 0 to 1 in five steps. 64 conditions × 30 trials, run [52608982194](https://github.com/scappellidoc-sudo/clamp-gt-fly/actions/runs/52608982194). Tables `benchmarks/x1s_report.md`, `x1s_summary.csv`.
+- **Result, at sugar 65 Hz with no bitter** (MN9, h 0 → 1): the synapses alone give **+0.2 Hz** (p 0.84), the rules alone +16.8, the two together +18.0. The conclusion of X1 survives the change of stimulus: hunger does not reach MN9 through the synaptic network, and what moves MN9 is the rules.
+- **No interaction worth the name.** Over the 20 hunger × condition comparisons the difference between "both" and "rules alone" never exceeds 2.6 Hz, and that largest one (h 0.5, sugar 65 Hz, no bitter, t = −2.60, p 0.012) goes the *wrong* way for a synergy: adding the network takes MN9 slightly down, not up. One p below 0.05 in twenty is what chance gives.
+- **This is a reproducibility check of X1m, not a replication.** Arms A, B and C reuse X1m's seeds, and I compared the two reports cell by cell: **44 cells overlap and not one differs** to the rounding shown. The 20 new cells are arm E and the higher sugar block. Worth recording because X1m ran on Python 3.12 with no pinned versions and X1s on 3.13 with the pins of P1: the environment changed under the same seeds and the numbers did not move. That is evidence the pinning did not disturb the results, and it is *not* independent evidence for the conclusion.
+- **Consequence for the figures.** Figure 4 now reads X1s instead of X1b, so the panel and its caption rest on the protocol the rest of the project uses.
+
+
 ## 4. What is proven and what is not
 
 **Proven.**
@@ -620,7 +630,7 @@ Arm C of X1 is the "imposed by hand" version of point 3. (Update after E9: in th
 3. The protocol with a 200 ms pre-stimulus is neutral.
 4. The left side of FAFB is the one to use for gustatory stimuli; the right side has a reconstruction defect, confirmed indirectly on BANC.
 5. The PyTorch engine reproduces the NumPy engine spike for spike on a small network and statistically on the whole brain, on CPU (E6) and on a T4 GPU (E7).
-6. In the model the synaptic network alone does not transmit hunger to the PER, not even together with neuromodulation (no interaction beyond about 5 Hz); GRN neuromodulation does, with a robust direction and an amplitude that depends on w_syn (X1, X1b).
+6. In the model the synaptic network alone does not transmit hunger to the PER, not even together with neuromodulation; GRN neuromodulation does, with a robust direction and an amplitude that depends on w_syn (X1, X1b, and X1s under the soft stimulus, where the gap between both routes and the rules alone never exceeds 2.6 Hz over 20 comparisons and that largest one goes against synergy).
 7. A GABA brake of the connectome (6 neurons presynaptic to the bitter GRNs) turns a generic gain increase into an effect specific to bitter, if the stimulated GRNs can be inhibited (X2r).
 8. The soft stimulus is calibrated: at 0.25-0.5 mV per event the effects of inhibition on the GRNs no longer depend on the chosen weight. With it an endogenous GABA brake on the sugar GRNs also appears, invisible with the standard stimulus (C1).
 9. In the connectome the peptide producers can be switched on by the network: mostly by ascending neurons from the body, from the pharynx and from internal sensors, never by the taste of sugar on the labellum (E10). This corrects the general conclusion of step 0.
