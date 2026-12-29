@@ -175,21 +175,15 @@ with cognitive decline. The clamp sidesteps all of this by fixing the bath by ha
 
 `main` holds the current state of the project; work branches off it.
 
-## The pages to come
+## The rest of the documentation
 
-This documentation takes over the project document section by section, as each section is finished. The rule
-is one source of truth: a section lives either in the working document or here, never in both.
+The project wiki, [docs/wiki.md](wiki.md), carries the model itself section by section: the four layers, the
+circuits A to E, the provenance of every number, and the limits. It is the English translation of the working
+document, which was frozen on 29 December 2026. The rule is one source of truth: a section lives either in the
+working document or here, never in both.
 
-Planned, in reading order:
-
-1. **Overview of the project** — this page.
-2. **Layer 0 · the connectome and the LIF model** — not written yet.
-3. **Layer 1 · the neural knobs** — not written yet.
-4. **Layer 2 · the haemolymph bath** — not written yet.
-5. **Layer 3 · the clinical state** — not written yet.
-6. **Circuits A to D** — not written yet.
-7. **Parameter provenance** — every number, its value, whether it is measured, estimated or assumed, its
-   source, and the range we sweep it over. Not written yet.
-8. **Known limits** — not written yet.
-9. **Experiments and analyses still to do** — not written yet.
-10. **Decision log** — not written yet.
+| Page | What it holds |
+| --- | --- |
+| This page | the question, the vocabulary, how a result is read, and where things live in the repository |
+| [docs/wiki.md](wiki.md) | layers 0 to 3, circuits A to E, trehalose, what is calibrated and what is assumed, the limits |
+| [docs/QUADERNO.md](QUADERNO.md) | the lab notebook: one entry per experiment, with its question, method, numbers and date |
