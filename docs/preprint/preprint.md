@@ -178,19 +178,17 @@ What would settle the question is not a bigger simulation. It is a model of volu
 
 ## Declarations
 
-*(Authorship, affiliations and the two interest statements are to be completed before submission; see the submission checklist.)*
+*(Authorship and the corresponding author are to be completed before submission; see the submission checklist.)*
 
-**Authors.** Simone Cappelli. *Provisional: the author list is not final, and co-authors are added once each has confirmed.*
-
-**Affiliations.** To be completed.
+**Authors.** Simone Cappelli, Department of Clinical and Experimental Medicine, University of Pisa, Pisa, Italy. *Provisional: the author list is not final, and co-authors are added here once each has confirmed.*
 
 **Corresponding author.** To be completed.
 
-**Author contributions.** To be completed.
+**Author contributions.** To be completed, in CRediT roles, with each author's own confirmation.
 
-**Funding.** To be completed; if there is none, this will say so explicitly.
+**Funding.** None. No funding was received for this work.
 
-**Competing interests.** To be completed; if there are none, this will say so explicitly.
+**Competing interests.** None. The authors declare no competing interests.
 
 **Use of AI.** The code, the simulations, the figures and the first draft of this text were produced with Claude (Anthropic) under the direction of the corresponding author, who is responsible for the scientific content.
 
