@@ -1,0 +1,14 @@
+{
+  "name": "v1",
+  "cut_on": "2026-12-29",
+  "from_commit": "6717ba6a7916785240925b5bfc3cf25793edc14c",
+  "what_it_is": "A frozen build of the live model: the 620-neuron taste sub-circuit of FlyWire FAFB v783 plus 23 modulatory cells, an emulator validated against the whole brain over 166 conditions (r >= 0.996, mean error about 1 Hz, maximum 4.3 Hz).",
+  "source": "app/clamp_live",
+  "files": {
+    "index.html": "7effe4f69583e44ead353464a948e944aeffa2d83363fb38f945cdd237121aec",
+    "sim.js": "f3d3d95a0b1d07ed5c06f38b755f123ff28797ab5f6ebe651f0b62f53711aa32",
+    "worker.js": "b7cdda88dddc77c58a2a242d8e2494463188202a076e440edf45916461c87cae",
+    "data.json": "09c50761b90cb45c54a5bac78b5ffeb6ec51a4eb3faee04778b4a3170e17f291"
+  },
+  "note": "Do not edit this folder. To correct something, cut a new frozen copy and cite that one."
+}

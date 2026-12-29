@@ -34,7 +34,7 @@ jobs:
           echo "config=${CFG:-configs/t0_hardening.yaml}" >> "$GITHUB_OUTPUT"
           echo "config: ${CFG:-configs/t0_hardening.yaml}"
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip}
+        with: {python-version: "3.13", cache: pip}
       - run: pip install -e .
       - id: m
         run: echo "matrix=$(python experiments/sweep.py matrix '${{ steps.c.outputs.config }}')" >> "$GITHUB_OUTPUT"
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip}
+        with: {python-version: "3.13", cache: pip}
       - uses: actions/cache@v4
         with:
           path: data
@@ -73,7 +73,7 @@ jobs:
       - name: brian2
         if: matrix.job.kind == 'brian2'
         run: |
-          pip install brian2 joblib
+          pip install -e .[brian]
           git clone --depth 1 https://github.com/philshiu/Drosophila_brain_model shiu
           SEEDS="${{ inputs.seeds }}"
           TRIALS=$(python -c "import yaml;print(yaml.safe_load(open('${{ env.CONFIG }}'))['brian2']['trials'])")
@@ -92,8 +92,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12", cache: pip}
-      - run: pip install -e . scipy
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -e .
       - uses: actions/download-artifact@v4
         with: {path: results, pattern: out-*}
       - run: |

@@ -1059,13 +1059,19 @@ At 100 Hz the legacy notebook gave 44.7 ± 4.5 and 60.7 ± 2.5 Hz (3 trials), Br
 - `ids/` FAFB v783 root IDs by role (CB0701 = MN9, DNp01 = Giant Fiber)
 - `experiments/` one script per experiment
 - `benchmarks/` small benchmark summaries, versioned
-- `app/` interactive pages; `app/clamp_live/` is the live clamp model (M3)
+- `app/` interactive pages; `app/clamp_live/` is the live clamp model (M3), `app/frozen/` the frozen copies that papers cite
 - `legacy/` the Colab notebooks of protocol v0.3, untouched
 - `data/`, `runs/` not versioned
 
 ## Dataset
 
 FAFB / FlyWire v783 for now. BANC v888 when the output is a motor neuron of the nerve cord: IDs are never mixed.
+
+## Reproducibility
+
+Library versions are pinned exactly in `pyproject.toml` and every workflow runs the same Python, so a sweep rerun later gives the same numbers; relax a pin only together with rerunning the sweep you rely on. `app/clamp_live/data.json`, the only published file derived from the FlyWire data, is guarded by `tests/test_app_data.py`: its SHA-256 and its internal invariants are checked everywhere, and where the connectome files are present it is rebuilt from them and compared byte for byte. Those files are not redistributed here, so a fresh clone can run the first check and not the second.
+
+A page that a paper cites must not move: `python app/freeze.py <name>` cuts a copy into `app/frozen/<name>/` with a manifest recording the commit, the date and the checksum of every file, and `tests/test_frozen_app.py` fails if a frozen copy is ever edited.
 
 ## Licences and citation
 
