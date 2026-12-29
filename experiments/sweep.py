@@ -7,6 +7,8 @@
 Each job writes:
     trials_<variant>_<rate>.csv   effector readout per trial (rate, peak, latency, response)
     neurons_<variant>_<rate>.csv  mean rate of every neuron that spiked, over the trials
+    groups_<variant>_<rate>.csv   mean rate of each group_readout role, per trial
+    cells_<variant>_<rate>.csv    rate of every neuron of those roles, per trial, zeros included
 """
 from __future__ import annotations
 
@@ -34,8 +36,13 @@ def load_cfg(path):
         a = {**cfg["defaults"], **(a or {})}
         for h in a.get("hunger_levels", [None]):
             for bh in a.get("bitter_levels", [0]):
-                name = arm + ("" if h is None else f"_h{h:g}") + (f"_b{bh:g}" if bh else "")
-                variants[name] = {**a, "arm": arm, "hunger": h, "bitter_hz": bh}
+                for g in a.get("glucose_levels", [None]):
+                    for f in a.get("fructose_levels", [None]):
+                        name = (arm + ("" if h is None else f"_h{h:g}") + (f"_b{bh:g}" if bh else "")
+                                + ("" if g is None else f"_g{g:g}")
+                                + ("" if f is None else f"_f{f:g}"))
+                        variants[name] = {**a, "arm": arm, "hunger": h, "bitter_hz": bh,
+                                          "glucose_mm": g, "fructose_mm": f}
     cfg["_variants"] = variants
     return cfg
 
@@ -70,15 +77,28 @@ def readout_ids(cfg):
 
 
 def state_arrays(v, con):
-    """Clamped hunger state of a variant as per-neuron arrays (shared by all trials), or None."""
-    if v.get("hunger") is None or not (v.get("layers") or v.get("inline_rules")):
+    """Clamped state of a variant as per-neuron arrays (shared by all trials), or None.
+
+    `hunger` is the generic hunger variable of X1; `glucose_mm` and `fructose_mm` clamp
+    haemolymph glucose and fructose, which the rules of coupling.yaml read as G and F
+    (trehalose is `trehalose_mm`, 0 unless given).
+    """
+    if not (v.get("layers") or v.get("inline_rules")):
+        return None
+    if v.get("hunger") is None and v.get("glucose_mm") is None and v.get("fructose_mm") is None:
         return None
     rules = state.load_rules(layers=set(v["layers"])) if v.get("layers") else []
     if v.get("rules"):
         rules = [r for r in rules if r["name"] in set(v["rules"])]
     rules = rules + list(v.get("inline_rules") or [])
-    h = float(v["hunger"])
-    sa = state.apply([state.MetabolicState(levels={"hunger": h, "satiety": 1.0 - h})], con, rules)
+    h = None if v.get("hunger") is None else float(v["hunger"])
+    levels = {} if h is None else {"hunger": h, "satiety": 1.0 - h}
+    g = v.get("glucose_mm")
+    f = v.get("fructose_mm")
+    ms = state.MetabolicState(G=0.0 if g is None else float(g),
+                              T=float(v.get("trehalose_mm", 0.0)),
+                              F=0.0 if f is None else float(f), levels=levels)
+    sa = state.apply([ms], con, rules)
     first = lambda x: None if x is None else x[0]
     return engine.StateArrays(drive_hz=first(sa.drive_hz), dv_th=first(sa.dv_th), out_gain=first(sa.out_gain))
 
@@ -104,7 +124,8 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     ridx = con.index_of(rid, strict=True)
     silence = con.index_of(v["silence"], strict=True) if v.get("silence") else None
     groups = {g: con.index_of(neurons.ids(g), strict=True) for g in cfg.get("group_readout", [])}
-    grows = []
+    gmeta = neurons.table().drop_duplicates("root_id").set_index("root_id") if groups else None
+    grows, crows = [], []
     n, bsz, t0 = cfg["seeds"], cfg["batch"], time.time()
     tables, counts = [], np.zeros(con.n)
     for k in range(0, n, bsz):
@@ -112,8 +133,20 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
         res = net.run(m, cfg["t_run"], stimuli, sa, silence=silence,
                       seed=zlib.crc32(f"{variant}|{rate:g}|{k}|{seed}".encode()))
         for g, gi in groups.items():
-            gr = res.rates(gi, v["t_pre"], cfg["t_run"]).mean(1)
+            # trial x neuron, before any averaging: the group mean hides neurons of the same
+            # class that move in opposite directions (Endres et al. 2026, preprint
+            # doi:10.64898/2026.09.08.750118), so both the mean and the members are written out
+            rr = res.rates(gi, v["t_pre"], cfg["t_run"])
+            gr = rr.mean(1)
             grows += [dict(trial=k + b, group=g, rate_hz=float(gr[b])) for b in range(m)]
+            for j, ci in enumerate(gi):
+                rid_j = int(con.root_ids[ci])
+                meta = gmeta.loc[rid_j] if rid_j in gmeta.index else None
+                for b in range(m):
+                    crows.append(dict(trial=k + b, group=g, root_id=rid_j,
+                                      cell_type=None if meta is None else meta.cell_type,
+                                      side=None if meta is None else meta.side,
+                                      rate_hz=float(rr[b, j])))
         df = readout.effector_table(res, ridx, labs, t_on=v["t_pre"], p_thresh_hz=cfg["readout"]["p_thresh_hz"])
         df["trial"] += k
         tables.append(df)
@@ -126,12 +159,19 @@ def run_job(cfg, variant, rate, out: Path, seed=0):
     df.insert(2, "arm", v.get("arm", variant))
     df.insert(3, "hunger", v.get("hunger"))
     df.insert(4, "bitter_hz", v.get("bitter_hz", 0))
+    df.insert(5, "glucose_mm", v.get("glucose_mm"))
+    df.insert(6, "fructose_mm", v.get("fructose_mm"))
     df.to_csv(out / f"trials_{variant}_{rate:g}.csv", index=False)
     if grows:
         gdf = pd.DataFrame(grows)
         gdf.insert(0, "variant", variant)
         gdf.insert(1, "input_hz", rate)
         gdf.to_csv(out / f"groups_{variant}_{rate:g}.csv", index=False)
+    if crows:
+        cdf = pd.DataFrame(crows)
+        cdf.insert(0, "variant", variant)
+        cdf.insert(1, "input_hz", rate)
+        cdf.to_csv(out / f"cells_{variant}_{rate:g}.csv", index=False)
     win_s = (cfg["t_run"] - v["t_pre"]) / 1000.0
     nz = np.nonzero(counts)[0]
     pd.DataFrame({"variant": variant, "input_hz": rate, "root_id": con.root_ids[nz],

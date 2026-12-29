@@ -1,0 +1,4 @@
+arm,input_hz,mn9_ref_hz,mn9_test_hz,delta_hz,t,n
+fruttosio,2500,15,15.335,0.335,0.497,100
+fruttosio,3065.9,35.585,36.05,0.465,0.724,100
+fruttosio,3750,51.055,50.665,-0.39,-0.671,100

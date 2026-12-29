@@ -20,6 +20,14 @@ FILES = {"fafb_v783": ("Completeness_783.csv", "Connectivity_783.parquet")}
 
 DATA_DIR = Path(os.environ.get("FLYSTATE_DATA", Path(__file__).resolve().parent.parent / "data"))
 
+# Synapse-count threshold of the simulated network: none. Every connection of the table is
+# kept, down to a single synapse, as in Shiu et al. 2024, whose model and file these are.
+# Of the 15,091,983 connections of FAFB v783, 12,391,470 (82%) have fewer than 5 synapses,
+# so a threshold of 5 would be another model and would void every calibration (C1 to W1).
+# A threshold of 5 synapses is our convention for descriptive partner counts only, not here
+# (Simone's choice, 2026-12-21; docs/QUADERNO.md, Decisions).
+SYNAPSE_COUNT_THRESHOLD = None
+
 
 def fetch(dataset: str = "fafb_v783", data_dir: Path = DATA_DIR) -> Path:
     """Download the connectome files if missing. Returns the folder that holds them."""

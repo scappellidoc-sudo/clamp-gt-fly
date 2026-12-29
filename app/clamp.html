@@ -67,7 +67,7 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
       <div class="stat"><b id="mm">638 mM</b><span>S50 in sucrose, estimate</span></div>
     </div>
     <svg id="chart" role="img" aria-label="MN9 response as a function of the frequency of the sugar gustatory neurons"></svg>
-    <p class="note">Dashed line: reference fed fly. Bottom axis: frequency of the sugar taste neurons (Hz); top axis: equivalent sucrose, with the bridge frequency ∝ concentration^0.3 (lab notebook, L2).</p>
+    <p class="note">Dashed line: reference fed fly. Bottom axis: frequency of the sugar taste neurons (Hz); top axis: equivalent sucrose, with the bridge frequency ∝ concentration^0.305 (lab notebook, L2).</p>
   </section>
   <aside>
     <h2>Haemolymph state</h2>
@@ -84,7 +84,6 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
     <fieldset><legend>History</legend>
       <label for="days">Days of sugar diet <output id="daysv"></output></label><input id="days" type="range" min="0" max="10" step="1" value="0">
       <div class="chk"><input id="Hglu" type="checkbox"><label for="Hglu" style="margin:0">Dopamine follows G instead of DILP</label></div>
-      <div class="chk"><input id="Hen" type="checkbox"><label for="Hen" style="margin:0">H-energy hypothesis (G + T below threshold)</label></div>
     </fieldset>
     <h2 style="margin-top:14px">Neural knobs</h2>
     <div class="knobs" id="knobs"></div>
@@ -101,14 +100,14 @@ ul{padding-left:1.2em;margin:4px 0}li{margin:3px 0}
     <ul>
       <li><b>Dopamine</b> (hunger, Inagaki 2014) and the <b>insulin brake</b> (InR on the GRNs, Arntsen 2026) change how much the outputs of the taste neurons weigh. The brake is already at its maximum in the fed fly: above DILP 1 it no longer acts.</li>
       <li><b>Chronic state</b> (OGT, May 2019): after days of sugar the taste neurons fire less for the same stimulus (−21% at 3 days, −31% at 7).</li>
-      <li><b>Trehalose</b>: no route of its own to the neurons; it matters only under H-energy, when G + T falls below half of baseline.</li>
+      <li><b>Trehalose</b>: no route of its own to the taste circuit; in the whole-brain model it adds a little to the glucose-sensing cells, which do not move the proboscis.</li>
     </ul>
-    <p class="note">Tables: M1c, M2, M2b, L2 calibration (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Combinations between the tables are interpolated; H-energy is applied as a threshold shift.</p>
+    <p class="note">Tables: M1c, M2, M2b, L2 calibration (docs/QUADERNO.md, branch claude/project-thread-mxo33n). Combinations between the tables are interpolated.</p>
   </div>
 </section>
 <script>
 {
-const DATA={"X":[25,35,50,60,65,75,100,150],"sweet":{"0":{"-0.9":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.79":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.75":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1],"-0.66":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,41.0],"-0.5":[0.0,0.0,0.0,0.0,0.0,0.3,34.7,57.4],"-0.42":[0.0,0.0,0.0,0.0,0.3,5.8,44.7,60.8],"-0.29":[0.0,0.0,0.1,2.6,11.8,30.8,51.8,64.4],"-0.25":[0.0,0.0,0.2,6.6,17.2,35.4,52.0,65.0],"0.0":[0.0,0.1,15.0,32.1,38.7,49.0,58.8,72.4],"0.5":[3.6,21.3,46.3,52.0,55.4,56.6,68.1,81.0],"0.88":[19.0,41.6,52.7,57.3,58.6,62.4,70.1,85.6],"1.0":[20.9,45.4,52.8,58.6,61.1,64.2,72.4,85.3]},"1":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,13.8,55.7],"0.0":[0.0,0.0,4.3,21.3,27.2,38.0,57.1,68.5],"1.0":[5.0,29.4,51.5,54.0,57.4,60.9,69.2,80.9]},"2":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,1.7,50.9],"0.0":[0.0,0.0,0.2,6.3,16.5,29.8,51.4,65.8],"1.0":[0.4,13.5,43.5,49.8,54.6,57.1,65.7,79.7]},"3":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,47.4],"0.0":[0.0,0.0,0.0,0.9,4.9,20.4,45.8,65.2],"1.0":[0.0,2.7,29.1,46.1,49.1,54.2,62.6,78.8]},"4":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,40.8],"0.0":[0.0,0.0,0.0,0.0,0.5,7.2,38.7,62.0],"1.0":[0.0,0.1,17.7,37.8,44.1,50.4,60.7,75.5]}},"grn65":{"1":55.9,"2":48.5,"3":41.8,"4":36.1,"0":64.8},"w":{"0.9":[0.0,0.0,1.1,14.3,20.1,31.8,58.3,70.2],"0.8":[0.0,0.0,0.0,0.7,2.9,9.0,32.6,64.2]},"B":[0,25,50,75,100,150],"bitter":{"0.0":[38.6,28.4,7.2,0.2,0.0,0.0],"1.0":[38.5,31.1,15.0,2.0,0.0,0.0],"3.0":[38.4,32.1,21.1,8.9,1.1,0.0],"6.0":[38.8,31.4,24.9,17.2,5.8,0.0],"10.0":[38.5,34.2,27.4,21.8,11.7,0.7]}};
+const DATA={"X":[25,35,50,60,65,75,100,150],"sweet":{"0":{"-0.9":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.79":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"-0.75":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,2.1],"-0.66":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,41.0],"-0.5":[0.0,0.0,0.0,0.0,0.0,0.3,34.7,57.4],"-0.42":[0.0,0.0,0.0,0.0,0.3,5.8,44.7,60.8],"-0.29":[0.0,0.0,0.1,2.6,11.8,30.8,51.8,64.4],"-0.25":[0.0,0.0,0.2,6.6,17.2,35.4,52.0,65.0],"0.0":[0.0,0.1,15.0,32.1,38.7,49.0,58.8,72.4],"0.5":[3.6,21.3,46.3,52.0,55.4,56.6,68.1,81.0],"0.88":[19.0,41.6,52.7,57.3,58.6,62.4,70.1,85.6],"1.0":[20.9,45.4,52.8,58.6,61.1,64.2,72.4,85.3]},"1":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,13.8,55.7],"0.0":[0.0,0.0,4.3,21.3,27.2,38.0,57.1,68.5],"1.0":[5.0,29.4,51.5,54.0,57.4,60.9,69.2,80.9]},"2":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,1.7,50.9],"0.0":[0.0,0.0,0.2,6.3,16.5,29.8,51.4,65.8],"1.0":[0.4,13.5,43.5,49.8,54.6,57.1,65.7,79.7]},"3":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,47.4],"0.0":[0.0,0.0,0.0,0.9,4.9,20.4,45.8,65.2],"1.0":[0.0,2.7,29.1,46.1,49.1,54.2,62.6,78.8]},"4":{"-0.5":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,40.8],"0.0":[0.0,0.0,0.0,0.0,0.5,7.2,38.7,62.0],"1.0":[0.0,0.1,17.7,37.8,44.1,50.4,60.7,75.5]}},"grn65":{"1":55.9,"2":48.5,"3":41.8,"4":36.1,"0":64.8},"B":[0,25,50,75,100,150],"bitter":{"0.0":[38.6,28.4,7.2,0.2,0.0,0.0],"1.0":[38.5,31.1,15.0,2.0,0.0,0.0],"3.0":[38.4,32.1,21.1,8.9,1.1,0.0],"6.0":[38.8,31.4,24.9,17.2,5.8,0.0],"10.0":[38.5,34.2,27.4,21.8,11.7,0.7]}};
 const X=DATA.X, $=id=>document.getElementById(id);
 const fmt=(v,d=2)=>v.toFixed(d);
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -145,17 +144,14 @@ function state(){
  const gDA=0.36*clip(-Math.log(hx)/L4,0,1);
  const g=(1+gInR)*(1+gDA)-1;
  const dv=dvDays(days);
- const E=G+T;let wf=1;
- if($('Hen').checked&&E<1)wf=1-0.2*clip((1-E)/0.5,0,1);
  const gb=4*clip(Math.log(A)/L4,0,1);
- return {G,D,A,T,days,gInR,gDA,g,dv,wf,gb,E}}
+ return {G,D,A,T,days,gInR,gDA,g,dv,gb}}
 const sv=svg=>{const w=svg.clientWidth,h=svg.clientHeight;return {w,h}};
 function draw(){
  const s=state();
  for(const [k,v] of [['G',s.G],['D',s.D],['A',s.A],['T',s.T]])$(k+'v').textContent=fmt(v)+'×';
  $('daysv').textContent=s.days;
  let c=curve(s.g,s.dv);
- if(s.wf<1){const f=lerp(1,1.674,(1-s.wf)/0.2);c=X.map(x=>interpArr(X,c,x/f))}
  const S=s50(c);
  $('s50').textContent=isNaN(S)?'> 150 Hz':Math.round(S)+' Hz';
  $('shift').textContent=isNaN(S)?'< 0.42×':fmt(S0/S)+'×';
@@ -182,11 +178,11 @@ function draw(){
  q+='<text class="ax" x="'+(M.l+IW/2)+'" y="'+(H-2)+'" text-anchor="middle">bitter GRNs (Hz)</text>';
  q+='<path d="'+bp(bbase)+'" fill="none" stroke="var(--dim)" stroke-width="2" stroke-dasharray="6 5"/><path d="'+bp(bcur)+'" fill="none" stroke="var(--pru)" stroke-width="3.5"/>';
  sv2.innerHTML=q;
- const K=[['Dopamine',s.gDA,0.36,'+'],['Insulin brake',s.gInR,0.4,'+'],['Total GRN gain',s.g,1,'+'],['Chronic state (mV)',s.dv,4,''],['Bitter GABA brake',s.gb,10,''],['Energy (weights)',s.wf-1,0.2,'']];
+ const K=[['Dopamine',s.gDA,0.36,'+'],['Insulin brake',s.gInR,0.4,'+'],['Total GRN gain',s.g,1,'+'],['Chronic state (mV)',s.dv,4,''],['Bitter GABA brake',s.gb,10,'']];
  $('knobs').innerHTML=K.map(([n,v,mx,sg])=>{const pct=Math.min(100,Math.abs(v)/mx*100);return '<div class="knob"><span>'+n+'</span><div class="bar"><i class="'+(v<0?'neg':'')+'" style="left:0;width:'+pct.toFixed(1)+'%"></i></div><em>'+(v>0&&sg?'+':'')+fmt(v)+'</em></div>'}).join('')+'<p class="note">Insulin brake: positive value = brake released (insulin below baseline).</p>';
 }
 function update(){draw()}
-for(const id of ['G','D','A','T','days','Dauto','Aauto','Tauto','Hglu','Hen'])$(id).addEventListener('input',()=>{if(['D'].includes(id))$('Dauto').checked=false;if(id=='A')$('Aauto').checked=false;if(id=='T')$('Tauto').checked=false;[...$('presets').children].forEach(b=>b.classList.remove('on'));update()});
+for(const id of ['G','D','A','T','days','Dauto','Aauto','Tauto','Hglu'])$(id).addEventListener('input',()=>{if(['D'].includes(id))$('Dauto').checked=false;if(id=='A')$('Aauto').checked=false;if(id=='T')$('Tauto').checked=false;[...$('presets').children].forEach(b=>b.classList.remove('on'));update()});
 const ro=new ResizeObserver(draw);ro.observe($('chart'));ro.observe($('bchart'));
 setPreset(0);
 }

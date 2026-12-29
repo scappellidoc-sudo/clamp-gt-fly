@@ -1,0 +1,11 @@
+# Soma positions of the four brain Gr43a candidates (FlyWire type CRZ01,CRZ02), for drawing them
+# in the live app's 3D brain. From the Schlegel et al. 2024 annotations for FAFB v783, in FlyWire
+# voxels of 4 x 4 x 40 nm, the same space as every other FlyWire coordinate in this repo and not
+# JRC2018. The app's own units are microns: x and y are voxel * 4 / 1000, z is voxel * 40 / 1000,
+# as in app/clamp_live/build_mod.py. Provided by the Gr43a thread, 2026-12-22.
+# Not wired in yet: the identification is probable and the lateral-horn check is still open.
+root_id,side,soma_x,soma_y,soma_z
+720575940641785845,left,108096,24168,4378
+720575940631914856,left,112824,22632,4116
+720575940620360943,right,156616,24072,3889
+720575940624183699,right,168376,24381,3260

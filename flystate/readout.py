@@ -46,3 +46,51 @@ def summarise(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
         p_response=("responded", "mean"),
     )
     return out.reset_index()
+
+
+def group_delta_by_neuron(cells: pd.DataFrame, ref: str, test: str,
+                          min_delta_hz: float = 0.5, min_t: float = 4.1) -> pd.DataFrame:
+    """Open a group effect neuron by neuron: `cells_*.csv` of two variants, one row per neuron.
+
+    A group mean is the average over neurons of one role, so a role whose members move in
+    opposite directions can read as no effect at all; populations that release the same peptide
+    have been found to do exactly that (Endres et al. 2026, preprint
+    doi:10.64898/2026.09.08.750118). Columns: the two mean rates, their difference, the Welch t
+    over trials, and `direction` in {up, down, flat} with the same cut-offs the sweeps use
+    elsewhere (|t| > 4.1 and at least 0.5 Hz).
+    """
+    keys = ["group", "root_id", "cell_type", "side"]
+    g = cells[cells.variant.isin([ref, test])].groupby(keys + ["variant"]).rate_hz.agg(["mean", "std", "size"])
+    w = g.unstack("variant")
+    out = pd.DataFrame(index=w.index)
+    out["rate_ref_hz"], out["rate_test_hz"] = w[("mean", ref)], w[("mean", test)]
+    out["delta_hz"] = out.rate_test_hz - out.rate_ref_hz
+    se = np.sqrt(w[("std", ref)] ** 2 / w[("size", ref)] + w[("std", test)] ** 2 / w[("size", test)])
+    # a neuron with no trial-to-trial variance is not undecided: it is either unmoved or
+    # moved beyond any noise, so se = 0 gives t = 0 or +-inf rather than nan
+    out["t"] = np.where(se > 0, out.delta_hz / se.where(se > 0, 1.0),
+                        np.sign(out.delta_hz) * np.inf)
+    out["n_ref"], out["n_test"] = w[("size", ref)], w[("size", test)]
+    moved = (out.t.abs() > min_t) & (out.delta_hz.abs() >= min_delta_hz)
+    out["direction"] = np.where(~moved.fillna(False), "flat", np.where(out.delta_hz > 0, "up", "down"))
+    return out.reset_index().sort_values(["group", "delta_hz"])
+
+
+def mixed_direction_groups(per_neuron: pd.DataFrame) -> pd.DataFrame:
+    """Per group: how many neurons went up, down or nowhere, and the group mean they average to.
+
+    `mixed` marks a role with movement in both directions — the case where the group mean must
+    not be reported on its own.
+    """
+    g = per_neuron.groupby("group")
+    out = pd.DataFrame({
+        "n_neurons": g.size(),
+        "n_up": g.direction.apply(lambda s: int((s == "up").sum())),
+        "n_down": g.direction.apply(lambda s: int((s == "down").sum())),
+        "n_flat": g.direction.apply(lambda s: int((s == "flat").sum())),
+        "mean_delta_hz": g.delta_hz.mean(),
+        "max_up_hz": g.delta_hz.max(),
+        "max_down_hz": g.delta_hz.min(),
+    })
+    out["mixed"] = (out.n_up > 0) & (out.n_down > 0)
+    return out.reset_index()

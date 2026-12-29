@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "clamp-gt-fly: metabolic state on the Drosophila connectome"
+message: "If you use this software, please cite it as below, together with the connectome and model papers listed in DATA_LICENSE.md."
+type: software
+authors:
+  - alias: scappellidoc-sudo
+    given-names: Simone
+repository-code: "https://github.com/scappellidoc-sudo/clamp-gt-fly"
+abstract: >-
+  A LIF model of the whole Drosophila brain (Shiu et al. 2024) on the FlyWire FAFB v783
+  connectome, with a layer that couples metabolic state (glucose, trehalose, insulin, AKH)
+  to identified nutrient-sensing and gustatory neurons, and a behavioural readout on the
+  proboscis extension response.
+license: MIT
