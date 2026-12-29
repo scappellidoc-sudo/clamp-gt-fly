@@ -178,15 +178,21 @@ What would settle the question is not a bigger simulation. It is a model of volu
 
 ## Declarations
 
-*(To be completed before submission; see the submission checklist.)*
+*(Authorship, affiliations and the two interest statements are to be completed before submission; see the submission checklist.)*
 
-**Authors and affiliations.** To be completed.
+**Authors.** Simone Cappelli. *Provisional: the author list is not final, and co-authors are added once each has confirmed.*
 
-**Funding.** To be completed.
+**Affiliations.** To be completed.
 
-**Competing interests.** To be completed.
+**Corresponding author.** To be completed.
 
-**Use of AI.** To be completed. The intended statement is that the code, simulations, figures and first draft of this text were produced with Claude (Anthropic) under the direction of the corresponding author, who is responsible for the scientific content.
+**Author contributions.** To be completed.
+
+**Funding.** To be completed; if there is none, this will say so explicitly.
+
+**Competing interests.** To be completed; if there are none, this will say so explicitly.
+
+**Use of AI.** The code, the simulations, the figures and the first draft of this text were produced with Claude (Anthropic) under the direction of the corresponding author, who is responsible for the scientific content.
 
 **Data and code availability.** All code, configuration files, result tables and figure scripts are at https://github.com/scappellidoc-sudo/clamp-gt-fly. The interactive model runs in a browser at the address given there. The FlyWire connectome is not redistributed and is available from its own source under CC BY-NC 4.0.
 
