@@ -38,7 +38,7 @@ Every non-synaptic effect in the model is one of these rules, written in `coupli
 | M1c | How much gain do the two published routes need? | gain sweeps on the sugar and bitter pathways | sugar gain 1 gives a twofold shift; the GABA brake shifts bitter up to 2.3-fold |
 | M2, M2b | What do the clamps do? | state grid and chronic diet | the satiety side is steep; the diet shifts the threshold gradually |
 | M2c, M2d | Are the two knobs independent? | sugar gain x GABA brake, 72 jobs | close to independent; together 3.36-fold on the bitter threshold |
-| M3 | Is the interactive model the same model? | the published 643-neuron sub-circuit against the whole brain, 166 conditions x 8 trials | r = 0.996 to 0.999, mean error 0.86 Hz, largest 4.3 Hz with the soft stimulus; with the original stimulus r = -0.72 on one sweep |
+| M3 | Is the interactive model the same model? | the published 643-neuron sub-circuit against the whole brain, 166 conditions x 8 trials | r = 0.996 to 0.999, mean error 0.86 Hz, largest 4.3 Hz with the soft stimulus; with the original stimulus r = -0.72 and mean error 19.7 Hz on one sweep, 13.3 Hz over all 166 |
 | L1, L2 | Does it match the literature? | four control points read off published figures | 0.99, 0.99, 2.01 and 0.71 against 1.00, 1.00, 1.85 and 0.72 |
 | E10, E11 | Can the network switch on the peptide producers? | 39 input groups driven bilaterally, with and without background | ascending neurons do; the labellar sugar neurons do not |
 | I1 | Do the insulin cells act through synapses? | driven up to 400 Hz | no effect on the circuit |
