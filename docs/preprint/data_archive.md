@@ -35,12 +35,16 @@ summaries already carry at the level the paper reports.
 ## What has a deadline
 
 The raw output of each sweep is a GitHub Actions artifact, and these expire. There are
-1,678 of them, 32 MB in all, and none has expired yet; the oldest, from the first runs of
+1,678 of them, 186 MB in all, and none has expired yet; the oldest, from the first runs of
 8 December 2026, **expires on 8 March 2027**. After that date the per-condition raw
 output behind the committed summaries is gone, and a reader who wants to recompute a
 summary rather than trust it would have to re-run the sweep.
 
-They are small enough to keep. Pulling them before the deadline costs one pass:
+They are small enough to keep, but they cannot be pulled from this environment: GitHub
+serves an artifact by redirecting to `productionresultssa*.blob.core.windows.net`, which
+this project's cloud environment does not allow, so every download is refused before it
+starts. Either that host is allowed, or the pull is run on a machine with the `gh`
+command and a GitHub login:
 
 ```sh
 gh api repos/scappellidoc-sudo/clamp-gt-fly/actions/artifacts --paginate \
@@ -51,7 +55,8 @@ done < artifacts.txt
 ```
 
 Our recommendation is to do this and deposit `raw/` beside the code, as a second file of
-the same Zenodo record. It is the one part of the record that cannot be recreated later
+the same Zenodo record. The zips are already compressed, so 186 MB is what the deposit
+costs; Zenodo's limit is 50 GB a record. It is the one part of the record that cannot be recreated later
 without spending the compute again.
 
 ## Still to pin
