@@ -124,13 +124,13 @@ in gain into an effect on bitter alone. An anatomical study published after our 
 
 ## The live app
 
-`app/clamp_live/` is the model you can touch: 639 neurons of the feeding circuit, the same simulation engine
+`app/clamp_live/` is the model you can touch: 643 neurons of the feeding circuit, the same simulation engine
 rewritten to run in a browser, the dose-response curve computed live as you move the controls, and preset
 buttons for the standard human clamp protocols.
 
-Those 639 neurons are a sub-circuit, not the whole brain, and that is tested rather than assumed: across 182
-conditions the sub-circuit tracks the whole-brain model closely (correlation 0.996 or better, average error
-about 1 Hz). The app is the model, not a cartoon of it.
+Those 643 neurons are a sub-circuit, not the whole brain, and that is tested rather than assumed: across 166
+conditions the published version tracks the whole-brain model closely (correlation 0.996 or better, average
+error 0.86 Hz, worst case 4.32). The app is the model, not a cartoon of it.
 
 Reading the screen: the left panel shows the network firing, each dot a neuron; the readout below is the
 firing rate of MN9, and the proboscis counts as extended above 20 Hz; the curve on the right is the
@@ -143,7 +143,7 @@ The app and this documentation describe the same model. Where they disagree, one
 
 Established, each result tied to a commit and an automated run:
 
-- Our engine reproduces the published simulation spike for spike, and the 639-neuron sub-circuit reproduces
+- Our engine reproduces the published simulation spike for spike, and the 643-neuron sub-circuit reproduces
   the whole brain.
 - The synaptic network alone does not carry hunger to the PER, even combined with chemical modulation.
 - A brake of six connectome neurons turns a generic gain increase into an effect specific to bitter, while
@@ -211,7 +211,7 @@ in order of floor.
 | DH44, CN, Hugin | Diuretic Hormone 44, CN/corazonin, pyrokinin | Central nutrient sensors; tried in X1, not used in the app. The CNs are six cells in two distinct groups (see Layer 2) |
 | Gr43a | Gustatory receptor 43a | The fructose receptor: in the brain it is carried by the 4 candidate neurons of type CRZ01,CRZ02 (Circuit E) |
 | AN, DN, ENS | Ascending, Descending, Esophageal Sensory neurons | Neurons that ascend from the body, descend to the body, and sense the oesophagus |
-| Subcircuit | — | The 620 neurons that are active in the whole brain with sugar and bitter, plus the 18 IPCs (input synapses only) and the hunger neuron CB4202: 639 neurons, 33,899 connections |
+| Subcircuit | — | The 620 neurons that are active in the whole brain with sugar and bitter, plus the 18 IPCs (input synapses only), the hunger neuron CB4202 and the 4 brain Gr43a candidates: 643 neurons, 33,916 connections |
 | Clamp | — | Holding the composition of the haemolymph fixed for the whole trial |
 
 ## Layered architecture
@@ -267,7 +267,8 @@ neurotransmitter: excitatory or inhibitory.
   - *The synapse:* every connection is worth the number of synapses × 0.275 mV, excitatory or inhibitory
     according to the neurotransmitter predicted by FlyWire.
   - *The network:* the whole brain has 138,639 neurons and 15.1 million connections; the app uses a
-    subcircuit of 639 neurons (the 620 that are active with taste, the 18 IPCs and CB4202).
+    subcircuit of 643 neurons (the 620 that are active with taste, the 18 IPCs, CB4202 and the 4 Gr43a
+    candidates).
 - **Outputs.** The spikes of every neuron. We read one: MN9, the motor neuron that extends the proboscis
   (PER).
 
@@ -281,7 +282,7 @@ neurotransmitter: excitatory or inhibitory.
 | w_syn | 0.275 mV per synapse | Shiu 2024 (fixed so as to reproduce the PER) |
 | Integration step | 0.1 ms | Shiu 2024 |
 | Engine | sparse NumPy, PyTorch, JavaScript (app) | Ours; reproduces Brian2 spike for spike (E1, E6, E7) |
-| Subcircuit of 639 neurons | 620 active with taste + 18 IPCs + CB4202 | Ours; reproduces the whole brain over 166 conditions, r 0.996-0.999, mean error about 1 Hz (M3) |
+| Subcircuit of 643 neurons | 620 active with taste + 18 IPCs + CB4202 + 4 Gr43a | Ours; reproduces the whole brain over 166 conditions, r 0.996-0.999, mean error 0.86 Hz (M3) |
 
 **What this layer cannot do.** It contains no peptides, hormones, electrical junctions, plasticity or slow
 dynamics. Every metabolic effect can only enter as a current, a threshold or a gain on existing neurons. The
