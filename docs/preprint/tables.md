@@ -28,7 +28,7 @@ Every non-synaptic effect in the model is one of these rules, written in `coupli
 | Run | Question | Design | Result |
 | --- | --- | --- | --- |
 | E1, E3 (T0) | Is our engine the published model? | 7 variants x 6 intensities x 30 trials, plus 6 x 30 with the original Brian2 code; 1,440 trials | No significant difference on MN9 at any intensity; whole-brain correlation 0.9995 to 0.9998 |
-| E3 (T0) | How much does the synaptic weight matter? | weight at 0.8 and 1.2 | MN9 at 100 Hz goes from 49 to 16 Hz with -20%; absolute rates are not readable |
+| E3 (T0) | How much does the synaptic weight matter? | weight at 0.8 and 1.2 | MN9 at 100 Hz goes from 54.7 to 18.4 Hz with -20% (mean of its two sides); absolute rates are not readable |
 | E4 | Is the right side of the reconstruction complete? | output synapses per neuron, left against right | sweet neurons: 250 against 169; the right side drives MN9 barely |
 | C1 | Which stimulus weight can be inhibited? | weights from 0.25 to 8 mV against the standard | 0.25 mV chosen by a rule fixed before the data |
 | B0m | What is the baseline response curve? | 8 concentrations x 30 trials | maximum 71 Hz, half maximum at about 54 Hz of gustatory drive |
@@ -38,7 +38,7 @@ Every non-synaptic effect in the model is one of these rules, written in `coupli
 | M1c | How much gain do the two published routes need? | gain sweeps on the sugar and bitter pathways | sugar gain 1 gives a twofold shift; the GABA brake shifts bitter up to 2.3-fold |
 | M2, M2b | What do the clamps do? | state grid and chronic diet | the satiety side is steep; the diet shifts the threshold gradually |
 | M2c, M2d | Are the two knobs independent? | sugar gain x GABA brake, 72 jobs | close to independent; together 3.36-fold on the bitter threshold |
-| M3 | Is the interactive model the same model? | the published 643-neuron sub-circuit against the whole brain, 166 conditions x 8 trials | r = 0.996 to 0.999, mean error 0.86 Hz, largest 4.3 Hz with the soft stimulus; with the original stimulus r = -0.72 on one sweep |
+| M3 | Is the interactive model the same model? | the published 643-neuron sub-circuit against the whole brain, 166 conditions x 8 trials | r = 0.996 to 0.999, mean error 0.86 Hz, largest 4.3 Hz with the soft stimulus; with the original stimulus r = -0.72 and mean error 19.7 Hz on one sweep, 13.3 Hz over all 166 |
 | L1, L2 | Does it match the literature? | four control points read off published figures | 0.99, 0.99, 2.01 and 0.71 against 1.00, 1.00, 1.85 and 0.72 |
 | E10, E11 | Can the network switch on the peptide producers? | 39 input groups driven bilaterally, with and without background | ascending neurons do; the labellar sugar neurons do not |
 | I1 | Do the insulin cells act through synapses? | driven up to 400 Hz | no effect on the circuit |
