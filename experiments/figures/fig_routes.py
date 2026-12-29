@@ -1,8 +1,11 @@
 """Figure: which route carries hunger to the motor neuron.
 
 Panels a and b: MN9 against hunger, by arm, read from the committed report
-    benchmarks/x1b_report.md (experiment X1b). Arm A is the control, B lets
-    hunger act only through the synapses of the connectome, C only through the
+    benchmarks/x1s_report.md (experiment X1s, soft stimulus: the sugar neurons
+    fire at 65 Hz, the bitter ones are silent or at 50 Hz; the sections are
+    named by the Poisson lambdas, 3148.5 and 2598.8). X1s repeats X1b, which used
+    Shiu's original stimulus, under which the driven neurons cannot be
+    inhibited. Arm A is the control, B lets hunger act only through the synapses of the connectome, C only through the
     modulatory rules we wrote, E through both.
 Panel c: the bitter threshold B50 under the sweet gain g and the GABA brake gb,
     computed from benchmarks/m2c_summary.csv with the same crossing function
@@ -39,12 +42,12 @@ ARMS = [
 CELL = re.compile(r"^\s*(-?[\d.]+)\s*±\s*([\d.]+)\s*$")
 
 
-def read_x1b(section: str) -> pd.DataFrame:
-    """Rows of one section of the X1b report: arm, hunger, mean, sd."""
-    text = (BENCH / "x1b_report.md").read_text().split("\n## ")
+def read_x1s(section: str) -> pd.DataFrame:
+    """Rows of one section of the X1s report: arm, hunger, mean, sd."""
+    text = (BENCH / "x1s_report.md").read_text().split("\n## ")
     block = [t for t in text if t.startswith(section)]
     if not block:
-        raise SystemExit(f"section not found in x1b_report.md: {section}")
+        raise SystemExit(f"section not found in x1s_report.md: {section}")
     rows = []
     for line in block[0].splitlines():
         if not line.startswith("|"):
@@ -91,8 +94,8 @@ def _arm_panel(ax, d: pd.DataFrame, title: str) -> None:
 
 
 def draw(out: Path):
-    a = read_x1b("Sugar 50 Hz, bitter 0 Hz")
-    b = read_x1b("Sugar 50 Hz, bitter 50 Hz")
+    a = read_x1s("Sugar 3148.5 Hz, bitter 0 Hz")
+    b = read_x1s("Sugar 3148.5 Hz, bitter 2598.8 Hz")
     r = b50_table()
 
     plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9,
