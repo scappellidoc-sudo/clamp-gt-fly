@@ -1,15 +1,12 @@
-<!-- Draft of the bioRxiv preprint. English, working title, not submitted.
+<!-- Draft of the bioRxiv preprint. English, title chosen by Simone on 29
+     December 2026, not submitted.
      Figures live in docs/figures/ and are built by experiments/figures/*.py.
      Every number here is quoted from a committed table or report; the source
      is named in the text or in docs/preprint/tables.md. -->
 
-# In a whole-brain model of *Drosophila*, haemolymph sugar reaches the feeding motor neuron only through rules we add, not through synapses
-
-**Working title.** Two alternatives are listed in the submission checklist.
+# Synapses, peptides and the feeding reflex: a whole-brain simulation of metabolic state in *Drosophila*
 
 ## Abstract
-
-*(250-300 words; written last, drafted here.)*
 
 Internal metabolic state changes what an animal eats, and in *Drosophila* the proboscis extension reflex has long served as the readout: a starved fly extends its proboscis to sugar concentrations a fed fly ignores. Connectomics now offers a complete synaptic wiring diagram of the fly brain, and whole-brain simulation of that diagram reproduces the reflex. Metabolic signalling, however, runs largely through peptides and hormones that leave no synapse, and a wiring diagram does not record them. We asked how much of the link between metabolism and feeding behaviour a connectome can carry on its own.
 
@@ -79,7 +76,7 @@ Runs report the mean and standard deviation over trials, and differences between
 
 ### Code, data and figures
 
-The simulator, the configuration files, the result tables and the figure scripts are in the repository. Every figure in this paper is produced by a script in `experiments/figures/` that reads a committed table and runs no simulation, so each number in a caption can be traced to the run that produced it. The connectome itself is not redistributed: it is downloaded from its own source under its own licence.
+The simulator, the configuration files, the result tables and the figure scripts are in the repository. Every figure in this paper is produced by a script in `experiments/figures/` that reads a committed table and runs no simulation, so each number in a caption can be traced to the run that produced it. The connectome itself is not redistributed: it is downloaded from its own source under its own licence. The committed tables hold each condition's mean, its spread and its trial count, which is what every number in this paper is computed from; the per-trial output of each sweep is not kept, so a reader who wants to go behind a table re-runs that sweep from its configuration file rather than reading our raw output.
 
 ## Results
 

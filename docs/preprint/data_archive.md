@@ -32,32 +32,24 @@ the identity lists derived from it, not the reconstruction.
 trial. Keeping all of them would be tens of gigabytes for results that the committed
 summaries already carry at the level the paper reports.
 
-## What has a deadline
+## The raw output of the sweeps is not kept
 
-The raw output of each sweep is a GitHub Actions artifact, and these expire. There are
-1,678 of them, 186 MB in all, and none has expired yet; the oldest, from the first runs of
-8 December 2026, **expires on 8 March 2027**. After that date the per-condition raw
-output behind the committed summaries is gone, and a reader who wants to recompute a
-summary rather than trust it would have to re-run the sweep.
+Each sweep's raw output is a GitHub Actions artifact, and these expire ninety days after
+the run. There are 1,678 of them, 186 MB in all; the oldest, from the first runs of 8
+December 2026, expires on 8 March 2027, and the rest follow through the spring.
 
-They are small enough to keep, but they cannot be pulled from this environment: GitHub
-serves an artifact by redirecting to `productionresultssa*.blob.core.windows.net`, which
-this project's cloud environment does not allow, so every download is refused before it
-starts. Either that host is allowed, or the pull is run on a machine with the `gh`
-command and a GitHub login:
+**Decided on 29 December 2026: they are left to expire.** They are not needed for the
+paper. Every number in the manuscript is computed from the committed tables, which hold
+each condition's mean, its spread and its trial count, and every sweep can be run again
+from the configuration file beside it. What is lost is the ability to recompute a
+committed summary from the trials behind it without paying for the compute again. The
+manuscript says so in its code and data section rather than promising raw output that
+will not be there.
 
-```sh
-gh api repos/scappellidoc-sudo/clamp-gt-fly/actions/artifacts --paginate \
-  --jq '.artifacts[] | select(.expired==false) | "\(.id) \(.name)"' > artifacts.txt
-while read -r id name; do
-  gh api "repos/scappellidoc-sudo/clamp-gt-fly/actions/artifacts/$id/zip" > "raw/$name.zip"
-done < artifacts.txt
-```
-
-Our recommendation is to do this and deposit `raw/` beside the code, as a second file of
-the same Zenodo record. The zips are already compressed, so 186 MB is what the deposit
-costs; Zenodo's limit is 50 GB a record. It is the one part of the record that cannot be recreated later
-without spending the compute again.
+Two things follow for the record. The committed tables are the archived result, so they
+must stay complete: a summary dropped from `benchmarks/` after March cannot be rebuilt
+except by re-running. And a reader who disputes a number can only re-run, which makes the
+next point the load-bearing one.
 
 ## Still to pin
 
