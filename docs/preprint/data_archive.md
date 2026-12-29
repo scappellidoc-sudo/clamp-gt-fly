@@ -15,7 +15,7 @@ to make it.
 | The rules and the parameters, with their provenance | `coupling.yaml`, `params.yaml`, `docs/parameters.md` | small |
 | Neuron identity lists | `ids/` | 1.1 MB |
 | The manuscript, its tables and its figures | `docs/preprint/`, `docs/figures/` | 2.5 MB |
-| The interactive model, frozen at the version the paper describes | `app/frozen/<name>/`, cut by `python app/freeze.py <name>`, with a manifest recording the commit, the date and a hash per file | 0.6 MB |
+| The interactive model, frozen at the version the paper describes (live at https://scappellidoc-sudo.github.io/clamp-gt-fly/app/clamp_live/) | `app/frozen/<name>/`, cut by `python app/freeze.py <name>`, with a manifest recording the commit, the date and a hash per file | 0.6 MB |
 
 Together about 6 MB, which is one archive of a repository tag. The simplest deposit is
 therefore the tag itself: connect Zenodo to the repository, publish a release, and cite

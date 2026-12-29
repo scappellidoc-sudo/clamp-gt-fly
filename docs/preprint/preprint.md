@@ -6,6 +6,8 @@
 
 # Synapses, peptides and the feeding reflex: a whole-brain simulation of metabolic state in *Drosophila*
 
+**The model of this paper runs in a browser: https://scappellidoc-sudo.github.io/clamp-gt-fly/app/clamp_live/** Every state reported below can be set there and read again. Code, configurations and result tables: https://github.com/scappellidoc-sudo/clamp-gt-fly
+
 ## Abstract
 
 Internal metabolic state changes what an animal eats, and in *Drosophila* the proboscis extension reflex has long served as the readout: a starved fly extends its proboscis to sugar concentrations a fed fly ignores. Connectomics now offers a complete synaptic wiring diagram of the fly brain, and whole-brain simulation of that diagram reproduces the reflex. Metabolic signalling, however, runs largely through peptides and hormones that leave no synapse, and a wiring diagram does not record them. We asked how much of the link between metabolism and feeding behaviour a connectome can carry on its own.
@@ -66,9 +68,9 @@ Because the literature measures behaviour against sugar concentration and the mo
 
 ### The interactive model
 
-A reduced version of the same model runs in a browser, so that the states reported here can be set and re-read by anyone. It holds 620 neurons and 33,742 synapses - the reflex arc and the cells the rules act on - and it was checked against the whole brain on the 166 conditions of three sweeps: with the soft stimulus the correlation is r = 0.996 to 0.999 and the mean error on MN9 is 0.7 to 1.2 Hz, with a largest error of 4.3 Hz. With the original stimulus the two disagree, for the reason given above: neurons driven that way cannot be inhibited. The reduced model is therefore a faithful emulator of the whole brain on every knob tested here, and not an independent result.
+A reduced version of the same model runs in a browser, so that the states reported here can be set and re-read by anyone. The published version holds 643 neurons and 33,916 synapses: the reflex arc, and the cells the rules act on. Twenty-three of those neurons - the 18 insulin-producing cells, the candidate hunger dopamine neuron and the four Gr43a candidates - were added after the comparison below, which was therefore made on the 620-neuron, 33,742-synapse version, the same network without them. They are the nodes the rules drive, not nodes of the reflex arc, and their synapses move the motor neuron within the noise (above). The comparison covered the 166 conditions of three sweeps: with the soft stimulus the correlation is r = 0.996 to 0.999 and the mean error on MN9 is 0.7 to 1.2 Hz, with a largest error of 4.3 Hz. With the original stimulus the two disagree, for the reason given above: neurons driven that way cannot be inhibited. The reduced model is therefore a faithful emulator of the whole brain on every knob tested here, and not an independent result.
 
-The network the browser loads is a file built from the connectome by two scripts in this repository. Because the connectome and the FlyWire annotation file cannot be redistributed here, that file's provenance is checked at two levels. Everywhere, including continuous integration, a test (`tests/test_app_data.py`) checks the published file's SHA-256 hash and its structural invariants: that the counts it declares are the counts it holds, that every edge index points at a neuron that exists, that the modulatory groups are the 18 insulin-producing cells, the candidate dopamine neuron and the four Gr43a candidates within the 620, that the gustatory group is exactly the role it names, and that no edge out of the insulin cells touches the reflex circuit, which is the result reported above. Where the connectome is present the same test rebuilds the Gr43a group from it and compares byte for byte; rebuilding the insulin and dopamine groups needs the FlyWire annotation table as well. A reader who clones the repository runs the first level; the rest needs the FlyWire files, obtained from their source.
+The network the browser loads is a file built from the connectome by two scripts in this repository. Because the connectome and the FlyWire annotation file cannot be redistributed here, that file's provenance is checked at two levels. Everywhere, including continuous integration, a test (`tests/test_app_data.py`) checks the published file's SHA-256 hash and its structural invariants: that the counts it declares are the counts it holds, that every edge index points at a neuron that exists, that the modulatory groups are the 18 insulin-producing cells, the candidate dopamine neuron and the four Gr43a candidates within the 643, that the gustatory group is exactly the role it names, and that no edge out of the insulin cells touches the reflex circuit, which is the result reported above. Where the connectome is present the same test rebuilds the Gr43a group from it and compares byte for byte; rebuilding the insulin and dopamine groups needs the FlyWire annotation table as well. A reader who clones the repository runs the first level; the rest needs the FlyWire files, obtained from their source.
 
 ### Statistics
 
@@ -180,7 +182,7 @@ What would settle the question is not a bigger simulation. It is a model of volu
 
 *(Authorship and the corresponding author are to be completed before submission; see the submission checklist.)*
 
-**Authors.** Simone Cappelli, Department of Clinical and Experimental Medicine, University of Pisa, Pisa, Italy. *Provisional: the author list is not final, and co-authors are added here once each has confirmed.*
+**Authors.** Simone Cappelli (ORCID 0009-0008-2457-4494), Department of Clinical and Experimental Medicine, University of Pisa, Pisa, Italy. *Provisional: the author list is not final, and co-authors are added here once each has confirmed.*
 
 **Corresponding author.** To be completed.
 
@@ -192,7 +194,7 @@ What would settle the question is not a bigger simulation. It is a model of volu
 
 **Use of AI.** The code, the simulations, the figures and the first draft of this text were produced with Claude (Anthropic) under the direction of the corresponding author, who is responsible for the scientific content.
 
-**Data and code availability.** All code, configuration files, result tables and figure scripts are at https://github.com/scappellidoc-sudo/clamp-gt-fly. The interactive model runs in a browser at the address given there. The FlyWire connectome is not redistributed and is available from its own source under CC BY-NC 4.0.
+**Data and code availability.** All code, configuration files, result tables and figure scripts are at https://github.com/scappellidoc-sudo/clamp-gt-fly. The interactive model runs in a browser at https://scappellidoc-sudo.github.io/clamp-gt-fly/app/clamp_live/, served from the same repository. The FlyWire connectome is not redistributed and is available from its own source under CC BY-NC 4.0.
 
 **Licence.** This text is released under CC BY 4.0. Figures that display FlyWire data carry the licence of that data, CC BY-NC 4.0, as noted in their captions.
 
