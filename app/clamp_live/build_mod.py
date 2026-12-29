@@ -8,14 +8,18 @@
   the hunger neuron (V1, L3).
 The synapses between the added neurons and the rest come from the connectome (Shiu et al. 2024, sign from Excitatory).
 Usage: python app/clamp_live/build_mod.py /path/to/Supplemental_file1_neuron_annotations.tsv
+then:  python app/clamp_live/build_gr43a.py   (this script removes the Gr43a group; that one adds it back)
 """
-import sys, json, pandas as pd
+import os, sys, json, pandas as pd
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT))
 from flystate import neurons
-P = Path(__file__).with_name('data.json')
+# CLAMP_DATA_JSON lets tests/test_app_data.py rebuild on a copy instead of the published file.
+P = Path(os.environ.get('CLAMP_DATA_JSON') or Path(__file__).with_name('data.json'))
 D = json.load(open(P))
-base = [u for u in D['neurons'] if u.get('mod') != 'IPC' and u['t'] != 'CB4202']
+# Every modulatory neuron is stripped and re-added, so the script is idempotent. The Gr43a
+# candidates (mod GR) go too: build_gr43a.py puts them back, and must run after this script.
+base = [u for u in D['neurons'] if u.get('mod') not in ('IPC', 'GR') and u['t'] != 'CB4202']
 nb = len(base); assert nb == 620
 ann = pd.read_csv(sys.argv[1], sep='\t', low_memory=False).drop_duplicates('root_id').set_index('root_id')
 ipc = [int(r) for r in neurons.ids('endocrine_IPC')]

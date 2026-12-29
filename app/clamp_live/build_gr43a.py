@@ -13,6 +13,7 @@ in the file, with their edges, and adds them again.
     python app/clamp_live/build_gr43a.py
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from flystate import neurons  # noqa: E402
 
-P = Path(__file__).with_name('data.json')
+# CLAMP_DATA_JSON lets tests/test_app_data.py rebuild on a copy instead of the published file.
+P = Path(os.environ.get('CLAMP_DATA_JSON') or Path(__file__).with_name('data.json'))
 D = json.load(open(P))
 soma = pd.read_csv(Path(__file__).with_name('gr43a_soma.csv'), comment='#')
 want = {int(r) for r in neurons.ids('Gr43a_brain_candidate')}

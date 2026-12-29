@@ -2,12 +2,31 @@
 name = "flystate"
 version = "0.1.0"
 description = "Metabolic state on the Drosophila connectome: LIF network (Shiu et al. 2024) with a state-to-neuron coupling layer"
-requires-python = ">=3.10"
-dependencies = ["numpy", "pandas", "pyarrow", "pyyaml"]
+# Runtime: 3.12 or 3.13. numpy 2.5 and scipy 1.18 need 3.12; brian2 2.11, needed only by the
+# optional cross-check below, needs 3.13, which is the version every workflow runs.
+requires-python = ">=3.12"
+# Versions are pinned exactly, not as ranges: every result in benchmarks/ and in the notebook was
+# produced with these, and a reader who reruns a sweep must be able to get the same numbers. The
+# figures of the preprint come from this set. To work with newer libraries, relax a pin here and
+# rerun the sweep whose numbers you rely on, rather than comparing across versions.
+dependencies = [
+  "numpy==2.5.3",
+  "pandas==3.0.5",
+  "pyarrow==26.0.1",
+  "pyyaml==6.0.3",
+  "scipy==1.18.1",
+]
 
 [project.optional-dependencies]
-dev = ["pytest", "brian2"]
-gpu = ["torch"]
+dev = ["pytest==9.1.1"]
+# The Brian2 cross-check (experiments/brian2_ref.py, run by the brian2 job of the sweep workflow and
+# by tests/test_engine.py, which skips without it): a second implementation of the same LIF model, used to show that our
+# engine agrees with the reference one of Shiu et al.
+brian = ["brian2==2.11.0", "joblib==1.6.0"]
+# Not pinned: the GPU engine is an optional alternative to the NumPy one and no published result
+# comes from it (tests/test_engine_torch.py skips when torch is absent). CI installs the CPU build
+# from PyTorch's own index.
+gpu = ["torch>=2.6"]
 
 [tool.setuptools]
 packages = ["flystate"]
