@@ -129,8 +129,9 @@ rewritten to run in a browser, the dose-response curve computed live as you move
 buttons for the standard human clamp protocols.
 
 Those 643 neurons are a sub-circuit, not the whole brain, and that is tested rather than assumed: across 166
-conditions the published version tracks the whole-brain model closely (correlation 0.996 or better, average
-error 0.86 Hz, worst case 4.32). The app is the model, not a cartoon of it.
+conditions the reflex arc tracks the whole-brain model closely (correlation 0.996 or better, average error
+0.86 Hz, worst case 4.32). The modulatory cells are not driven in that test, so what it validates is the
+arc; their effects are tested in experiments of their own. The app is the model, not a cartoon of it.
 
 Reading the screen: the left panel shows the network firing, each dot a neuron; the readout below is the
 firing rate of MN9, and the proboscis counts as extended above 20 Hz; the curve on the right is the
