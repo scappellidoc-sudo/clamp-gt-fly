@@ -4,9 +4,9 @@ Sweep of 8 December 2026 on GitHub Actions ([run 48122317598](https://github.com
 
 ## What it says
 
-1. **The engine is equivalent to Brian2.** On MN9 there is no significant difference at any intensity (12 comparisons, the lowest p = 0.05 on right MN9 at 100 Hz: 60.6 versus 63.3 Hz, expected by chance over 12 tests). Over the whole brain the rate correlation is 0.9995-0.9998 between 50 and 200 Hz, with the same active neurons (395 versus 395 at 100 Hz).
+1. **The engine is equivalent to Brian2.** On MN9 there is no significant difference at any intensity (8 comparisons carry a test, the lowest p = 0.05 on right MN9 at 100 Hz: 60.6 versus 63.3 Hz, expected by chance over 8 tests; at 0 and 10 Hz MN9 is silent in both simulators, so the grid of 6 intensities × 2 sides yields 8 tests, not 12). Over the whole brain the rate correlation is 0.9995-0.9998 between 50 and 200 Hz, with the same active neurons (395 versus 395 at 100 Hz).
 2. **30 trials are enough.** With n = 30 per group a difference of about 4 Hz on MN9 is detectable (alpha 0.05, power 80%). Detecting 5 Hz takes 18-23.
-3. **The 200 ms pre-stimulus introduces no artefact.** With the state off the curve matches the base at every intensity (p from 0.26 to 0.87).
+3. **The 200 ms pre-stimulus introduces no artefact.** With the state off the curve matches the base at every intensity (p from 0.16 to 0.87).
 4. **The synaptic weight is the critical parameter.** With w_syn −20%, MN9 at 100 Hz drops from 49 to 16 Hz, and at 50 Hz it goes silent. With +20%, at 50 Hz it rises from 10 to 34 Hz. The weight shifts the threshold of the reflex arc. So only relative effects (state versus control, at equal weight) should be read, not absolute values, and a state effect as large as a 20% gain change cannot be told apart from a calibration error.
 5. **The useful range is 50-100 Hz of input.** Below 25 Hz MN9 is silent, at 200 Hz it is close to the ceiling. That is where state effects should be looked for.
 6. **Shiu's list and the two sides are not equivalent.**
