@@ -634,7 +634,7 @@ always the same, in three steps.
 | Sugar gain (g) | Arntsen 2026: 24 h of fasting lowers the sucrose S50 from 638 to 85 mM, 7.5 times | 1.85× | g ≈ 0.9 (in simulation g 0.88 gives 1.94×) | 24 h of fasting: 2.01× (whole brain 1.95×) |
 | … of which the insulin brake | Arntsen 2026: blocking the insulin receptor in the fed fly makes it 2.8 times more sensitive | about half of the fasting shift, on a logarithmic scale | 0.4; the rest is dopamine, 0.36 | — |
 | Bitter brake (gb) | Inagaki 2014: after 2 days of fasting the fly tolerates 4.8 times more bitter, at equal sugar response | 1.61× | gb = 1, together with g 0.9 (1.62× in simulation, M2d) | — |
-| Sugar threshold (dv) | May 2019: with the sugar diet the calcium of the sugar GRNs falls to 0.79 after 3 days and 0.69 after 7 | GRN response 0.79 and 0.69 | 1.7 and 2.6 mV (in simulation 1, 2, 3 mV give 0.86, 0.75, 0.65) | 7 days of diet: 0.71× (May 0.72) |
+| Sugar threshold (dv) | May 2019: with the sugar diet the calcium of the sugar GRNs falls to 0.79 after 3 days and 0.69 after 7 | GRN response 0.79 and 0.69 | 1.7 and 2.6 mV (in simulation 1, 2, 3 mV give 0.86, 0.75, 0.65) | 7 days of diet: 0.71× |
 
 **What is assumed.** Everything between baseline and those end points: the logarithmic form of the laws (every
 halving of a hormone counts the same), the threshold at 1 (above baseline the laws are flat), the saturation at
@@ -838,8 +838,11 @@ How a sugar-rich diet, over days, dulls the taste of sweetness. It does not pass
 This circuit is the neuronal side of the second axis of the clinical state. There sits the experimenter's choice,
 the days of diet, and the law that translates them into the threshold dv.
 
-Excess sugar over days makes the sugar GRNs less excitable: in the app 7 days of diet bring sensitivity to 0.71×,
-against 0.72 in May 2019. It is the only point at which glucose acts directly on a neuron of the model.
+Excess sugar over days makes the sugar GRNs less excitable: in the app 7 days of diet bring sensitivity to 0.71×.
+That figure is a model value. The diet is calibrated on the published decline in the presynaptic calcium of the
+sugar GRNs (0.79 at 3 days, 0.69 at 7), and the behavioural effect reported in May 2019 is not re-measured here,
+so the model is calibrated on those data rather than reproducing them. It is the only point at which glucose acts
+directly on a neuron of the model.
 
 - **Inputs.** From the clinical state: the days of sugar diet (0-10). It is the only input. From the haemolymph
   bath: none. From the connectome: none.
