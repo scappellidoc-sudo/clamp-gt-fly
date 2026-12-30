@@ -2,8 +2,8 @@
 
 Panel a: the published dose-response curves the bridge rests on (Arntsen et al.
     2026, Fig. 2A), read off the figures into benchmarks/literatura/valori_figure.csv.
-Panel b: the model's sensitivity against the published one, at four control
-    points (benchmarks/calib/control_points.csv).
+Panel b: the model's sensitivity in four states, against the published value
+    where there is one (benchmarks/calib/control_points.csv).
 Panel c: the same threshold under a +/-20% change of synaptic weight
     (benchmarks/w1_summary.csv, S50 by experiments/report_w1.tables).
 
@@ -120,7 +120,7 @@ def draw(out: Path):
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
     print(f"wrote {out}")
-    print("  control points (model vs published):")
+    print("  states (model vs published):")
     for row in pts.itertuples():
         print(f"    {row.condition:28s} {row.model:4.2f}  vs {row.target:4.2f}")
     print("  fed/fasted ratio per synaptic weight:")
