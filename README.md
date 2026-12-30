@@ -840,8 +840,13 @@ the days of diet, and the law that translates them into the threshold dv.
 
 Excess sugar over days makes the sugar GRNs less excitable: in the app 7 days of diet bring sensitivity to 0.71×.
 That figure is a model value. The diet is calibrated on the published decline in the presynaptic calcium of the
-sugar GRNs (0.79 at 3 days, 0.69 at 7), and the behavioural effect reported in May 2019 is not re-measured here,
-so the model is calibrated on those data rather than reproducing them. It is the only point at which glucose acts
+sugar GRNs (0.79 at 3 days, 0.69 at 7), so the model is calibrated on those data rather than reproducing them. One
+published threshold shift can be set beside it, loosely: in the supplement of May 2019 (Figure S1E) half the flies
+detect L-glucose at 18.4 mM on control food and at 44.6 mM after the sugar diet, both groups fasted for 22 h, which
+with the exponent of 0.305 assumed here is a rate ratio of roughly 0.76 (0.67 to 0.86). The whole brain at the same
+dv gives 0.72 in fed flies, inside that range though not calibrated on it, and 0.61 at full sweet gain, the state
+nearer a 22 h fast, below it. So the direction agrees and the size is of the same order, while the model may
+overstate the diet in fasted flies: an approximate comparison rather than a match. It is the only point at which glucose acts
 directly on a neuron of the model.
 
 - **Inputs.** From the clinical state: the days of sugar diet (0-10). It is the only input. From the haemolymph
