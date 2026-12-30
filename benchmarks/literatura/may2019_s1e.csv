@@ -1,0 +1,11 @@
+diet,l_glucose_mM,fraction,sem
+control,10,0.222,0.122
+control,30,0.722,0.093
+control,50,0.931,0.002
+control,70,0.983,0.017
+control,90,0.982,0.018
+sugar,10,0.083,0.083
+sugar,30,0.172,0.069
+sugar,50,0.594,0.061
+sugar,70,0.833,0.033
+sugar,90,0.948,0.051
