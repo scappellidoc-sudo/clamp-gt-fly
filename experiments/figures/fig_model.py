@@ -50,11 +50,12 @@ def draw(out: Path):
     fig, ax = plt.subplots(figsize=(7.0, 3.6))
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
 
-    # the state the user sets
-    box(ax, 0.01, 0.46, 0.17, 0.32,
-        "haemolymph\n\nglucose G\ntrehalose T\nfructose F\n\nhunger h",
-        fc="white", ec="#DDDDDD", fontsize=7.5)
-    ax.text(0.095, 0.805, "what you set", ha="center", fontsize=7.5, color=DARK, fontweight="bold")
+    # the state the user sets: haemolymph and hunger, and apart from them the diet
+    box(ax, 0.01, 0.47, 0.17, 0.35,
+        "haemolymph\n\nglucose, trehalose,\nfructose, insulin,\nAKH\n\nhunger",
+        fc="white", ec="#DDDDDD", fontsize=7)
+    box(ax, 0.01, 0.32, 0.135, 0.11, "days on a\nsugar-rich diet", fc="white", ec="#DDDDDD", fontsize=7)
+    ax.text(0.095, 0.85, "what you set", ha="center", fontsize=7.5, color=DARK, fontweight="bold")
 
     # the network
     ax.add_patch(FancyBboxPatch((0.255, 0.10), 0.47, 0.74,
@@ -83,25 +84,29 @@ def draw(out: Path):
             ha="left", va="top", fontsize=7, color=GREY)
 
     # rules we wrote (dashed)
-    arrow(ax, (0.185, 0.72), (0.272, 0.71), dashed=True, color=BLUE)
-    ax.text(0.228, 0.745, "drive", fontsize=7, color=BLUE, ha="center")
-    arrow(ax, (0.185, 0.54), (0.272, 0.46), dashed=True, color=BLUE)
-    ax.text(0.222, 0.525, "gain", fontsize=7, color=BLUE, ha="center")
-    arrow(ax, (0.185, 0.46), (0.600, 0.372), dashed=True, color=BLUE, rad=0.30)
+    arrow(ax, (0.187, 0.72), (0.272, 0.72), dashed=True, color=BLUE)
+    ax.text(0.222, 0.735, "drive", fontsize=7, color=BLUE, ha="center")
+    # one gain line, two branches: sugar neurons and bitter neurons
+    ax.plot([0.187, 0.560], [0.558, 0.558], color=BLUE, lw=1.2, ls=(0, (3, 2)), zorder=4)
+    arrow(ax, (0.310, 0.558), (0.310, 0.515), dashed=True, color=BLUE)
+    arrow(ax, (0.560, 0.558), (0.560, 0.515), dashed=True, color=BLUE)
+    ax.text(0.222, 0.573, "gain", fontsize=7, color=BLUE, ha="center")
+    arrow(ax, (0.152, 0.40), (0.272, 0.40), dashed=True, color=BLUE)
+    ax.text(0.200, 0.350, "threshold", fontsize=7, color=BLUE, ha="center")
 
     # synapses (solid)
-    arrow(ax, (0.370, 0.595), (0.370, 0.515))
-    arrow(ax, (0.610, 0.595), (0.610, 0.515))
+    arrow(ax, (0.410, 0.595), (0.410, 0.515))
+    arrow(ax, (0.650, 0.595), (0.650, 0.515))
     arrow(ax, (0.330, 0.375), (0.330, 0.275))
     arrow(ax, (0.650, 0.375), (0.650, 0.275))
     # MN9 is driven by the network, not by the bitter neurons alone
     arrow(ax, (0.730, 0.19), (0.800, 0.372), rad=-0.30)
 
     # key
-    ax.plot([0.02, 0.07], [0.305, 0.305], color=GREY, lw=1.2)
-    ax.text(0.08, 0.30, "a synapse of\nthe connectome", fontsize=7, va="center", color=DARK)
-    ax.plot([0.02, 0.07], [0.20, 0.20], color=BLUE, lw=1.2, ls=(0, (3, 2)))
-    ax.text(0.08, 0.20, "a rule we wrote,\nin coupling.yaml", fontsize=7, va="center", color=DARK)
+    ax.plot([0.02, 0.07], [0.225, 0.225], color=GREY, lw=1.2)
+    ax.text(0.08, 0.225, "a synapse of\nthe connectome", fontsize=7, va="center", color=DARK)
+    ax.plot([0.02, 0.07], [0.135, 0.135], color=BLUE, lw=1.2, ls=(0, (3, 2)))
+    ax.text(0.08, 0.135, "a rule we wrote", fontsize=7, va="center", color=DARK)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
