@@ -13,6 +13,7 @@ const BLOCKS = 20;
 const STATES = {
   fed: {}, clamp_insulin: { preset: 'Euglycaemic hyperinsulinaemic' }, starved_24h: { fast: 24 },
   diet_7d: { days: 7 }, starved_24h_diet_7d: { fast: 24, days: 7 },
+  starved_22h: { fast: 22 }, starved_22h_diet_7d: { fast: 22, days: 7 }, // the fast of May 2019, Fig. S1E
 };
 (async () => {
   const b = await chromium.launch();
