@@ -631,10 +631,10 @@ always the same, in three steps.
 
 | Knob | Literature datum | Shift in Hz | Value chosen | Check in the app |
 | --- | --- | --- | --- | --- |
-| Sugar gain (g) | Arntsen 2026: 24 h of fasting lowers the sucrose S50 from 638 to 85 mM, 7.5 times | 1.85× | g ≈ 0.9 (in simulation g 0.88 gives 1.94×) | 24 h of fasting: 2.01× (whole brain 1.95×) |
+| Sugar gain (g) | Arntsen 2026: 24 h of fasting lowers the sucrose S50 from 638 to 85 mM, 7.5 times | 1.85× | g ≈ 0.9 (in simulation g 0.88 gives 1.94×) | 24 h of fasting: 1.89× (1.92 ± 0.05 over 20 other sets of seeds; whole brain 1.95×) |
 | … of which the insulin brake | Arntsen 2026: blocking the insulin receptor in the fed fly makes it 2.8 times more sensitive | about half of the fasting shift, on a logarithmic scale | 0.4; the rest is dopamine, 0.36 | — |
 | Bitter brake (gb) | Inagaki 2014: after 2 days of fasting the fly tolerates 4.8 times more bitter, at equal sugar response | 1.61× | gb = 1, together with g 0.9 (1.62× in simulation, M2d) | — |
-| Sugar threshold (dv) | May 2019: with the sugar diet the calcium of the sugar GRNs falls to 0.79 after 3 days and 0.69 after 7 | GRN response 0.79 and 0.69 | 1.7 and 2.6 mV (in simulation 1, 2, 3 mV give 0.86, 0.75, 0.65) | 7 days of diet: 0.71× |
+| Sugar threshold (dv) | May 2019: with the sugar diet the calcium of the sugar GRNs falls to 0.79 after 3 days and 0.69 after 7 | GRN response 0.79 and 0.69 | 1.7 and 2.6 mV (in simulation 1, 2, 3 mV give 0.86, 0.75, 0.65) | 7 days of diet: 0.72× (0.720 ± 0.013 over 20 other sets of seeds) |
 
 **What is assumed.** Everything between baseline and those end points: the logarithmic form of the laws (every
 halving of a hormone counts the same), the threshold at 1 (above baseline the laws are flat), the saturation at
@@ -692,7 +692,7 @@ This circuit explains almost all of the effect of fasting: at full hunger the ga
 g ≈ 0.9 and the sugar dose-response curve shifts about 2× to the left. That is the curve giving the response of
 the motor neuron MN9, that is the PER, as a function of the frequency of the sugar GRNs (the same one as in the
 Layer 1 diagram). Shifting to the left means that less sugar is needed for the same response: the S50, the GRN
-frequency that gives half response, falls from about 64 to 31 Hz (24 h of fasting in the app: 2.01×). Two
+frequency that gives half response, falls from about 63 to 33 Hz (24 h of fasting in the app: 1.89×). Two
 pathways add their effects on the same target.
 
 A reminder: the equations of the circuit. They are the same as in Layer 2.
@@ -838,14 +838,15 @@ How a sugar-rich diet, over days, dulls the taste of sweetness. It does not pass
 This circuit is the neuronal side of the second axis of the clinical state. There sits the experimenter's choice,
 the days of diet, and the law that translates them into the threshold dv.
 
-Excess sugar over days makes the sugar GRNs less excitable: in the app 7 days of diet bring sensitivity to 0.71×.
+Excess sugar over days makes the sugar GRNs less excitable: in the app 7 days of diet bring sensitivity to 0.72×
+(threshold 88 against 63 Hz), the same figure the whole brain gives, as it should since the app emulates it.
 That figure is a model value. The diet is calibrated on the published decline in the presynaptic calcium of the
 sugar GRNs (0.79 at 3 days, 0.69 at 7), so the model is calibrated on those data rather than reproducing them. One
 published threshold shift can be set beside it, loosely: in the supplement of May 2019 (Figure S1E) half the flies
 detect L-glucose at 18.4 mM on control food and at 44.6 mM after the sugar diet, both groups fasted for 22 h, which
 with the exponent of 0.305 assumed here is a rate ratio of roughly 0.76 (0.67 to 0.86). The whole brain at the same
 dv gives 0.72 in fed flies, inside that range though not calibrated on it, and 0.61 at full sweet gain, the state
-nearer a 22 h fast, below it. So the direction agrees and the size is of the same order, while the model may
+nearer a 22 h fast, below it (0.62 in the app, 53 against 33 Hz). So the direction agrees and the size is of the same order, while the model may
 overstate the diet in fasted flies: an approximate comparison rather than a match. It is the only point at which glucose acts
 directly on a neuron of the model.
 
