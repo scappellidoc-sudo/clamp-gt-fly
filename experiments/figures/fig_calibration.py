@@ -89,7 +89,9 @@ def draw(out: Path):
     ax.set_ylim(-0.6, len(pts) - 0.3)
     ax.set_xlabel("sensitivity to sugar (fed = 1)")
     ax.set_title("What the model does")
-    ax.legend(loc="lower right", frameon=False, fontsize=7, numpoints=1)
+    # boxed and away from the rows, so that its markers are not read as another data point
+    ax.legend(loc="upper right", bbox_to_anchor=(1.02, 1.0), frameon=True, fancybox=False, framealpha=1,
+              edgecolor="#6B6B6B", fontsize=7, numpoints=1, borderpad=0.6, handletextpad=0.3)
 
     # (c) the same threshold under a change of synaptic weight
     ax = axes[2]
